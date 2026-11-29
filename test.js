@@ -1,66 +1,93 @@
 // Run: node test.js
 const assert = require('assert');
-const { GROUPS, LIBRARY, LEVELS, routine, nextStep, readLog, logEntry, covered } = require('./routine.js');
+const { GROUPS, GEAR, LEVELS, routine, nextStep, readLog, logEntry, covered } = require('./routine.js');
 
 const UNIT_TEXT = { reps: /of 8–12 reps/, seconds: /hold 20–60 seconds/, steps: /of 10–20 steps/ };
+const KEYS = Object.keys(GEAR);
+// every combination of gear: 2^6 = 64
+const COMBOS = Array.from({ length: 2 ** KEYS.length }, (_, m) => KEYS.filter((_, i) => m & (1 << i)));
+const owns = (gear, needs) => needs.every(n => [].concat(n).some(g => gear.includes(g)));
 
-for (const equipment of Object.keys(LIBRARY)) {
-  for (const level of Object.keys(LEVELS)) {
-    for (const older of [false, true]) {
-      const sessions = routine(equipment, level, older);
-      assert.strictEqual(sessions.length, 2);
-      // each week has a row: one exercise that works back and arms together
-      assert.ok(sessions.some(s => s.exercises.some(e => e.groups.includes('back') && e.groups.includes('arms'))), `${equipment} has no row`);
-      for (const s of sessions) {
-        // every session works all 7 major muscle groups from the guidelines
-        const missing = GROUPS.filter(g => !covered(s).has(g));
-        assert.deepStrictEqual(missing, [], `${equipment}/${s.name} misses ${missing}`);
-        // no exercise twice in one session; only known group names
-        const names = s.exercises.map(e => e.name);
-        assert.strictEqual(new Set(names).size, names.length, `${equipment}/${s.name} repeats an exercise`);
-        for (const e of s.exercises) {
-          for (const g of e.groups) assert.ok(GROUPS.includes(g), `unknown group ${g}`);
-          // every exercise has a way down and a way up, so the advice always has somewhere to point
-          assert.ok(e.easier && e.harder && e.easier !== e.harder, `${e.name} needs distinct easier and harder versions`);
-          // sets follow the level; the range matches the unit; per-side work says so
-          assert.ok(e.dose.startsWith(LEVELS[level].sets === 1 ? '1 set' : `${LEVELS[level].sets} sets`), e.dose);
-          assert.ok(UNIT_TEXT[e.unit].test(e.dose), e.dose);
-          assert.strictEqual(e.dose.endsWith(` each ${e.side}`), !!e.side, e.dose);
+for (const gear of COMBOS) {
+  for (const focus of [false, true]) {
+    for (const level of Object.keys(LEVELS)) {
+      for (const older of [false, true]) {
+        const sessions = routine(gear, level, older, focus), label = `${gear.join('+') || 'no gear'}${focus ? ' (focus)' : ''}`;
+        assert.strictEqual(sessions.length, 2);
+        // each week has a row: one exercise that works back and arms together
+        assert.ok(sessions.some(s => s.exercises.some(e => e.groups.includes('back') && e.groups.includes('arms'))), `${label} has no row`);
+        for (const s of sessions) {
+          // every session works all 7 major muscle groups from the guidelines
+          const missing = GROUPS.filter(g => !covered(s).has(g));
+          assert.deepStrictEqual(missing, [], `${label}/${s.name} misses ${missing}`);
+          // no exercise twice in one session; only known group names
+          const names = s.exercises.map(e => e.name);
+          assert.strictEqual(new Set(names).size, names.length, `${label}/${s.name} repeats an exercise`);
+          for (const e of s.exercises) {
+            // never a move that needs gear you did not pick
+            assert.ok(owns(gear, e.needs), `${label}/${s.name}: ${e.name} needs ${e.needs}`);
+            for (const g of e.groups) assert.ok(GROUPS.includes(g), `unknown group ${g}`);
+            // every exercise has a way down and a way up, so the advice always has somewhere to point
+            assert.ok(e.easier && e.harder && e.easier !== e.harder, `${e.name} needs distinct easier and harder versions`);
+            // sets follow the level; the range matches the unit; per-side work says so
+            assert.ok(e.dose.startsWith(LEVELS[level].sets === 1 ? '1 set' : `${LEVELS[level].sets} sets`), e.dose);
+            assert.ok(UNIT_TEXT[e.unit].test(e.dose), e.dose);
+            assert.strictEqual(e.dose.endsWith(` each ${e.side}`), !!e.side, e.dose);
+          }
+          // balance work appears only for 65+
+          assert.strictEqual(names.includes('Stand on one leg'), older);
+          assert.strictEqual(names.includes('Walk backward'), older);
         }
-        // balance work appears only for 65+
-        assert.strictEqual(names.includes('Stand on one leg'), older);
-        assert.strictEqual(names.includes('Walk backward'), older);
       }
     }
   }
 }
 
-// equipment choice is respected: bodyweight sessions never mention dumbbells or bands
-for (const s of routine('none', 'new', false))
-  for (const e of s.exercises) assert.ok(!/dumbbell|band/i.test(e.name + e.how + e.easier + e.harder), e.name);
+// with no gear, no text mentions gear you might not have
+for (const focus of [false, true])
+  for (const s of routine([], 'new', false, focus))
+    for (const e of s.exercises) assert.ok(!/dumbbell|band|kettlebell|bench|bar\b|dip bar/i.test(e.name + e.how + e.easier + e.harder), e.name);
 
-const find = (equipment, name) => routine(equipment, 'some', true).flatMap(s => s.exercises).find(e => e.name === name);
-assert.strictEqual(routine('dumbbells', 'new', false)[0].exercises[0].dose, '1 set of 8–12 reps');
-assert.strictEqual(routine('none', 'regular', false)[0].exercises.find(e => e.name === 'Plank').dose, '3 sets, hold 20–60 seconds');
-assert.strictEqual(find('none', 'Reverse lunge').dose, '2 sets of 8–12 reps each leg');
-assert.strictEqual(find('none', 'Walk backward').dose, '2 sets of 10–20 steps');
-assert.throws(() => routine('kettlebell', 'new', false));
+// which move fills a slot
+const names = (gear, i, focus) => routine(gear, 'new', false, focus)[i].exercises.map(e => e.name);
+assert.deepStrictEqual(names([], 0), ['Squat', 'Push-up', 'Doorframe row', 'Glute bridge', 'Plank']);
+assert.deepStrictEqual(names([], 1), ['Reverse lunge', 'Single-leg glute bridge', 'Close-grip push-up', 'Prone Y-raise', 'Dead bug']);
+assert.ok(names(['dumbbells'], 0).includes('Dumbbell floor press'));
+assert.ok(names(['dumbbells', 'bench'], 0).includes('Dumbbell bench press'));            // bench unlocks the bench press
+assert.ok(names(['kettlebell'], 0).includes('Goblet squat'));                            // either weight works
+assert.ok(names(['bar'], 0).includes('Pull-up') && names(['bar'], 1).includes('Chin-up'));
+assert.ok(names(['dumbbells', 'bar'], 0).includes('One-arm row'));                      // rows before pull-ups for beginners
+assert.ok(names(['dumbbells', 'bar'], 0, true).includes('Pull-up'));                     // focus puts the pull-up first
+assert.ok(names(['dumbbells', 'bar'], 1).includes('Reverse fly'));                       // B pull: weights first without focus
+assert.ok(names(['dumbbells', 'bar'], 1, true).includes('Chin-up'));                     // calisthenics first with focus
+assert.ok(names(['dumbbells'], 0, true).includes('Bulgarian split squat'));
+assert.ok(names(['dip'], 1).includes('Dip'));
+assert.ok(!names([], 1).includes('Pike push-up') && names([], 1, true).includes('Pike push-up'));
+assert.throws(() => routine(['jetpack'], 'new', false));
+assert.throws(() => routine(['toString'], 'new', false));
+assert.throws(() => routine([], 'expert', false));
+
+const find = (gear, name) => routine(gear, 'some', true).flatMap(s => s.exercises).find(e => e.name === name);
+assert.strictEqual(routine(['dumbbells'], 'new', false)[0].exercises[0].dose, '1 set of 8–12 reps');
+assert.strictEqual(routine([], 'regular', false)[0].exercises.find(e => e.name === 'Plank').dose, '3 sets, hold 20–60 seconds');
+assert.strictEqual(find([], 'Reverse lunge').dose, '2 sets of 8–12 reps each leg');
+assert.strictEqual(find([], 'Walk backward').dose, '2 sets of 10–20 steps');
 
 // session length: 5 min warm-up plus work and 90 s rest per set, rounded to 5 minutes
-// none/A: four 30 s rep exercises + a 45 s plank, each plus 90 s rest = 615 s per set
-assert.strictEqual(routine('none', 'new', false)[0].minutes, 15); // 5 + 10.25
-assert.strictEqual(routine('none', 'regular', false)[0].minutes, 35); // 5 + 30.75
-// dumbbells/B with balance: lunge, dead bug, stand on one leg count each side
-assert.strictEqual(routine('dumbbells', 'regular', true)[1].minutes, 60); // 5 + 54
-for (const equipment of Object.keys(LIBRARY))
-  for (const older of [false, true])
+// no gear/A: four 30 s rep exercises + a 45 s plank, each plus 90 s rest = 615 s per set
+assert.strictEqual(routine([], 'new', false)[0].minutes, 15); // 5 + 10.25
+assert.strictEqual(routine([], 'regular', false)[0].minutes, 35); // 5 + 30.75
+// dumbbells/B with balance: lunge, bridge, dead bug and stand on one leg count each side = 1110 s per set
+assert.strictEqual(routine(['dumbbells'], 'regular', true)[1].minutes, 60); // 5 + 55.5
+for (const gear of COMBOS)
+  for (const focus of [false, true])
     for (const i of [0, 1]) {
-      const [n, s, r] = ['new', 'some', 'regular'].map(l => routine(equipment, l, older)[i].minutes);
-      assert.ok(n < s && s < r, `${equipment}: more sets must take longer (${n}, ${s}, ${r})`);
+      const [n, s, r] = ['new', 'some', 'regular'].map(l => routine(gear, l, false, focus)[i].minutes);
+      assert.ok(n < s && s < r, `${gear}: more sets must take longer (${n}, ${s}, ${r})`);
     }
 
 // next-step advice at the edges of each range
-const squat = find('none', 'Squat'), plank = find('none', 'Plank');
+const squat = find([], 'Squat'), plank = find([], 'Plank');
 assert.strictEqual(nextStep(squat, 7), `Under 8 reps. Next time try: ${squat.easier}`);
 assert.strictEqual(nextStep(squat, 8), 'Next time aim for 9 reps.');
 assert.strictEqual(nextStep(squat, 11), 'Next time aim for 12 reps.');
@@ -71,11 +98,13 @@ assert.strictEqual(nextStep(plank, 58), 'Next time aim for 60 seconds.');
 assert.strictEqual(nextStep(plank, 60), `You reached 60 seconds. Next time try: ${plank.harder}`);
 
 // advice moves one step from the version actually done
-const pushup = find('none', 'Push-up');
+const pushup = find([], 'Push-up');
 assert.strictEqual(nextStep(pushup, 6, 'harder'), 'Under 8 reps. Next time try: the standard version.');
 assert.strictEqual(nextStep(pushup, 12, 'easier'), 'You reached 12 reps. Next time try: the standard version.');
 assert.strictEqual(nextStep(pushup, 6, 'easier'), 'Under 8 reps. Stay with the easier version and do as many as you can.');
 assert.strictEqual(nextStep(pushup, 12, 'harder'), 'You reached 12 reps on the harder version. Next time add weight, a set or another day.');
+// balance moves never get "add weight"
+assert.strictEqual(nextStep(find([], 'Stand on one leg'), 60, 'harder'), 'You reached 60 seconds on the harder version. Next time add a set or another day.');
 assert.strictEqual(nextStep(pushup, 10, 'harder'), 'Next time aim for 11 reps.');
 
 // the saved log: bad data is dropped, never crashes the page

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strength Routine Generator</title>
-<meta name="description" content="Pick your equipment and experience and get two full-body strength sessions that work every major muscle group, based on the US Physical Activity Guidelines.">
+<meta name="description" content="Toggle the gear you have, pick your experience, and get two full-body strength sessions that work every major muscle group, based on the US Physical Activity Guidelines.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
@@ -33,6 +33,8 @@
     background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
   @media (max-width: 760px) { form { grid-template-columns: 1fr; } }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .gear { grid-column: 1 / -1; }
+  .hint { text-transform: none; letter-spacing: 0; color: var(--muted); }
   legend, label.field { display: block; margin-bottom: 8px; font: 500 .75rem/1.5 var(--mono); color: var(--gold);
     text-transform: uppercase; letter-spacing: .08em; }
   .choices { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -94,21 +96,18 @@
 <main>
   <a class="back" href="https://toneyzhen.github.io/health-optimizer/">← Health Optimizer</a>
   <h1>Strength Routine Generator</h1>
-  <p class="lede">Pick your equipment and experience. You'll get two full-body sessions that work every major muscle group the guidelines name: legs, hips, back, abdomen, chest, shoulders and arms.</p>
+  <p class="lede">Toggle the gear you have and pick your experience. You'll get two full-body sessions that work every major muscle group the guidelines name: legs, hips, back, abdomen, chest, shoulders and arms.</p>
 
   <form id="form">
-    <fieldset>
-      <legend>Equipment</legend>
-      <div class="choices">
-        <label><input type="radio" name="equipment" value="none" checked><span>None</span></label>
-        <label><input type="radio" name="equipment" value="bands"><span>Resistance bands</span></label>
-        <label><input type="radio" name="equipment" value="dumbbells"><span>Dumbbells</span></label>
-      </div>
+    <fieldset class="gear">
+      <legend>Gear you have <span class="hint">(pick any; bodyweight is always included)</span></legend>
+      <div class="choices" id="gear"></div>
     </fieldset>
     <div>
       <label class="field" for="level">Experience</label>
       <select id="level"></select>
     </div>
+    <label class="check"><input type="checkbox" id="focus"> Calisthenics focus</label>
     <label class="check"><input type="checkbox" id="older"> I'm 65 or older</label>
   </form>
 
@@ -121,6 +120,7 @@
     <h2>How to use it</h2>
     <ul>
       <li><strong>Twice a week:</strong> do Session A one day and Session B on another. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#strength">Why</a></li>
+      <li><strong>Calisthenics focus:</strong> picks bodyweight moves (pull-ups, dips, split squats, pike push-ups) before weights, using the bar or dip bars if you have them.</li>
       <li><strong>How hard:</strong> pick a variation or weight where one more rep at the end of a set would be difficult.</li>
       <li><strong>Warm up first:</strong> 5 minutes of easy movement, shown at the top of each session.</li>
       <li><strong>Rest:</strong> 1–2 minutes between sets. Session times assume about 90 seconds.</li>
@@ -141,13 +141,17 @@
   const $ = id => document.getElementById(id);
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   for (const [key, { label }] of Object.entries(LEVELS)) $('level').add(new Option(label, key));
+  $('gear').innerHTML = Object.entries(GEAR).map(([key, label]) =>
+    `<label><input type="checkbox" value="${key}"><span>${esc(label)}</span></label>`).join('');
+  const gearBoxes = [...$('gear').querySelectorAll('input')];
 
   // Remember choices on this device (optional; works without storage)
   try {
     const saved = JSON.parse(localStorage.getItem('strength-routine') || 'null');
-    if (saved && LIBRARY[saved.equipment] && LEVELS[saved.level]) {
-      document.querySelector(`input[value="${saved.equipment}"]`).checked = true;
-      $('level').value = saved.level; $('older').checked = !!saved.older;
+    if (saved && Object.hasOwn(LEVELS, saved.level)) {
+      const gear = Array.isArray(saved.gear) ? saved.gear : [saved.equipment]; // older saves had one `equipment`
+      for (const box of gearBoxes) box.checked = gear.includes(box.value);
+      $('level').value = saved.level; $('older').checked = !!saved.older; $('focus').checked = !!saved.focus;
     }
   } catch (e) {}
 
@@ -172,14 +176,14 @@
   }
 
   function render() {
-    const equipment = document.querySelector('input[name="equipment"]:checked').value;
-    const level = $('level').value, older = $('older').checked;
-    try { localStorage.setItem('strength-routine', JSON.stringify({ equipment, level, older })); } catch (e) {}
+    const gear = gearBoxes.filter(b => b.checked).map(b => b.value);
+    const level = $('level').value, older = $('older').checked, focus = $('focus').checked;
+    try { localStorage.setItem('strength-routine', JSON.stringify({ gear, level, older, focus })); } catch (e) {}
 
     $('start').hidden = level !== 'new';
     $('balance-rule').hidden = !older;
 
-    const sessions = routine(equipment, level, older);
+    const sessions = routine(gear, level, older, focus);
     for (const s of sessions) for (const e of s.exercises) shown[e.name] = e;
     $('sessions').innerHTML = sessions.map(s => `
       <article class="session">

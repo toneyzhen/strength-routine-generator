@@ -1,6 +1,6 @@
 # Strength Routine Generator
 
-Pick your equipment (none, resistance bands or dumbbells), your experience, and whether you're 65 or older. You get two full-body sessions, A and B, that work every major muscle group the US Physical Activity Guidelines name: legs, hips, back, abdomen, chest, shoulders and arms. Each session starts with a 5-minute warm-up and shows about how long it takes. Each exercise has an easier and a harder version and a link to a demo video search. After a set, type what you did and which version (easier, standard, harder), and the page tells you what to aim for next time. A print button gives you a paper copy.
+Toggle the gear you have (any mix of resistance bands, dumbbells, kettlebell, bench, pull-up bar, dip bars or rings), your experience, and whether you're 65 or older. A Calisthenics focus switch picks bodyweight moves first, such as pull-ups, dips and split squats. You get two full-body sessions, A and B, that work every major muscle group the US Physical Activity Guidelines name: legs, hips, back, abdomen, chest, shoulders and arms. Each session starts with a 5-minute warm-up and shows about how long it takes. Each exercise has an easier and a harder version and a link to a demo video search. After a set, type what you did and which version (easier, standard, harder), and the page tells you what to aim for next time. A print button gives you a paper copy.
 
 Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/), the tool for the Exercise pillar.
 
@@ -22,9 +22,9 @@ The exercise list itself (names, cues, easier and harder versions), the hold and
 
 ## Files
 
-- `routine.js`: the exercise list and the rules. Edit exercises here.
+- `routine.js`: the exercise list and the rules. Each session is a list of slots (squat, push, pull, hinge, core and so on); each slot takes the first move whose gear you have. Edit exercises here.
 - `index.html`: the page.
-- `test.js`: run `node test.js` after changing `routine.js`. It fails if a session misses a muscle group, repeats an exercise, gets the sets or range wrong, or an exercise lacks an easier or harder version. It also fails if a week has no row, and it checks the next-step advice at the edges of each range.
+- `test.js`: run `node test.js` after changing `routine.js`. It runs all 64 gear combinations, with and without Calisthenics focus. It fails if a session misses a muscle group, uses gear you did not pick, repeats an exercise, gets the sets or range wrong, or an exercise lacks an easier or harder version. It also fails if a week has no row, and it checks the next-step advice at the edges of each range.
 
 ## Design
 
