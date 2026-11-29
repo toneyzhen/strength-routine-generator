@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strength Routine Generator</title>
+<meta name="description" content="Pick your equipment and experience and get two full-body strength sessions that work every major muscle group, based on the US Physical Activity Guidelines.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  /* Same palette and fonts as Health Optimizer */
+  :root {
+    color-scheme: dark;
+    --paper:#080808; --card:#101010; --ink:#f5f0e8; --body:#d9d3c9; --muted:#8a8a8a;
+    --line:#232323; --gold:#c9a84c; --gold-soft:rgba(201,168,76,.15); --on-gold:#080808;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--body);
+    font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.2; }
+  h1 { font-size: clamp(2rem, 5vw, 2.75rem); margin: 0 0 12px; }
+  a { color: var(--ink); text-decoration-color: var(--muted); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .back { display: inline-block; margin-bottom: 24px; font-size: .875rem; text-decoration: none; color: var(--muted); }
+  .lede { font-size: 1.125rem; max-width: 62ch; margin: 0 0 32px; color: var(--muted); }
+
+  form { display: grid; gap: 20px; grid-template-columns: 2fr 1fr 1fr; align-items: end; padding: 24px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  @media (max-width: 760px) { form { grid-template-columns: 1fr; } }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend, label.field { display: block; margin-bottom: 8px; font: 500 .75rem/1.5 var(--mono); color: var(--gold);
+    text-transform: uppercase; letter-spacing: .08em; }
+  .choices { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choices label { flex: 1 1 0; min-width: 110px; }
+  .choices input { position: absolute; opacity: 0; }
+  .choices span { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+    text-align: center; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .choices input:checked + span { border-color: var(--gold); color: var(--ink); background: var(--gold-soft); }
+  .choices input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+  select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--paper); color: var(--ink); font: 600 1rem/1.2 Inter, system-ui, sans-serif; }
+  .check { display: flex; gap: 10px; align-items: center; padding: 10px 0; color: var(--ink); font-weight: 600; cursor: pointer; }
+  .check input { width: 20px; height: 20px; accent-color: var(--gold); }
+
+  .start { margin: 24px 0 0; padding: 16px 20px; color: var(--ink); background: var(--gold-soft);
+    border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; }
+  .sessions { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; margin-top: 24px; }
+  @media (max-width: 760px) { .sessions { grid-template-columns: 1fr; } }
+  .session { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  .session h2 { margin: 0 0 4px; font-size: 1.375rem; }
+  .session > p { margin: 0 0 8px; color: var(--muted); font-size: .875rem; }
+  .session ol { list-style: none; margin: 0; padding: 0; }
+  .session li { padding: 16px 0; border-top: 1px solid var(--line); }
+  .session h3 { margin: 0; font-size: 1.0625rem; }
+  .dose { display: block; margin: 2px 0 6px; font: 500 .875rem/1.5 var(--mono); color: var(--gold); }
+  .session li p { margin: 0; }
+  .groups { font-size: .8125rem; color: var(--muted); text-transform: capitalize; }
+  .easier { margin-top: 4px !important; font-size: .875rem; color: var(--muted); }
+
+  .rules { margin-top: 32px; max-width: 70ch; }
+  .rules h2 { font-size: 1.375rem; margin: 0 0 12px; }
+  .rules ul { margin: 0; padding-left: 1.2em; }
+  .rules li { margin-bottom: 8px; }
+  .rules a, footer a { color: var(--muted); }
+  .actions { margin-top: 24px; }
+  button { padding: 12px 18px; border: 0; border-radius: 10px; background: var(--ink); color: var(--paper);
+    font: 600 1rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+  button:hover { background: var(--gold); color: var(--on-gold); }
+  footer { margin-top: 48px; font-size: .875rem; color: var(--muted); }
+
+  @media print {
+    :root { --paper:#fff; --card:#fff; --ink:#000; --body:#111; --muted:#444; --line:#bbb; --gold:#000; --gold-soft:transparent; }
+    .back, form, .actions, footer { display: none; }
+    main { padding: 0; }
+    .session { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="https://toneyzhen.github.io/health-optimizer/">← Health Optimizer</a>
+  <h1>Strength Routine Generator</h1>
+  <p class="lede">Pick your equipment and experience. You'll get two full-body sessions that work every major muscle group the guidelines name: legs, hips, back, abdomen, chest, shoulders and arms.</p>
+
+  <form id="form" onsubmit="return false">
+    <fieldset>
+      <legend>Equipment</legend>
+      <div class="choices">
+        <label><input type="radio" name="equipment" value="none" checked><span>None</span></label>
+        <label><input type="radio" name="equipment" value="bands"><span>Resistance bands</span></label>
+        <label><input type="radio" name="equipment" value="dumbbells"><span>Dumbbells</span></label>
+      </div>
+    </fieldset>
+    <div>
+      <label class="field" for="level">Experience</label>
+      <select id="level"></select>
+    </div>
+    <label class="check"><input type="checkbox" id="older"> I'm 65 or older</label>
+  </form>
+
+  <section aria-live="polite">
+    <p class="start" id="start" hidden></p>
+    <div class="sessions" id="sessions"></div>
+  </section>
+
+  <section class="rules">
+    <h2>How to use it</h2>
+    <ul>
+      <li><strong>Twice a week:</strong> do Session A one day and Session B on another. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#strength">Why</a></li>
+      <li><strong>How hard:</strong> pick a variation or weight where one more rep at the end of a set would be difficult.</li>
+      <li><strong>How to progress:</strong> when 12 reps feel easy, add weight, a harder variation, another set, or another day.</li>
+      <li><strong>Getting started:</strong> going from little to more over time lowers the risk of injury. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#start">Why</a></li>
+      <li id="balance-rule" hidden><strong>Balance:</strong> the balance moves help prevent falls. Always do them next to something sturdy. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#older">Why</a></li>
+    </ul>
+  </section>
+
+  <div class="actions"><button type="button" id="print">Print this routine</button></div>
+
+  <footer>General information, not medical advice. Stop any exercise that causes pain. If you have a health condition or haven't been active, talk to a clinician before starting. The rules here come from the US Physical Activity Guidelines, summarized on the <a href="https://toneyzhen.github.io/health-optimizer/exercise.html">Health Optimizer Exercise page</a>.</footer>
+</main>
+
+<script src="routine.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  for (const [key, { label }] of Object.entries(LEVELS)) $('level').add(new Option(label, key));
+
+  // Remember choices on this device (optional; works without storage)
+  try {
+    const saved = JSON.parse(localStorage.getItem('strength-routine') || 'null');
+    if (saved && LIBRARY[saved.equipment] && LEVELS[saved.level]) {
+      document.querySelector(`input[value="${saved.equipment}"]`).checked = true;
+      $('level').value = saved.level; $('older').checked = !!saved.older;
+    }
+  } catch (e) {}
+
+  function render() {
+    const equipment = document.querySelector('input[name="equipment"]:checked').value;
+    const level = $('level').value, older = $('older').checked;
+    try { localStorage.setItem('strength-routine', JSON.stringify({ equipment, level, older })); } catch (e) {}
+
+    $('start').hidden = level !== 'new';
+    $('start').textContent = 'New to this? Start with Session A once a week at light effort. After a few weeks, add Session B on a second day.';
+    $('balance-rule').hidden = !older;
+
+    $('sessions').innerHTML = routine(equipment, level, older).map(s => `
+      <article class="session">
+        <h2>Session ${s.name}</h2>
+        <p>${s.exercises.length} exercises, full body</p>
+        <ol>${s.exercises.map(e => `
+          <li><h3>${esc(e.name)}</h3>
+            <span class="dose">${esc(e.dose)}</span>
+            <p>${esc(e.how)}</p>
+            ${e.groups.length ? `<p class="groups">Works: ${e.groups.join(', ')}</p>` : '<p class="groups">Balance</p>'}
+            ${e.easier ? `<p class="easier">Easier: ${esc(e.easier)}</p>` : ''}
+          </li>`).join('')}
+        </ol>
+      </article>`).join('');
+  }
+
+  $('form').addEventListener('change', render);
+  $('print').addEventListener('click', () => window.print());
+  render();
+</script>
+</body>
+</html>
