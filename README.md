@@ -1,6 +1,6 @@
 # Strength Routine Generator
 
-Pick your equipment (none, resistance bands or dumbbells), your experience, and whether you're 65 or older. You get two full-body sessions, A and B, that work every major muscle group the US Physical Activity Guidelines name: legs, hips, back, abdomen, chest, shoulders and arms. Each session starts with a 5-minute warm-up and shows about how long it takes. Each exercise has an easier and a harder version and a link to a demo video search. After a set, type what you did and the page tells you what to aim for next time. A print button gives you a paper copy.
+Pick your equipment (none, resistance bands or dumbbells), your experience, and whether you're 65 or older. You get two full-body sessions, A and B, that work every major muscle group the US Physical Activity Guidelines name: legs, hips, back, abdomen, chest, shoulders and arms. Each session starts with a 5-minute warm-up and shows about how long it takes. Each exercise has an easier and a harder version and a link to a demo video search. After a set, type what you did and which version (easier, standard, harder), and the page tells you what to aim for next time. A print button gives you a paper copy.
 
 Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/), the tool for the Exercise pillar.
 
@@ -15,7 +15,7 @@ From the *Physical Activity Guidelines for Americans, 2nd edition* (2018), summa
 | Muscle-strengthening on 2 or more days a week, all major muscle groups | Two sessions; a test checks each one covers all 7 groups |
 | 1 set of 8–12 reps is effective; 2 or 3 sets may be more effective | New: 1 set. Some experience: 2. Train regularly: 3 |
 | Work to the point where another rep would be difficult | "How hard" note |
-| Increase weight, sets, reps or days gradually; beginners can start at 1 day a week, light effort | Log your last set: under 8 reps → easier version, 12 reps → harder version or more weight, in between → one more rep. Plus the beginner note |
+| Increase weight, sets, reps or days gradually; beginners can start at 1 day a week, light effort | Log your last set and the version: under 8 reps → one version easier, 12 reps → one version harder (or more weight, sets or days at the top), in between → one more rep. Plus the beginner note |
 | 65+: add balance training (examples: standing on one leg, walking backward) | Two balance moves added to both sessions |
 
 The exercise list itself (names, cues, easier and harder versions), the hold and step ranges (20–60 seconds, 10–20 steps) the rest time (1–2 minutes), the 5-minute warm-up and the session-length estimate are general guidance written for this tool, not taken from the guidelines.

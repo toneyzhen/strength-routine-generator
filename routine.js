@@ -116,12 +116,39 @@ function dose(e, sets) {
   return e.unit === 'seconds' ? `${count}, hold ${lo}–${hi} seconds${each}` : `${count} of ${lo}–${hi} ${e.unit}${each}`;
 }
 
-// Advice from what the person did on their last set: stay in the range, then move to the harder version.
-function nextStep(e, value) {
-  const [lo, hi] = RANGES[e.unit];
-  if (value < lo) return `Under ${lo} ${e.unit}. Next time try: ${e.easier}`;
-  if (value >= hi) return `You reached ${hi} ${e.unit}. Next time try: ${e.harder}`;
+const VERSIONS = ['easier', 'standard', 'harder'];
+const versionText = (e, v) => v === 'standard' ? 'the standard version.' : e[v];
+
+// Advice from what the person did on their last set, one step from the version they did.
+function nextStep(e, value, version = 'standard') {
+  const [lo, hi] = RANGES[e.unit], i = VERSIONS.indexOf(version);
+  if (value < lo) return i > 0
+    ? `Under ${lo} ${e.unit}. Next time try: ${versionText(e, VERSIONS[i - 1])}`
+    : `Under ${lo} ${e.unit}. Stay with the easier version and do as many as you can.`;
+  if (value >= hi) return i < 2
+    ? `You reached ${hi} ${e.unit}. Next time try: ${versionText(e, VERSIONS[i + 1])}`
+    : `You reached ${hi} ${e.unit} on the harder version. Next time add weight, a set or another day.`;
   return `Next time aim for ${Math.min(hi, value + (e.unit === 'seconds' ? 5 : 1))} ${e.unit}.`;
+}
+
+// The log saved in the browser: { [exercise name]: { value, version, t } }. Drops anything malformed.
+function readLog(text) {
+  let log;
+  try { log = JSON.parse(text || '{}'); } catch (err) { return {}; }
+  if (!log || typeof log !== 'object' || Array.isArray(log)) return {};
+  for (const k of Object.keys(log)) {
+    const x = log[k];
+    if (!x || !Number.isFinite(x.value) || !Number.isFinite(x.t)) delete log[k];
+    else if (!VERSIONS.includes(x.version)) x.version = 'standard'; // entries saved before versions existed
+  }
+  return log;
+}
+
+// One logged set from the page's inputs, or null when the box is empty or not a number (which clears the entry).
+function logEntry(text, version, t) {
+  const value = Math.round(Number(text));
+  if (text.trim() === '' || !Number.isFinite(value) || value < 0) return null;
+  return { value, version: VERSIONS.includes(version) ? version : 'standard', t };
 }
 
 // General guidance, not from the guidelines.
@@ -131,7 +158,7 @@ const WARMUP = { minutes: 5, how: 'March in place for 1 minute, 10 arm circles e
 const WORK_SECONDS = { reps: 30, seconds: 45, steps: 30 }, REST_SECONDS = 90;
 function minutes(exercises, sets) {
   const perRound = exercises.reduce((sum, e) => sum + WORK_SECONDS[e.unit] * (e.side ? 2 : 1) + REST_SECONDS, 0);
-  return Math.max(5, Math.round((WARMUP.minutes + perRound * sets / 60) / 5) * 5);
+  return Math.round((WARMUP.minutes + perRound * sets / 60) / 5) * 5;
 }
 
 function routine(equipment, level, older) {
@@ -145,4 +172,4 @@ function routine(equipment, level, older) {
 
 const covered = session => new Set(session.exercises.flatMap(e => e.groups));
 
-if (typeof module !== 'undefined') module.exports = { GROUPS, RANGES, LIBRARY, LEVELS, WARMUP, routine, nextStep, covered };
+if (typeof module !== 'undefined') module.exports = { GROUPS, LIBRARY, LEVELS, routine, nextStep, readLog, logEntry, covered };

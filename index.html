@@ -64,9 +64,11 @@
   .groups { font-size: .8125rem; color: var(--muted); text-transform: capitalize; }
   .alt { margin-top: 4px !important; font-size: .875rem; color: var(--muted); }
   .demo { display: inline-block; margin-top: 6px; font-size: .875rem; color: var(--muted); }
-  .log { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: .875rem; color: var(--muted); }
-  .log input { width: 5.5em; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line);
+  .log { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; font-size: .875rem; color: var(--muted); }
+  .log label { display: flex; gap: 8px; align-items: center; }
+  .log input, .log select { width: 5.5em; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line);
     background: var(--paper); color: var(--ink); font: 600 1rem/1.2 Inter, system-ui, sans-serif; }
+  .log select { width: auto; }
   .next { margin-top: 6px !important; font-size: .875rem; color: var(--ink); }
 
   .rules { margin-top: 32px; max-width: 70ch; }
@@ -149,22 +151,24 @@
     }
   } catch (e) {}
 
-  // Progress log: { [exercise name]: { value, t } }.
+  // Progress log, see readLog in routine.js.
   // shortcut: keeps only the latest entry per exercise, in this browser; add history if people want charts.
   let log = {};
-  try { log = JSON.parse(localStorage.getItem('strength-log') || '{}'); } catch (e) {}
-  if (!log || typeof log !== 'object') log = {};
-  for (const k of Object.keys(log)) if (!Number.isFinite(log[k]?.value) || !Number.isFinite(log[k]?.t)) delete log[k];
+  try { log = readLog(localStorage.getItem('strength-log')); } catch (e) {}
   const shown = {}; // exercise name -> exercise, for the log inputs
 
   // shortcut: a YouTube search, not a picked video; swap in vetted links if results are poor.
   const demoUrl = name => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`how to do ${name} exercise`);
 
+  const versionOptions = picked => ['easier', 'standard', 'harder']
+    .map(v => `<option value="${v}"${v === picked ? ' selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('');
+
   function advice(e) {
     const entry = log[e.name];
     if (!entry) return '';
     const day = new Date(entry.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-    return `Last: ${entry.value} ${e.unit} on ${day}. ${nextStep(e, entry.value)}`;
+    const version = entry.version === 'standard' ? '' : ` (${entry.version} version)`;
+    return `Last: ${entry.value} ${e.unit}${version} on ${day}. ${nextStep(e, entry.value, entry.version)}`;
   }
 
   function render() {
@@ -190,8 +194,11 @@
             <p class="alt">Easier: ${esc(e.easier)}</p>
             <p class="alt">Harder: ${esc(e.harder)}</p>
             <a class="demo" href="${demoUrl(e.name)}" target="_blank" rel="noopener">Watch how (YouTube) ↗</a>
-            <label class="log">Last set <input type="number" min="0" step="1" inputmode="numeric" data-name="${esc(e.name)}"
-              aria-label="${esc(e.name)}: ${e.unit} on your last set" value="${log[e.name] ? log[e.name].value : ''}"> ${e.unit}</label>
+            <div class="log">
+              <label>Last set <input type="number" min="0" step="1" inputmode="numeric" data-name="${esc(e.name)}"
+                aria-label="${esc(e.name)}: ${e.unit} on your last set" value="${log[e.name] ? log[e.name].value : ''}"> ${e.unit}</label>
+              <select data-name="${esc(e.name)}" aria-label="${esc(e.name)}: version you did">${versionOptions(log[e.name] ? log[e.name].version : 'standard')}</select>
+            </div>
             <p class="next" aria-live="polite">${esc(advice(e))}</p>
           </li>`).join('')}
         </ol>
@@ -203,13 +210,16 @@
   $('sessions').addEventListener('change', ({ target }) => {
     const name = target.dataset.name, e = shown[name];
     if (!e) return;
-    const value = Math.round(Number(target.value));
-    if (target.value === '' || !Number.isFinite(value) || value < 0) delete log[name];
-    else log[name] = { value, t: Date.now() };
+    const box = target.closest('.log'), entry = logEntry(box.querySelector('input').value, box.querySelector('select').value, Date.now());
+    if (entry) log[name] = entry; else delete log[name];
     try { localStorage.setItem('strength-log', JSON.stringify(log)); } catch (err) {}
-    for (const input of document.querySelectorAll(`input[data-name="${CSS.escape(name)}"]`)) {
-      if (input !== target) input.value = log[name] ? value : '';
-      input.closest('li').querySelector('.next').textContent = advice(e);
+    for (const other of document.querySelectorAll(`.log input[data-name="${CSS.escape(name)}"]`)) {
+      const li = other.closest('li');
+      if (other !== box.querySelector('input')) {
+        other.value = entry ? entry.value : '';
+        li.querySelector('.log select').value = box.querySelector('select').value;
+      }
+      li.querySelector('.next').textContent = advice(e);
     }
   });
   $('print').addEventListener('click', () => window.print());

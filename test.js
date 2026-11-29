@@ -1,6 +1,6 @@
 // Run: node test.js
 const assert = require('assert');
-const { GROUPS, LIBRARY, LEVELS, routine, nextStep, covered } = require('./routine.js');
+const { GROUPS, LIBRARY, LEVELS, routine, nextStep, readLog, logEntry, covered } = require('./routine.js');
 
 const UNIT_TEXT = { reps: /of 8–12 reps/, seconds: /hold 20–60 seconds/, steps: /of 10–20 steps/ };
 
@@ -69,5 +69,28 @@ assert.strictEqual(nextStep(plank, 19), `Under 20 seconds. Next time try: ${plan
 assert.strictEqual(nextStep(plank, 20), 'Next time aim for 25 seconds.');
 assert.strictEqual(nextStep(plank, 58), 'Next time aim for 60 seconds.');
 assert.strictEqual(nextStep(plank, 60), `You reached 60 seconds. Next time try: ${plank.harder}`);
+
+// advice moves one step from the version actually done
+const pushup = find('none', 'Push-up');
+assert.strictEqual(nextStep(pushup, 6, 'harder'), 'Under 8 reps. Next time try: the standard version.');
+assert.strictEqual(nextStep(pushup, 12, 'easier'), 'You reached 12 reps. Next time try: the standard version.');
+assert.strictEqual(nextStep(pushup, 6, 'easier'), 'Under 8 reps. Stay with the easier version and do as many as you can.');
+assert.strictEqual(nextStep(pushup, 12, 'harder'), 'You reached 12 reps on the harder version. Next time add weight, a set or another day.');
+assert.strictEqual(nextStep(pushup, 10, 'harder'), 'Next time aim for 11 reps.');
+
+// the saved log: bad data is dropped, never crashes the page
+for (const bad of [null, '', 'not json', '5', '[1]', 'null']) assert.deepStrictEqual(readLog(bad), {}, String(bad));
+assert.deepStrictEqual(readLog(JSON.stringify({
+  Squat: { value: 10, t: 1 },                       // saved before versions existed
+  Plank: { value: 30, t: 2, version: 'harder' },
+  'Push-up': { value: '"><b>', t: 3 },              // not a number
+  'Dead bug': { value: 8 },                         // no time
+  'Glute bridge': null,
+})), { Squat: { value: 10, t: 1, version: 'standard' }, Plank: { value: 30, t: 2, version: 'harder' } });
+
+// one logged set from the page: empty or invalid clears it, decimals round
+for (const bad of ['', '  ', 'abc', '-1']) assert.strictEqual(logEntry(bad, 'standard', 1), null, bad);
+assert.deepStrictEqual(logEntry('10.6', 'easier', 5), { value: 11, version: 'easier', t: 5 });
+assert.deepStrictEqual(logEntry('8', 'bogus', 5), { value: 8, version: 'standard', t: 5 });
 
 console.log('all tests passed');
