@@ -46,6 +46,19 @@ assert.strictEqual(find('none', 'Reverse lunge').dose, '2 sets of 8–12 reps ea
 assert.strictEqual(find('none', 'Walk backward').dose, '2 sets of 10–20 steps');
 assert.throws(() => routine('kettlebell', 'new', false));
 
+// session length: 5 min warm-up plus work and 90 s rest per set, rounded to 5 minutes
+// none/A: four 30 s rep exercises + a 45 s plank, each plus 90 s rest = 615 s per set
+assert.strictEqual(routine('none', 'new', false)[0].minutes, 15); // 5 + 10.25
+assert.strictEqual(routine('none', 'regular', false)[0].minutes, 35); // 5 + 30.75
+// dumbbells/B with balance: lunge, dead bug, stand on one leg count each side
+assert.strictEqual(routine('dumbbells', 'regular', true)[1].minutes, 60); // 5 + 54
+for (const equipment of Object.keys(LIBRARY))
+  for (const older of [false, true])
+    for (const i of [0, 1]) {
+      const [n, s, r] = ['new', 'some', 'regular'].map(l => routine(equipment, l, older)[i].minutes);
+      assert.ok(n < s && s < r, `${equipment}: more sets must take longer (${n}, ${s}, ${r})`);
+    }
+
 // next-step advice at the edges of each range
 const squat = find('none', 'Squat'), plank = find('none', 'Plank');
 assert.strictEqual(nextStep(squat, 7), `Under 8 reps. Next time try: ${squat.easier}`);

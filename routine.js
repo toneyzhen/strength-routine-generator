@@ -124,15 +124,25 @@ function nextStep(e, value) {
   return `Next time aim for ${Math.min(hi, value + (e.unit === 'seconds' ? 5 : 1))} ${e.unit}.`;
 }
 
+// General guidance, not from the guidelines.
+const WARMUP = { minutes: 5, how: 'March in place for 1 minute, 10 arm circles each way, 10 slow squats, then 1 light set of your first exercise.' };
+
+// Session length estimate: seconds of work per set (doubled for each-side work) plus 90 s rest, the middle of 1-2 minutes.
+const WORK_SECONDS = { reps: 30, seconds: 45, steps: 30 }, REST_SECONDS = 90;
+function minutes(exercises, sets) {
+  const perRound = exercises.reduce((sum, e) => sum + WORK_SECONDS[e.unit] * (e.side ? 2 : 1) + REST_SECONDS, 0);
+  return Math.max(5, Math.round((WARMUP.minutes + perRound * sets / 60) / 5) * 5);
+}
+
 function routine(equipment, level, older) {
   const lib = LIBRARY[equipment], lvl = LEVELS[level];
   if (!lib || !lvl) throw new Error(`unknown choice: ${equipment}, ${level}`);
-  return ['A', 'B'].map(name => ({
-    name,
-    exercises: lib[name].concat(older ? BALANCE : []).map(e => ({ ...e, dose: dose(e, lvl.sets) })),
-  }));
+  return ['A', 'B'].map(name => {
+    const exercises = lib[name].concat(older ? BALANCE : []);
+    return { name, minutes: minutes(exercises, lvl.sets), exercises: exercises.map(e => ({ ...e, dose: dose(e, lvl.sets) })) };
+  });
 }
 
 const covered = session => new Set(session.exercises.flatMap(e => e.groups));
 
-if (typeof module !== 'undefined') module.exports = { GROUPS, RANGES, LIBRARY, LEVELS, routine, nextStep, covered };
+if (typeof module !== 'undefined') module.exports = { GROUPS, RANGES, LIBRARY, LEVELS, WARMUP, routine, nextStep, covered };

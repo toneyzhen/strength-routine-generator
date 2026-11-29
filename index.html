@@ -54,6 +54,8 @@
   .session { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
   .session h2 { margin: 0 0 4px; font-size: 1.375rem; }
   .session > p { margin: 0 0 8px; color: var(--muted); font-size: .875rem; }
+  .session > .warmup { margin-bottom: 16px; color: var(--body); }
+  .warmup strong { color: var(--ink); }
   .session ol { list-style: none; margin: 0; padding: 0; }
   .session li { padding: 16px 0; border-top: 1px solid var(--line); }
   .session h3 { margin: 0; font-size: 1.0625rem; }
@@ -118,7 +120,8 @@
     <ul>
       <li><strong>Twice a week:</strong> do Session A one day and Session B on another. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#strength">Why</a></li>
       <li><strong>How hard:</strong> pick a variation or weight where one more rep at the end of a set would be difficult.</li>
-      <li><strong>Rest:</strong> 1–2 minutes between sets.</li>
+      <li><strong>Warm up first:</strong> 5 minutes of easy movement, shown at the top of each session.</li>
+      <li><strong>Rest:</strong> 1–2 minutes between sets. Session times assume about 90 seconds.</li>
       <li><strong>How to progress:</strong> after each exercise, type what you did on your last set. When you reach the top of the range, switch to the harder version or add weight. Below the bottom, use the easier version. You can also add another set or another day.</li>
       <li><strong>Your log:</strong> it is saved in this browser only, one entry per exercise. Clearing your browser data deletes it.</li>
       <li><strong>Getting started:</strong> going from little to more over time lowers the risk of injury. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#start">Why</a></li>
@@ -177,7 +180,8 @@
     $('sessions').innerHTML = sessions.map(s => `
       <article class="session">
         <h2>Session ${s.name}</h2>
-        <p>${s.exercises.length} exercises, full body</p>
+        <p>${s.exercises.length} exercises, full body, about ${s.minutes} minutes</p>
+        <p class="warmup"><strong>Warm-up, ${WARMUP.minutes} minutes:</strong> ${esc(WARMUP.how)}</p>
         <ol>${s.exercises.map(e => `
           <li><h3>${esc(e.name)}</h3>
             <span class="dose">${esc(e.dose)}</span>
