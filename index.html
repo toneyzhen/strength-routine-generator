@@ -1,110 +1,224 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your path to stronger · Strength Routine Generator</title>
-<meta name="description" content="Explore visual strength skill paths and follow a focused, guided workout built around your gear. Two full-body sessions, one steady step at a time.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="app.css">
-</head>
-<body>
-<main>
-  <header class="topbar">
-    <a class="back" href="https://toneyzhen.github.io/health-optimizer/">← Health Optimizer</a>
-    <span class="local-note">Your journey, saved on this device</span>
-  </header>
-  <section class="hero" aria-labelledby="page-title">
-    <div>
-      <p class="eyebrow">Strength Routine Generator / A practice, not a race</p>
-      <h1 id="page-title">Your path<br>to <span>stronger.</span></h1>
-      <p class="lede">Start where you are. Find a skill to work toward, then take it one session at a time. A full-body routine, built around you and the gear you have.</p>
-    </div>
-    <svg class="hero-art" viewBox="0 0 210 230" fill="none" aria-hidden="true">
-      <circle cx="105" cy="115" r="88" stroke="currentColor" opacity=".12"/>
-      <circle cx="105" cy="115" r="62" stroke="currentColor" opacity=".07"/>
-      <path d="M39 178C39 127 160 174 160 115S75 105 75 54" stroke="currentColor" stroke-dasharray="3 5" opacity=".55"/>
-      <circle cx="39" cy="178" r="8" fill="currentColor"/><circle cx="160" cy="115" r="8" fill="#111411" stroke="currentColor"/>
-      <circle cx="75" cy="54" r="15" stroke="currentColor" opacity=".3"/><circle cx="75" cy="54" r="6" fill="currentColor"/>
-      <path d="M70 54H80M75 49V59" stroke="#080a09"/>
-      <text x="58" y="203" fill="currentColor" font-family="monospace" font-size="8" letter-spacing="2" opacity=".6">ONE STEP AT A TIME</text>
-    </svg>
-  </section>
-  <p id="storage-warning" class="storage-warning" role="status" hidden>Browser storage is unavailable. You can still train, but progress will only last while this page stays open.</p>
-  <section id="resume-banner" class="resume-banner" aria-label="Saved workout" hidden></section>
-
-  <section class="settings" aria-labelledby="settings-title">
-    <div class="section-heading">
-      <h2 id="settings-title"><span class="section-number">01</span>Make it yours</h2>
-      <p>A little equipment is plenty. Bodyweight counts, too.</p>
-    </div>
-  <form id="form">
-    <fieldset class="gear">
-      <legend>Gear you have <span class="hint">(pick any; bodyweight is always included)</span></legend>
-      <div class="choices" id="gear"></div>
-    </fieldset>
-    <div>
-      <label class="field" for="level">Experience</label>
-      <select id="level"></select>
-    </div>
-    <label class="check"><input type="checkbox" id="focus"> Calisthenics focus</label>
-    <label class="check"><input type="checkbox" id="older"> I'm 65 or older</label>
-  </form>
-  </section>
-
-  <section class="skill-section" id="skills" aria-labelledby="skills-title">
-    <div class="section-heading">
-      <h2 id="skills-title"><span class="section-number">02</span>Choose your direction</h2>
-      <p>Explore a skill. Pick a step that meets you where you are.</p>
-    </div>
-    <div class="skill-panel">
-      <div id="path-tabs" class="path-tabs" role="group" aria-label="Skill paths"></div>
-      <div id="path-content" class="path-content"></div>
-    </div>
-    <p class="path-footnote">Every step stays open. “Practiced” means you logged that variation; move on when it feels right for you.</p>
-  </section>
-
-  <section id="routine-section" aria-labelledby="sessions-title">
-    <div class="section-heading">
-      <h2 id="sessions-title"><span class="section-number">03</span>Your next session</h2>
-      <p>Two full-body sessions. One clear next step.</p>
-    </div>
-    <p class="start" id="start" hidden>New to this? Start with Session A once a week at light effort. After a few weeks, add Session B on a second day.</p>
-    <div id="practice-note" class="practice-note" hidden></div>
-    <div class="sessions" id="sessions"></div>
-    <p id="recent" class="recent" hidden></p>
-  </section>
-
-  <details class="rules">
-    <summary>Good to know before you begin</summary>
-    <ul>
-      <li><strong>Twice a week:</strong> do Session A one day and Session B on another. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#strength">Why</a></li>
-      <li><strong>Calisthenics focus:</strong> picks bodyweight moves (pull-ups, dips, split squats, pike push-ups) before weights, using the bar or dip bars if you have them.</li>
-      <li><strong>How hard:</strong> pick a variation or weight where one more rep at the end of a set would be difficult.</li>
-      <li><strong>Warm up first:</strong> 5 minutes of easy movement, shown at the top of each session.</li>
-      <li><strong>Rest:</strong> 1–2 minutes between sets. Session times assume about 90 seconds.</li>
-      <li><strong>How to progress:</strong> after each exercise, type what you did on your last set. When you reach the top of the range, switch to the harder version or add weight. Below the bottom, use the easier version. You can also add another set or another day.</li>
-      <li><strong>Guided mode:</strong> start either session for a warm-up, one exercise at a time, a log for each set, and a rest timer. Pause and close whenever you need; resume from this page.</li>
-      <li><strong>Skill paths:</strong> choosing a practice step replaces the matching exercise in Session A. You keep a full-body routine. A pull-up path needs a pull-up bar.</li>
-      <li><strong>Your log:</strong> your last set, practiced skill steps, current workout, practice choice, and up to 100 session recaps are saved in this browser only. Clearing your browser data deletes them.</li>
-      <li><strong>Getting started:</strong> going from little to more over time lowers the risk of injury. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#start">Why</a></li>
-      <li id="balance-rule" hidden><strong>Balance:</strong> the balance moves help prevent falls. Always do them next to something sturdy. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#older">Why</a></li>
-    </ul>
-  </details>
-
-  <div class="actions"><button type="button" class="secondary" id="print">Print this routine ↗</button></div>
-
-  <footer>General information, not medical advice. Stop any exercise that causes pain. If you have a health condition or haven't been active, talk to a clinician before starting. The rules here come from the US Physical Activity Guidelines, summarized on the <a href="https://toneyzhen.github.io/health-optimizer/exercise.html">Health Optimizer Exercise page</a>.</footer>
-</main>
-<dialog id="workout-dialog" aria-labelledby="workout-title">
-  <div id="workout-content" class="workout-shell"></div>
-</dialog>
-<div id="toast" class="toast" role="status" hidden></div>
-
-<script src="routine.js"></script>
-<script src="journey.js"></script>
-<script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Strength practice · Your next session</title>
+    <meta
+      name="description"
+      content="Start a full-body strength session, follow illustrated movements, and keep useful notes on your progress. Built around the gear you have."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <main>
+      <header class="topbar">
+        <a class="brand" href="#today" aria-label="Strength practice, today"
+          ><span class="brand-mark" aria-hidden="true">s<span>p</span></span
+          ><span>strength<br /><strong>practice.</strong></span></a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#today">Today</a><a href="#skills" id="skills-link">Skills</a
+          ><button class="nav-button" id="history-open" type="button">
+            History
+          </button>
+        </nav>
+      </header>
+      <p class="storage-warning" id="storage-warning" role="status" hidden>
+        Storage is unavailable. You can train, but your notes will last only
+        while this page stays open.
+      </p>
+      <section id="today" class="today" aria-labelledby="today-title"></section>
+      <div class="home-tools">
+        <span id="setup-summary"></span
+        ><button type="button" class="text-button" id="setup-open">
+          Edit setup ↗
+        </button>
+      </div>
+      <section class="week-panel" aria-label="This week's practice">
+        <div>
+          <span class="eyebrow">THIS WEEK</span>
+          <p id="week-summary"></p>
+        </div>
+        <div id="week-days" class="week-days"></div>
+      </section>
+      <details id="plan-details" class="plan-details">
+        <summary>
+          <span id="plan-summary">See today's exercises</span
+          ><span aria-hidden="true">+</span>
+        </summary>
+        <div id="session-plan"></div>
+      </details>
+      <section class="skill-section" id="skills" aria-labelledby="skills-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">A SKILL TO COME BACK TO</p>
+            <h2 id="skills-title">See your practice take shape.</h2>
+          </div>
+          <p>
+            Try a variation. Keep a record. <br />Choose when you're ready for
+            more.
+          </p>
+        </div>
+        <div class="skill-panel">
+          <div
+            id="path-tabs"
+            class="path-tabs"
+            role="group"
+            aria-label="Choose a skill"
+          ></div>
+          <div id="path-content"></div>
+        </div>
+      </section>
+      <section
+        id="last-session"
+        class="last-session"
+        aria-label="Last session"
+        hidden
+      ></section>
+      <details class="rules">
+        <summary>Training notes & where the rules come from</summary>
+        <div>
+          <p>
+            These full-body sessions cover legs, hips, back, abdomen, chest,
+            shoulders and arms. The US Physical Activity Guidelines recommend
+            strength work on at least two days a week. If you're new, begin with
+            Session A once a week at light effort and build gradually.
+          </p>
+          <p>
+            Start with the warm-up. Rest for about 1–2 minutes between sets; the
+            guide starts at 90 seconds. Select a variation and load you can
+            control, with another rep becoming difficult at the end of a
+            strength set. The usual target here is 8–12 reps; holds use 20–60
+            seconds and walking uses 10–20 steps. Balance work is added for
+            people 65 or older.
+          </p>
+          <p>
+            Skill practice replaces the matching move in Session A. It keeps
+            your full-body plan. Bodyweight preference is a setup option; a
+            chosen skill step takes priority in that slot.
+          </p>
+          <p>
+            Illustrations show simplified positions. Read the setup and movement
+            cues; demo video searches are also available. “Comfortable” is your
+            own assessment, and never an automatic unlock.
+          </p>
+          <p>
+            Repetition comparisons use the same exercise, named variation, set
+            number, and recorded load or band. An unknown weight doesn't count
+            as zero. For two sides, the comparison uses the lower result and
+            keeps both results in your history.
+          </p>
+          <p>
+            Your settings, current workout, last results, comfort notes, and up
+            to 100 session records stay in this browser. Older saves still load.
+            Clearing browser data removes them.
+            <a href="https://toneyzhen.github.io/health-optimizer/exercise.html"
+              >Read the sources on Health Optimizer ↗</a
+            >
+          </p>
+        </div>
+      </details>
+      <footer>
+        <a href="https://toneyzhen.github.io/health-optimizer/"
+          >← Health Optimizer</a
+        ><button type="button" class="text-button" id="print">
+          Print both sessions ↗
+        </button>
+        <p>
+          General information, not medical advice. Stop an exercise that causes
+          pain. If you have a health condition or haven't been active, talk to a
+          clinician before starting.
+        </p>
+      </footer>
+      <section id="print-plan" aria-label="Printable routine"></section>
+    </main>
+    <dialog id="setup-dialog" aria-labelledby="setup-title">
+      <div class="sheet">
+        <header class="sheet-header">
+          <h2 id="setup-title">Your setup</h2>
+          <button type="button" class="secondary" data-close="setup-dialog">
+            Done
+          </button>
+        </header>
+        <p class="muted">
+          Start with what you have. You can change this any time.
+        </p>
+        <form id="form">
+          <fieldset>
+            <legend>
+              Equipment
+              <span class="muted">· bodyweight is always included</span>
+            </legend>
+            <div class="choices" id="gear"></div>
+          </fieldset>
+          <label class="field-label" for="level"
+            >Strength training experience<select id="level"></select
+          ></label>
+          <label class="check"
+            ><input type="checkbox" id="focus" /> Prefer bodyweight
+            exercises</label
+          >
+          <label class="check"
+            ><input type="checkbox" id="older" /> I'm 65 or older · include
+            balance practice</label
+          >
+          <label class="field-label" for="load-unit"
+            >Weight unit<select id="load-unit">
+              <option value="kg">Kilograms (kg)</option>
+              <option value="lb">Pounds (lb)</option>
+            </select></label
+          >
+        </form>
+        <p class="small muted">
+          Changes apply to your next workout. An unfinished session keeps its
+          original plan.
+        </p>
+      </div>
+    </dialog>
+    <dialog
+      id="workout-dialog"
+      class="workout-dialog"
+      aria-labelledby="workout-title"
+    >
+      <div id="workout-content" class="workout-shell"></div>
+    </dialog>
+    <dialog id="history-dialog" aria-labelledby="history-title">
+      <div class="sheet">
+        <header class="sheet-header">
+          <h2 id="history-title">Your training notes</h2>
+          <button type="button" class="secondary" data-close="history-dialog">
+            Close
+          </button>
+        </header>
+        <div id="history-content"></div>
+      </div>
+    </dialog>
+    <dialog id="edit-dialog" aria-labelledby="edit-title">
+      <div class="sheet">
+        <header class="sheet-header">
+          <h2 id="edit-title">Edit a set</h2>
+          <button type="button" class="secondary" data-close="edit-dialog">
+            Cancel
+          </button>
+        </header>
+        <div id="edit-content"></div>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script src="routine.js"></script>
+    <script src="journey.js"></script>
+    <script src="movements.js"></script>
+    <script src="training.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

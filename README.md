@@ -1,39 +1,65 @@
-# Strength Routine Generator
+# Strength practice
 
-Explore a visual skill map, then follow a focused workout built around your equipment. Toggle any mix of resistance bands, dumbbells, kettlebell, bench, pull-up bar, dip bars or rings, your experience, and whether you're 65 or older. A Calisthenics focus switch picks bodyweight moves first. You get two full-body sessions, A and B, that work every major muscle group the US Physical Activity Guidelines name: legs, hips, back, abdomen, chest, shoulders and arms.
+A strength routine generator focused on starting and finishing a workout. Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/).
 
-The skill map has push-up, squat, plank, and pull-up paths. Each has three selectable practice steps using the exercise's existing easier, standard, and harder variations. Choose **Practice in Session A** to replace its matching movement while keeping full-body coverage. Pull-up practice requires a bar. Steps are always open, and “practiced” records an actual logged variation; it does not claim mastery or automatically advance you.
+**Use it:** open `index.html` in a browser. No install, server, or build. Start or resume from the first screen. **Edit setup** holds equipment, experience, bodyweight preference, balance practice for age 65+, and kg/lb. Two full-body sessions cover legs, hips, back, abdomen, chest, shoulders, and arms. The next session follows the last session with all planned sets recorded. Partial sessions don't advance the rotation; either session can also be chosen manually.
 
-**Start Session A/B** opens guided mode: a 5-minute warm-up, one exercise at a time, logging for every set, a 90-second rest timer with pause and extra time, and a session recap. Previous results stay visible, and side-specific exercises ask for each side. Rest timers never advance the workout automatically. You can skip an exercise, end early, or pause and close, then resume even after a reload. A partial recap shows exactly how many planned sets you logged. The full routine, manual last-set logging, variation cues, demo searches, and printing remain available.
+## During a workout
 
-Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/), the tool for the Exercise pillar.
+- A sequenced warm-up, then one named movement at a time with original SVG illustrations and full setup cues. The illustrations are schematic; video demonstration searches remain available.
+- Large result controls, prefilled last results, **Repeat last result**, and a persistent logging button. On mobile the workout fills the screen and follows visual viewport changes to keep the action above the keyboard.
+- A hold stopwatch, including separate left/right timing. Unequal results are retained; comparisons use the lower result. Timing never logs a set automatically.
+- A 90-second rest timer with pause and extra time. Timers never advance the workout automatically.
+- Skip, finish early, pause and resume, correct an active set, or undo the last set. Undo also survives a reload. Reloading pauses the session and any hold.
 
-**Use it:** open `index.html` in a browser. No install, no server, no build. Settings, the selected skill practice, practiced skill steps, the latest set per exercise, an unfinished workout, and up to 100 session recaps are saved in this browser only. Practiced steps remain marked as the latest set changes or old recaps roll off. Reloading pauses the workout. Older equipment choices and last-set logs still load. If browser storage is unavailable, the page works in memory and shows a notice. Clearing browser data removes saved progress.
+Weighted movements record **total added weight**, adding both dumbbells together when using two. Blank is unknown; 0 explicitly means no added weight. Bands can have a resistance/setup label. Progress comparisons require matching named movements, set numbers, and recorded load (kg/lb converted) or band labels. Feedback reports results rather than automatically prescribing a harder variation.
+
+## Skills and history
+
+Push-up, squat, plank, and pull-up paths have three selectable, named variations. **Use this step in Session A** replaces its matching movement while preserving full-body coverage. Pull-up practice requires a bar. The chosen step takes priority over the bodyweight preference in that slot.
+
+Each skill shows recent positive results, dates, and a small bar history. Zero results stay in the log without marking a skill practiced. **Comfortable** is a separate, reversible self-assessment, never an automatic unlock. Old boolean practice markers are identified as earlier records and can be cleared. Detailed statistics use the retained training records.
+
+**History** opens full and partial sessions, individual sets, and migrated last-set notes. Edit a result, variation, weight, band, or side-specific values, or delete an incorrect saved set with confirmation. Corrections update the latest log, skill history, comparisons, and next-session recommendation. Active sets can be edited; use **Undo last set** to remove the latest one and return to it.
+
+Recaps surface specific comparable improvements and first saved variations. The home screen shows this week's sessions and a link to the latest record. Both routines can be printed with full warm-up and variation cues.
+
+## Saved data
+
+Settings, skill choices, comfort notes, an unfinished workout, up to 100 session records, and up to 500 individual sets stay in this browser. Older equipment choices, logs, recaps, and unfinished workouts migrate. An active workout keeps its original plan when setup changes. If storage is unavailable, the page works in memory and shows a notice. Clearing browser data removes saved progress.
 
 ## Where the rules come from
 
-From the *Physical Activity Guidelines for Americans, 2nd edition* (2018), summarized on the [Health Optimizer Exercise page](https://toneyzhen.github.io/health-optimizer/exercise.html):
+The [Health Optimizer Exercise page](https://toneyzhen.github.io/health-optimizer/exercise.html) summarizes the _Physical Activity Guidelines for Americans, 2nd edition_ (2018):
 
-| Rule | In the tool |
-|------|-------------|
-| Muscle-strengthening on 2 or more days a week, all major muscle groups | Two sessions; a test checks each one covers all 7 groups |
-| 1 set of 8–12 reps is effective; 2 or 3 sets may be more effective | New: 1 set. Some experience: 2. Train regularly: 3 |
-| Work to the point where another rep would be difficult | "How hard" note |
-| Increase weight, sets, reps or days gradually; beginners can start at 1 day a week, light effort | Log your last set and the version: under 8 reps → one version easier, 12 reps → one version harder (or more weight, sets or days at the top), in between → one more rep. Plus the beginner note |
-| 65+: add balance training (examples: standing on one leg, walking backward) | Two balance moves added to both sessions |
+| Rule                                                                | In the tool                                                                                                    |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Strength work on 2 or more days a week, all major muscle groups     | Two full-body sessions; every equipment and skill combination is tested for coverage                           |
+| 1 set of 8–12 reps is effective; 2 or 3 sets may be more effective  | New: 1 set; some experience: 2; train regularly: 3                                                             |
+| Work to the point where another rep would be difficult              | Effort explained in training notes; user chooses a controlled variation and load                               |
+| Increase gradually; beginners can start once weekly at light effort | Beginner note, named variations, load-aware logs, and factual comparisons; no automatic difficulty advancement |
+| 65+: add balance practice                                           | Two balance movements are added                                                                                |
 
-The exercise list itself (names, cues, easier and harder versions), the hold and step ranges (20–60 seconds, 10–20 steps) the rest time (1–2 minutes), the 5-minute warm-up and the session-length estimate are general guidance written for this tool, not taken from the guidelines.
+Exercise choices, variation cues, schematic illustrations, hold and step ranges (20–60 seconds and 10–20 steps), 1–2 minute rests, the approximate 5-minute warm-up, and session-length estimates are general guidance written for this tool, not prescriptions from the guidelines.
 
-## Files
+## Development
 
-- `routine.js`: the exercise list and the rules. Each session is a list of slots (squat, push, pull, hinge, core and so on); each slot takes the first move whose gear you have. Edit exercises here.
-- `journey.js`: skill paths, routine substitutions, the guided workout state machine, timers, and saved-state validation. Shares the canonical exercise catalog from `routine.js`.
-- `index.html`, `app.css`, `app.js`: the responsive page, skill map, and accessible workout dialog. The dialog supports keyboard navigation and Escape to pause; the timer announces completion without reading out each second.
-- `test.js`: run `node test.js` after changing `routine.js`. It runs all 64 gear combinations, with and without Calisthenics focus. It fails if a session misses a muscle group, uses gear you did not pick, repeats an exercise, gets the sets or range wrong, or an exercise lacks an easier or harder version. It also fails if a week has no row, and it checks the next-step advice at the edges of each range.
-- `journey.test.js`: run `node journey.test.js` after changes to the skill paths or guided flow. Checks all gear, experience, age, and focus combinations with every practice step, plus multi-set sessions, timer pause/resume, skipping, partial recaps, progress tracking, and corrupt storage. Both test files run with Node alone.
+- `routine.js`: canonical exercise catalog, equipment selection, sets, doses, and muscle coverage.
+- `journey.js`: shared skill-path substitutions, original workout state, timers, and legacy save validation.
+- `training.js`: current workout behavior, sequenced warm-up, holds, undo checkpoints, load-aware comparisons, recommendations, and skill statistics. Migrates the previous workout format.
+- `movements.js`: named variations, complete cues, load/per-side metadata, and original vector movement illustrations.
+- `index.html`, `app.css`, `app.js`: responsive home, workout, skill map, setup, history, and record editor. Native dialogs support keyboard use; Escape pauses the workout. Reduced motion and printing are supported.
 
-## Design
+Run all checks with Node, without installing dependencies:
 
-The dark palette, gold accents, and Inter / JetBrains Mono fonts carry through from Health Optimizer. A connected route motif links the skill map and circular workout timers. Styles live in `app.css`, so a change to the hub can't break this tool. The layout adapts to mobile and supports reduced motion and a printable routine.
+```sh
+node test.js
+node journey.test.js
+node training.test.js
+```
+
+The suites cover every equipment, experience, age, focus, and skill-step combination; full-body coverage; named variations and illustrations; unit conversion and band matching; hold timing and two-sided results; undo recovery; corrected recaps; comparison eligibility; session rotation; skill self-assessments; and malformed data.
+
+The visual system uses moss, lime, clay, Manrope typography, and an illustrated movement vocabulary. Google Fonts is optional; system fonts work offline.
 
 General information, not medical advice.

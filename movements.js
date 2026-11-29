@@ -1,0 +1,608 @@
+// Named variations and a shared, original vector movement vocabulary.
+const Movements = (() => {
+  const base =
+    typeof module !== "undefined" && module.exports
+      ? require("./routine.js")
+      : { EXERCISES };
+  const names = {
+    "Push-up": ["Counter push-up", "Floor push-up", "Feet-elevated push-up"],
+    Squat: ["Chair squat", "Bodyweight squat", "Paused squat"],
+    Plank: ["Kneeling plank", "Forearm plank", "One-foot plank"],
+    "Pull-up": ["Slow pull-up lowering", "Pull-up", "Paused pull-up"],
+    "Chin-up": ["Slow chin-up lowering", "Chin-up", "Paused chin-up"],
+    "Goblet squat": [
+      "Bodyweight squat",
+      "Goblet squat",
+      "Heavier goblet squat",
+    ],
+    "Band squat": ["Bodyweight squat", "Band squat", "Stronger-band squat"],
+    "Bulgarian split squat": [
+      "Split squat",
+      "Rear-foot-elevated split squat",
+      "Paused rear-foot-elevated split squat",
+    ],
+    "Dumbbell bench press": [
+      "Lighter dumbbell bench press",
+      "Dumbbell bench press",
+      "Heavier dumbbell bench press",
+    ],
+    "Dumbbell floor press": [
+      "Lighter dumbbell floor press",
+      "Dumbbell floor press",
+      "Heavier dumbbell floor press",
+    ],
+    "Band chest press": [
+      "Light-tension band chest press",
+      "Band chest press",
+      "Higher-tension band chest press",
+    ],
+    "One-arm row": [
+      "Lighter one-arm row",
+      "One-arm row",
+      "Heavier one-arm row",
+    ],
+    "Band row": [
+      "Light-tension band row",
+      "Band row",
+      "Higher-tension band row",
+    ],
+    "Doorframe row": [
+      "Upright doorframe row",
+      "Doorframe row",
+      "Deeper-lean doorframe row",
+    ],
+    "Romanian deadlift": [
+      "Light, short-range Romanian deadlift",
+      "Romanian deadlift",
+      "Heavier Romanian deadlift",
+    ],
+    "Band deadlift": [
+      "Light-band deadlift",
+      "Band deadlift",
+      "Stronger-band deadlift",
+    ],
+    "Glute bridge": [
+      "Short-range glute bridge",
+      "Glute bridge",
+      "Single-leg glute bridge",
+    ],
+    "Single-leg Romanian deadlift": [
+      "Kickstand hip hinge",
+      "Single-leg hip hinge",
+      "Backpack single-leg hip hinge",
+    ],
+    "Hanging knee raise": [
+      "Hip-height knee raise",
+      "Hanging knee raise",
+      "Hanging straight-leg raise",
+    ],
+    "Weighted reverse lunge": [
+      "Supported reverse lunge",
+      "Weighted reverse lunge",
+      "Heavier reverse lunge",
+    ],
+    "Reverse lunge": [
+      "Supported reverse lunge",
+      "Reverse lunge",
+      "Backpack reverse lunge",
+    ],
+    "Pistol squat to a chair": [
+      "One-leg sit, two-leg stand",
+      "One-leg chair squat",
+      "Lower-seat one-leg squat",
+    ],
+    "Weighted hip thrust": [
+      "Bodyweight hip thrust",
+      "Weighted hip thrust",
+      "Heavier hip thrust",
+    ],
+    "Single-leg glute bridge": [
+      "Two-leg glute bridge",
+      "Single-leg glute bridge",
+      "Shoulders-elevated one-leg bridge",
+    ],
+    Dip: ["Foot-assisted dip", "Dip", "Paused dip"],
+    "Close-grip push-up": [
+      "Counter close-grip push-up",
+      "Close-grip floor push-up",
+      "Feet-elevated close-grip push-up",
+    ],
+    "Overhead press": [
+      "Light seated overhead press",
+      "Overhead press",
+      "Heavier overhead press",
+    ],
+    "Band overhead press": [
+      "Light-band seated press",
+      "Band overhead press",
+      "Stronger-band overhead press",
+    ],
+    "Pike push-up": [
+      "Hands-elevated pike push-up",
+      "Pike push-up",
+      "Feet-elevated pike push-up",
+    ],
+    "Reverse fly": [
+      "Unweighted reverse fly",
+      "Dumbbell reverse fly",
+      "Weighted, paused reverse fly",
+    ],
+    "Band pull-apart": [
+      "Wide-grip band pull-apart",
+      "Band pull-apart",
+      "Narrow-grip band pull-apart",
+    ],
+    "Prone Y-raise": [
+      "Alternating-arm Y-raise",
+      "Prone Y-raise",
+      "Long-hold Y-raise",
+    ],
+    "Dead bug": ["Leg-only dead bug", "Dead bug", "Slow-tempo dead bug"],
+    "Hollow body hold": [
+      "Tucked hollow hold",
+      "Hollow body hold",
+      "Low-leg hollow hold",
+    ],
+    "Stand on one leg": [
+      "Fingertip-supported balance",
+      "One-leg balance",
+      "Hands-hovering one-leg balance",
+    ],
+    "Walk backward": [
+      "Supported backward walk",
+      "Backward walk",
+      "Slow backward walk",
+    ],
+  };
+  const specific = {
+    "Push-up": [
+      "Hands on a counter or wall. Keep your body straight, lower your chest toward your hands, then press away.",
+      null,
+      "Hands on the floor, feet on a sturdy step or low chair. Keep your body straight as you lower and press up.",
+    ],
+    Squat: [
+      "Sit onto a chair and stand back up.",
+      null,
+      "Squat down, pause for 3 seconds at the bottom, then stand up.",
+    ],
+    Plank: [
+      "Forearms and knees on the floor. Keep your trunk straight and hold.",
+      null,
+      "Hold a forearm plank with one foot lifted a few inches. Switch feet halfway.",
+    ],
+    "Pull-up": [
+      null,
+      null,
+      "Pull until your chin is over the bar. Pause for 2 seconds, then lower slowly.",
+    ],
+    "Chin-up": [
+      null,
+      null,
+      "With palms facing you, pull your chin above the bar. Pause for 2 seconds, then lower slowly.",
+    ],
+    "Goblet squat": [
+      "Feet shoulder-width apart. Squat down and stand up without added weight.",
+    ],
+    "Band squat": [
+      "Feet shoulder-width apart. Squat down and stand up without a band.",
+    ],
+    "Bulgarian split squat": [
+      "Stand with one foot forward and your back foot on the floor. Lower straight down, then stand up. Switch legs.",
+    ],
+    "Glute bridge": [
+      null,
+      null,
+      "Lie on your back with one foot planted and the other lifted. Push through the planted heel to lift your hips, then lower. Switch legs.",
+    ],
+    "Single-leg glute bridge": [
+      "Lie on your back, knees bent, both feet planted. Push through both heels to lift your hips, then lower.",
+    ],
+    "Weighted reverse lunge": [
+      "Without added weight, hold a chair for balance. Step one foot back, bend both knees, then stand up. Alternate legs.",
+    ],
+    "Weighted hip thrust": [
+      "Upper back against a bench, with no added weight. Push through your heels to lift your hips level, then lower.",
+    ],
+    "Band overhead press": [
+      "Sit with a light band secured beneath your feet, handles at your shoulders. Press overhead, then lower slowly.",
+    ],
+    "Reverse fly": [
+      "Hinge forward with a flat back and empty hands hanging down. Lift your arms out to the sides, then lower.",
+    ],
+    "Dead bug": [
+      "Lie on your back, knees bent over your hips and arms still. Lower one leg toward the floor, return, then switch.",
+    ],
+    "Hollow body hold": [
+      "Lie on your back with knees bent and arms by your sides. Keep your low back pressed into the floor and lift your shoulders. Hold.",
+    ],
+    "Hanging knee raise": [
+      "Hang from the bar or support yourself on dip bars. Lift your knees to hip height, then lower slowly.",
+    ],
+    "Pike push-up": [
+      "Hands on a sturdy step or low chair, hips high. Bend your elbows to lower your head toward your hands, then push back up.",
+      null,
+      "Hands on the floor, feet on a sturdy chair, hips high. Bend your elbows to lower your head toward the floor, then push back up.",
+    ],
+    "Doorframe row": [
+      "Grip both sides of a solid doorway at chest height. Stay fairly upright as you lean back and pull your chest toward the frame.",
+      null,
+      "Grip a solid doorway at chest height. Lean back further with straight arms, then pull your chest toward the frame.",
+    ],
+  };
+  const weightNames = new Set(
+    base.EXERCISES.filter((e) => /dumbbell|kettlebell|weight/i.test(e.how)).map(
+      (e) => e.name,
+    ),
+  );
+  function variation(exercise, version = "standard") {
+    const e =
+      typeof exercise === "string"
+        ? base.EXERCISES.find((e) => e.name === exercise)
+        : base.EXERCISES.find((e) => e.name === exercise.name) || exercise;
+    const i = ["easier", "standard", "harder"].indexOf(version);
+    let cue =
+      specific[e.name]?.[i] ||
+      (version === "standard" ? e.how : `${e.how} ${e[version]}`);
+    if (["Pull-up", "Chin-up"].includes(e.name) && version === "easier")
+      cue = `Grip the bar, palms ${e.name === "Pull-up" ? "facing away" : "facing you"}. Jump to the top, then lower yourself slowly for 3–5 seconds.`;
+    let loadKind = weightNames.has(e.name)
+      ? "weight"
+      : e.needs.flat().includes("bands")
+        ? "band"
+        : "none";
+    if (
+      version === "easier" &&
+      /without weight|without the band|no weight|no band|no weight|two-leg|squat without/i.test(
+        e.easier,
+      )
+    )
+      loadKind = "none";
+    if (
+      version === "harder" &&
+      /backpack/i.test(e.harder) &&
+      !["Pull-up", "Chin-up"].includes(e.name)
+    )
+      loadKind = "weight";
+    const side =
+      e.name === "Glute bridge" && version === "harder"
+        ? "leg"
+        : e.name === "Single-leg glute bridge" && version === "easier"
+          ? ""
+          : e.side;
+    return { name: names[e.name]?.[i] || e.name, cue, loadKind, side };
+  }
+  const forVariation = (e, version) => ({
+    ...e,
+    side: variation(e, version).side,
+  });
+  function family(e) {
+    const n = e.name;
+    if (/Pike/.test(n)) return "pike";
+    if (/push-up/i.test(n)) return "push";
+    if (/bench press|floor press/.test(n)) return "bench";
+    if (/chest press/.test(n)) return "chest";
+    if (/overhead press/i.test(n)) return "press";
+    if (/knee raise/.test(n)) return "knees";
+    if (/Pull-up|Chin-up/.test(n)) return "pull";
+    if (n === "Dip") return "dip";
+    if (/squat|lunge/i.test(n))
+      return /split|lunge|Pistol/.test(n) ? "lunge" : "squat";
+    if (/row/i.test(n)) return "row";
+    if (/deadlift/i.test(n)) return "hinge";
+    if (/bridge|thrust/i.test(n)) return "bridge";
+    if (/Plank/.test(n)) return "plank";
+    if (/Dead bug/.test(n)) return "bug";
+    if (/Hollow/.test(n)) return "hollow";
+    if (n === "Band pull-apart") return "apart";
+    if (/fly|pull-apart/.test(n)) return "fly";
+    if (/Y-raise/.test(n)) return "yraise";
+    if (/one leg/.test(n)) return "balance";
+    return "walk";
+  }
+  // head, shoulder, hip, elbow, wrist, knee, ankle, optional far knee/ankle and arm.
+  const poses = {
+    apart: [
+      [
+        100, 25, 100, 45, 100, 85, 125, 59, 111, 70, 95, 110, 83, 136, 117, 111,
+        135, 136,
+      ],
+      [
+        100, 25, 100, 45, 100, 85, 130, 49, 162, 50, 95, 110, 83, 136, 117, 111,
+        135, 136,
+      ],
+    ],
+    squat: [
+      [100, 25, 100, 45, 100, 85, 80, 60, 65, 52, 98, 110, 98, 136],
+      [85, 48, 88, 68, 120, 92, 65, 77, 48, 65, 92, 104, 98, 136],
+    ],
+    lunge: [
+      [
+        100, 24, 100, 45, 100, 84, 88, 65, 88, 86, 90, 109, 80, 136, 120, 108,
+        135, 136,
+      ],
+      [
+        92, 49, 94, 70, 98, 100, 80, 85, 75, 102, 65, 103, 65, 136, 126, 124,
+        147, 136,
+      ],
+    ],
+    push: [
+      [50, 75, 65, 88, 117, 108, 65, 109, 65, 135, 145, 121, 172, 135],
+      [45, 103, 62, 115, 117, 124, 83, 123, 65, 135, 146, 130, 172, 135],
+    ],
+    plank: [
+      [52, 77, 68, 92, 117, 111, 65, 132, 42, 132, 146, 124, 174, 135],
+      [52, 77, 68, 92, 117, 111, 65, 132, 42, 132, 146, 124, 174, 135],
+    ],
+    pike: [
+      [56, 80, 70, 93, 116, 47, 65, 113, 60, 135, 144, 89, 167, 135],
+      [59, 110, 70, 117, 115, 64, 89, 109, 60, 135, 143, 98, 167, 135],
+    ],
+    row: [
+      [78, 39, 88, 58, 127, 86, 85, 89, 83, 120, 130, 111, 142, 136],
+      [78, 39, 88, 58, 127, 86, 107, 76, 116, 70, 130, 111, 142, 136],
+    ],
+    hinge: [
+      [100, 23, 100, 44, 100, 84, 100, 72, 100, 101, 100, 110, 104, 136],
+      [62, 61, 79, 72, 127, 88, 79, 97, 79, 122, 120, 111, 106, 136],
+    ],
+    bridge: [
+      [48, 126, 66, 129, 115, 130, 80, 133, 99, 133, 142, 101, 166, 136],
+      [48, 126, 66, 124, 110, 95, 80, 130, 99, 133, 142, 101, 166, 136],
+    ],
+    bench: [
+      [50, 89, 68, 94, 119, 94, 83, 108, 68, 73, 147, 109, 147, 136],
+      [50, 89, 68, 94, 119, 94, 68, 61, 68, 28, 147, 109, 147, 136],
+    ],
+    chest: [
+      [
+        100, 24, 100, 45, 100, 85, 120, 63, 108, 54, 95, 111, 83, 136, 122, 112,
+        140, 136,
+      ],
+      [
+        100, 24, 100, 45, 100, 85, 129, 48, 159, 48, 95, 111, 83, 136, 122, 112,
+        140, 136,
+      ],
+    ],
+    press: [
+      [
+        100, 25, 100, 46, 100, 85, 127, 60, 127, 29, 96, 111, 83, 136, 118, 112,
+        135, 136,
+      ],
+      [
+        100, 25, 100, 46, 100, 85, 116, 22, 116, 1, 96, 111, 83, 136, 118, 112,
+        135, 136,
+      ],
+    ],
+    pull: [
+      [100, 48, 100, 68, 100, 101, 86, 38, 74, 10, 95, 122, 104, 142],
+      [100, 13, 100, 33, 100, 66, 65, 40, 74, 10, 99, 94, 108, 119],
+    ],
+    dip: [
+      [100, 24, 100, 44, 100, 82, 122, 66, 122, 90, 91, 107, 110, 126],
+      [100, 49, 100, 69, 100, 102, 126, 62, 122, 90, 94, 122, 114, 138],
+    ],
+    knees: [
+      [100, 45, 100, 65, 100, 98, 86, 36, 74, 10, 95, 122, 100, 143],
+      [100, 45, 100, 65, 100, 98, 86, 36, 74, 10, 63, 96, 65, 123],
+    ],
+    bug: [
+      [50, 124, 68, 127, 119, 128, 67, 101, 67, 70, 119, 92, 153, 92],
+      [50, 124, 68, 127, 119, 128, 44, 112, 19, 97, 148, 128, 181, 129],
+    ],
+    hollow: [
+      [50, 115, 68, 120, 116, 131, 42, 102, 16, 99, 145, 104, 170, 85],
+      [50, 115, 68, 120, 116, 131, 42, 102, 16, 99, 147, 123, 183, 114],
+    ],
+    fly: [
+      [80, 42, 91, 61, 124, 87, 93, 89, 93, 117, 124, 111, 136, 136],
+      [80, 42, 91, 61, 124, 87, 117, 44, 145, 27, 124, 111, 136, 136],
+    ],
+    yraise: [
+      [60, 121, 79, 125, 127, 130, 59, 124, 33, 123, 153, 133, 181, 136],
+      [60, 121, 79, 125, 127, 130, 56, 104, 33, 87, 153, 133, 181, 136],
+    ],
+    balance: [
+      [
+        100, 24, 100, 45, 100, 85, 76, 61, 50, 64, 100, 111, 100, 136, 126, 96,
+        126, 119,
+      ],
+      [
+        100, 24, 100, 45, 100, 85, 76, 61, 50, 64, 100, 111, 100, 136, 126, 96,
+        126, 119,
+      ],
+    ],
+    walk: [
+      [
+        100, 24, 100, 45, 100, 85, 80, 65, 68, 85, 88, 109, 73, 136, 117, 109,
+        133, 136,
+      ],
+      [
+        100, 24, 100, 45, 100, 85, 119, 66, 129, 86, 118, 110, 137, 136, 88,
+        110, 72, 136,
+      ],
+    ],
+  };
+  function figure(p, far = "") {
+    const [
+      hx,
+      hy,
+      sx,
+      sy,
+      px,
+      py,
+      ex,
+      ey,
+      wx,
+      wy,
+      kx,
+      ky,
+      ax,
+      ay,
+      fkx,
+      fky,
+      fax,
+      fay,
+    ] = p;
+    return `${far}<g class="figure"><path class="far-limb" d="M${px} ${py}L${fkx ?? kx + 13} ${fky ?? ky}L${fax ?? ax + 13} ${fay ?? ay}"/>
+      <path class="torso" d="M${sx} ${sy}L${px} ${py}"/><path d="M${sx} ${sy}L${ex} ${ey}L${wx} ${wy}M${px} ${py}L${kx} ${ky}L${ax} ${ay}"/>
+      <circle class="head" cx="${hx}" cy="${hy}" r="10"/><circle class="joint" cx="${px}" cy="${py}" r="3"/></g>`;
+  }
+  const safe = (s) =>
+    s.replace(
+      /[&<>"]/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+    );
+  function illustration(e, version = "standard", gear = []) {
+    const type = family(e),
+      v = variation(e, version),
+      pair = poses[type].map((p) => [...p]);
+    let equipment = "";
+    if (["pull", "knees"].includes(type))
+      equipment = '<path d="M42 10H158M44 10V145M157 10V145"/>';
+    if (type === "pull") {
+      equipment = '<path d="M42 20H158M44 20V145M157 20V145"/>';
+      pair[0][9] = 20;
+      pair[1] = [100, 8, 100, 28, 100, 61, 65, 40, 74, 20, 99, 90, 108, 119];
+      if (version === "easier") pair.reverse();
+    }
+    if (type === "dip")
+      equipment = '<path d="M54 90H140M60 90V142M136 90V142"/>';
+    if (type === "bench")
+      equipment = e.name.includes("bench")
+        ? '<path d="M36 106H131M44 106V140M125 106V140"/>'
+        : "";
+    if (type === "balance" || type === "walk")
+      equipment = '<path d="M30 65H58M34 65V140"/>';
+    if (e.name === "Doorframe row") {
+      equipment = '<path d="M40 12V140"/>';
+      pair[0] = [82, 35, 92, 53, 119, 92, 66, 62, 40, 69, 132, 114, 144, 136];
+      pair[1] = [54, 28, 64, 46, 102, 88, 57, 70, 40, 69, 125, 113, 144, 136];
+      if (version === "easier") {
+        pair[0][0] += 12;
+        pair[0][2] += 12;
+        pair[0][4] += 3;
+        pair[1][0] += 12;
+        pair[1][2] += 12;
+      }
+    }
+    if (e.name === "Band row") {
+      pair[0] = [100, 25, 100, 45, 100, 85, 70, 55, 40, 65, 100, 111, 100, 136];
+      pair[1] = [
+        100, 25, 100, 45, 100, 85, 126, 65, 104, 66, 100, 111, 100, 136,
+      ];
+      equipment = '<path d="M20 30V110"/>';
+    }
+    if (e.name === "Goblet squat" && version !== "easier") {
+      pair[0][6] = 86;
+      pair[0][7] = 66;
+      pair[0][8] = 100;
+      pair[0][9] = 60;
+      pair[1][6] = 79;
+      pair[1][7] = 89;
+      pair[1][8] = 90;
+      pair[1][9] = 77;
+    }
+    if (e.name === "Single-leg Romanian deadlift" && version !== "easier") {
+      pair[1][14] = 159;
+      pair[1][15] = 73;
+      pair[1][16] = 188;
+      pair[1][17] = 60;
+    }
+    if (e.name === "Bulgarian split squat" && version !== "easier") {
+      equipment = '<path d="M153 94H191M159 94V140M187 94V140"/>';
+      for (const p of pair) {
+        p[16] = 173;
+        p[17] = 94;
+      }
+    }
+    if (e.name === "Pistol squat to a chair") {
+      equipment = '<path d="M98 104H138V60M103 104V140M135 104V140"/>';
+      pair[0][14] = 65;
+      pair[0][15] = 83;
+      pair[0][16] = 35;
+      pair[0][17] = 83;
+      pair[1][14] = 66;
+      pair[1][15] = 92;
+      pair[1][16] = 35;
+      pair[1][17] = 96;
+    }
+    if (type === "knees" && gear.includes("dip") && !gear.includes("bar")) {
+      equipment = '<path d="M54 70H140M60 70V142M136 70V142"/>';
+      pair[0] = [
+        100, 12, 100, 32, 100, 72, 124, 52, 124, 70, 97, 106, 101, 137,
+      ];
+      pair[1] = [100, 12, 100, 32, 100, 72, 124, 52, 124, 70, 65, 73, 65, 105];
+    }
+    if (["squat", "lunge"].includes(type) && /chair|seat/i.test(v.name))
+      if (e.name !== "Pistol squat to a chair")
+        equipment = '<path d="M120 96H158V57M125 96V140M155 96V140"/>';
+    if (type === "push" && version === "easier") {
+      pair[0] = [65, 37, 77, 55, 120, 85, 70, 72, 63, 91, 146, 111, 169, 136];
+      pair[1] = [48, 59, 63, 76, 116, 100, 72, 86, 63, 91, 144, 117, 169, 136];
+      equipment = '<path d="M20 92H80M25 92V141M75 92V141"/>';
+    }
+    if (type === "push" && version === "harder") {
+      for (const p of pair) {
+        p[13] = 95;
+        p[11] -= 16;
+      }
+      equipment = '<path d="M155 96H192V140M159 96V140"/>';
+    }
+    if (type === "plank" && version === "easier")
+      for (const p of pair) {
+        p[10] = 137;
+        p[11] = 135;
+        p[12] = 166;
+        p[13] = 116;
+      }
+    if (type === "plank" && version === "harder") {
+      pair[1][17] = 102;
+      pair[1][16] = 172;
+      pair[1][14] = 145;
+      pair[1][15] = 104;
+    }
+    if (type === "knees" && version === "harder") {
+      pair[1][10] = 65;
+      pair[1][11] = pair[1][5];
+      pair[1][12] = 30;
+      pair[1][13] = pair[1][5];
+    }
+    if (type === "hollow" && version === "easier") {
+      for (const p of pair) {
+        p[6] = 88;
+        p[7] = 126;
+        p[8] = 105;
+        p[9] = 130;
+        p[10] = 135;
+        p[11] = 112;
+        p[12] = 125;
+        p[13] = 96;
+      }
+    }
+    if (
+      ((/Single-leg/.test(e.name) && version !== "easier") ||
+        (e.name === "Glute bridge" && version === "harder")) &&
+      type === "bridge"
+    ) {
+      pair[0][14] = 127;
+      pair[0][15] = 94;
+      pair[0][16] = 140;
+      pair[0][17] = 64;
+      pair[1][14] = 123;
+      pair[1][15] = 65;
+      pair[1][16] = 139;
+      pair[1][17] = 38;
+    }
+    const weights = (p, i) =>
+      v.loadKind === "weight"
+        ? `<g class="equipment"><path d="M${p[8] - 10} ${p[9]}H${p[8] + 10}"/><path d="M${p[8] - 10} ${p[9] - 5}V${p[9] + 5}M${p[8] + 10} ${p[9] - 5}V${p[9] + 5}"/></g>`
+        : v.loadKind === "band"
+          ? `<path class="band-line" d="M${type === "apart" ? (i ? 38 : 89) : e.name === "Band row" ? 20 : /chest/.test(e.name) ? 20 : p[12]} ${type === "apart" ? (i ? 50 : 70) : e.name === "Band row" ? 65 : /chest/.test(e.name) ? 50 : 136}L${p[8]} ${p[9]}" fill="none" stroke="currentColor" stroke-width="2"/>`
+          : "";
+    return `<svg class="movement-diagram" viewBox="0 0 440 170" role="img" aria-label="${safe(v.name)}: two positions showing the movement">
+      ${pair.map((p, i) => `<g transform="translate(${i * 230},8)"><path class="ground" d="M15 140H195"/><g class="equipment">${equipment}</g>${figure(p, type === "apart" ? `<g class="figure" opacity=".5"><path d="M100 45L${i ? 70 : 75} ${i ? 49 : 59}L${i ? 38 : 89} ${i ? 50 : 70}"/></g>` : "")}${weights(p, i)}<text x="100" y="159" text-anchor="middle">${type === "plank" || type === "balance" ? (i ? "HOLD STEADY" : "SET UP") : i ? "MOVE" : "START"}</text></g>`).join("")}
+      <path class="direction" d="M209 81H226M221 76L226 81L221 86"/></svg>`;
+  }
+  return { names, variation, forVariation, family, illustration };
+})();
+if (typeof module !== "undefined") module.exports = Movements;
