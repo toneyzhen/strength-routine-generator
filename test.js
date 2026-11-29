@@ -1,12 +1,16 @@
 // Run: node test.js
 const assert = require('assert');
-const { GROUPS, LIBRARY, LEVELS, routine, covered } = require('./routine.js');
+const { GROUPS, LIBRARY, LEVELS, routine, nextStep, covered } = require('./routine.js');
+
+const UNIT_TEXT = { reps: /of 8–12 reps/, seconds: /hold 20–60 seconds/, steps: /of 10–20 steps/ };
 
 for (const equipment of Object.keys(LIBRARY)) {
   for (const level of Object.keys(LEVELS)) {
     for (const older of [false, true]) {
       const sessions = routine(equipment, level, older);
       assert.strictEqual(sessions.length, 2);
+      // each week has a row: one exercise that works back and arms together
+      assert.ok(sessions.some(s => s.exercises.some(e => e.groups.includes('back') && e.groups.includes('arms'))), `${equipment} has no row`);
       for (const s of sessions) {
         // every session works all 7 major muscle groups from the guidelines
         const missing = GROUPS.filter(g => !covered(s).has(g));
@@ -14,11 +18,14 @@ for (const equipment of Object.keys(LIBRARY)) {
         // no exercise twice in one session; only known group names
         const names = s.exercises.map(e => e.name);
         assert.strictEqual(new Set(names).size, names.length, `${equipment}/${s.name} repeats an exercise`);
-        for (const e of s.exercises) for (const g of e.groups) assert.ok(GROUPS.includes(g), `unknown group ${g}`);
-        // sets follow the level; reps are 8-12 unless it is a hold
         for (const e of s.exercises) {
+          for (const g of e.groups) assert.ok(GROUPS.includes(g), `unknown group ${g}`);
+          // every exercise has a way down and a way up, so the advice always has somewhere to point
+          assert.ok(e.easier && e.harder && e.easier !== e.harder, `${e.name} needs distinct easier and harder versions`);
+          // sets follow the level; the range matches the unit; per-side work says so
           assert.ok(e.dose.startsWith(LEVELS[level].sets === 1 ? '1 set' : `${LEVELS[level].sets} sets`), e.dose);
-          assert.ok(e.hold ? /hold/.test(e.dose) : /8–12 reps/.test(e.dose), e.dose);
+          assert.ok(UNIT_TEXT[e.unit].test(e.dose), e.dose);
+          assert.strictEqual(e.dose.endsWith(` each ${e.side}`), !!e.side, e.dose);
         }
         // balance work appears only for 65+
         assert.strictEqual(names.includes('Stand on one leg'), older);
@@ -30,10 +37,24 @@ for (const equipment of Object.keys(LIBRARY)) {
 
 // equipment choice is respected: bodyweight sessions never mention dumbbells or bands
 for (const s of routine('none', 'new', false))
-  for (const e of s.exercises) assert.ok(!/dumbbell|band/i.test(e.name + e.how), e.name);
+  for (const e of s.exercises) assert.ok(!/dumbbell|band/i.test(e.name + e.how + e.easier + e.harder), e.name);
 
+const find = (equipment, name) => routine(equipment, 'some', true).flatMap(s => s.exercises).find(e => e.name === name);
 assert.strictEqual(routine('dumbbells', 'new', false)[0].exercises[0].dose, '1 set of 8–12 reps');
-assert.strictEqual(routine('none', 'regular', false)[0].exercises.find(e => e.name === 'Plank').dose, '3 sets, hold until good form gets hard');
+assert.strictEqual(routine('none', 'regular', false)[0].exercises.find(e => e.name === 'Plank').dose, '3 sets, hold 20–60 seconds');
+assert.strictEqual(find('none', 'Reverse lunge').dose, '2 sets of 8–12 reps each leg');
+assert.strictEqual(find('none', 'Walk backward').dose, '2 sets of 10–20 steps');
 assert.throws(() => routine('kettlebell', 'new', false));
+
+// next-step advice at the edges of each range
+const squat = find('none', 'Squat'), plank = find('none', 'Plank');
+assert.strictEqual(nextStep(squat, 7), `Under 8 reps. Next time try: ${squat.easier}`);
+assert.strictEqual(nextStep(squat, 8), 'Next time aim for 9 reps.');
+assert.strictEqual(nextStep(squat, 11), 'Next time aim for 12 reps.');
+assert.strictEqual(nextStep(squat, 12), `You reached 12 reps. Next time try: ${squat.harder}`);
+assert.strictEqual(nextStep(plank, 19), `Under 20 seconds. Next time try: ${plank.easier}`);
+assert.strictEqual(nextStep(plank, 20), 'Next time aim for 25 seconds.');
+assert.strictEqual(nextStep(plank, 58), 'Next time aim for 60 seconds.');
+assert.strictEqual(nextStep(plank, 60), `You reached 60 seconds. Next time try: ${plank.harder}`);
 
 console.log('all tests passed');

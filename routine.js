@@ -6,62 +6,91 @@
 // - 65+: add balance training (examples: standing on one leg, walking backward)
 const GROUPS = ['legs', 'hips', 'back', 'abdomen', 'chest', 'shoulders', 'arms'];
 
-const ex = (name, groups, how, easier = '', hold = false) => ({ name, groups, how, easier, hold });
+// Target range per set for each kind of exercise. Reps follow the guidelines; hold and step ranges are general guidance.
+const RANGES = { reps: [8, 12], seconds: [20, 60], steps: [10, 20] };
+
+// unit: a key of RANGES. side: 'leg' or 'side' when the range counts for each side.
+const ex = (name, groups, how, { easier, harder, unit = 'reps', side = '' }) => ({ name, groups, how, easier, harder, unit, side });
 
 // Used in more than one list; defined once so the cues stay the same everywhere.
-const PUSHUP = ex('Push-up', ['chest', 'shoulders', 'arms'], 'Hands under your shoulders, body straight. Lower your chest toward the floor and push back up.', 'Hands on a kitchen counter or wall.');
-const PLANK = ex('Plank', ['abdomen', 'shoulders'], 'Forearms and toes on the floor, body in a straight line. Hold.', 'Knees on the floor.', true);
-const DEAD_BUG = ex('Dead bug', ['abdomen'], 'Lie on your back, arms up, knees bent over your hips. Lower the opposite arm and leg toward the floor, return, then switch.');
-const REVERSE_LUNGE = ex('Reverse lunge', ['legs', 'hips'], 'Step one foot back and bend both knees, then push back up. Alternate legs.', 'Hold a chair for balance.');
+const PUSHUP = ex('Push-up', ['chest', 'shoulders', 'arms'], 'Hands under your shoulders, body straight. Lower your chest toward the floor and push back up.',
+  { easier: 'Hands on a kitchen counter or wall.', harder: 'Feet up on a step or low chair.' });
+const PLANK = ex('Plank', ['abdomen', 'shoulders'], 'Forearms and toes on the floor, body in a straight line. Hold.',
+  { easier: 'Knees on the floor.', harder: 'Lift one foot a few inches; switch feet halfway.', unit: 'seconds' });
+const DEAD_BUG = ex('Dead bug', ['abdomen'], 'Lie on your back, arms up, knees bent over your hips. Lower the opposite arm and leg toward the floor, return, then switch.',
+  { easier: 'Move only your legs; keep your arms still.', harder: 'Move slower: 3 seconds down, 3 seconds back.', side: 'side' });
+const REVERSE_LUNGE = ex('Reverse lunge', ['legs', 'hips'], 'Step one foot back and bend both knees, then push back up. Alternate legs.',
+  { easier: 'Hold a chair for balance.', harder: 'Hold a full backpack against your chest.', side: 'leg' });
 
 const LIBRARY = {
   none: {
     A: [
-      ex('Squat', ['legs', 'hips'], 'Feet shoulder-width apart. Sit back and down as if into a chair, then stand up.', 'Sit down onto a chair and stand back up.'),
-      ex('Glute bridge', ['hips', 'legs'], 'Lie on your back, knees bent. Push through your heels to lift your hips, then lower slowly.'),
+      ex('Squat', ['legs', 'hips'], 'Feet shoulder-width apart. Sit back and down as if into a chair, then stand up.',
+        { easier: 'Sit down onto a chair and stand back up.', harder: 'Pause for 3 seconds at the bottom of each rep.' }),
+      ex('Glute bridge', ['hips', 'legs'], 'Lie on your back, knees bent. Push through your heels to lift your hips, then lower slowly.',
+        { easier: 'Lift your hips only halfway.', harder: 'Single-leg glute bridge.' }),
       PUSHUP,
-      ex('Superman', ['back', 'shoulders'], 'Lie face down. Lift your arms, chest and legs a few inches, hold for 2 seconds, then lower.'),
+      ex('Doorframe row', ['back', 'arms'], 'Stand in a solid doorway and grip both sides of the frame at chest height. Lean back with straight arms, then pull your chest to the frame.',
+        { easier: 'Lean back less, so you stand more upright.', harder: 'Lean back further, or pull with one arm at a time.' }),
       PLANK,
     ],
     B: [
       REVERSE_LUNGE,
-      ex('Single-leg glute bridge', ['hips', 'legs'], 'Like a glute bridge with one foot lifted. Do all reps, then switch legs.', 'Two-leg glute bridge.'),
-      ex('Close-grip push-up', ['chest', 'arms', 'shoulders'], 'Push-up with your hands a little narrower than your shoulders, elbows close to your sides.', 'Hands on a counter or wall.'),
-      ex('Prone Y-raise', ['back', 'shoulders'], 'Lie face down, arms overhead in a Y. Lift your arms a few inches, hold for 2 seconds, then lower.'),
+      ex('Single-leg glute bridge', ['hips', 'legs'], 'Like a glute bridge with one foot lifted. Do all reps, then switch legs.',
+        { easier: 'Two-leg glute bridge.', harder: 'Rest your shoulders on a sofa edge for a bigger range.', side: 'leg' }),
+      ex('Close-grip push-up', ['chest', 'arms', 'shoulders'], 'Push-up with your hands a little narrower than your shoulders, elbows close to your sides.',
+        { easier: 'Hands on a counter or wall.', harder: 'Feet up on a step or low chair.' }),
+      ex('Prone Y-raise', ['back', 'shoulders'], 'Lie face down, arms overhead in a Y. Lift your arms a few inches, hold for 2 seconds, then lower.',
+        { easier: 'Lift one arm at a time.', harder: 'Hold each lift for 5 seconds.' }),
       DEAD_BUG,
     ],
   },
   bands: {
     A: [
-      ex('Band squat', ['legs', 'hips'], 'Stand on the band, handles at your shoulders. Squat down and stand up.', 'Squat without the band.'),
-      ex('Band chest press', ['chest', 'shoulders', 'arms'], 'Anchor the band behind you at chest height. Press the handles straight forward, then return slowly.'),
-      ex('Band row', ['back', 'arms'], 'Anchor the band in front of you at chest height. Pull the handles to your ribs, squeezing your shoulder blades.'),
-      ex('Band deadlift', ['hips', 'back', 'legs'], 'Stand on the band. Hinge at your hips with a flat back, then stand tall.'),
+      ex('Band squat', ['legs', 'hips'], 'Stand on the band, handles at your shoulders. Squat down and stand up.',
+        { easier: 'Squat without the band.', harder: 'Use a stronger band.' }),
+      ex('Band chest press', ['chest', 'shoulders', 'arms'], 'Anchor the band behind you at chest height. Press the handles straight forward, then return slowly.',
+        { easier: 'Step closer to the anchor.', harder: 'Step further from the anchor, or use a stronger band.' }),
+      ex('Band row', ['back', 'arms'], 'Anchor the band in front of you at chest height. Pull the handles to your ribs, squeezing your shoulder blades.',
+        { easier: 'Step closer to the anchor.', harder: 'Step further from the anchor, or use a stronger band.' }),
+      ex('Band deadlift', ['hips', 'back', 'legs'], 'Stand on the band. Hinge at your hips with a flat back, then stand tall.',
+        { easier: 'Use a lighter band.', harder: 'Use a stronger band.' }),
       PLANK,
     ],
     B: [
       REVERSE_LUNGE,
-      ex('Band overhead press', ['shoulders', 'arms'], 'Stand on the band, handles at your shoulders. Press overhead, then lower slowly.'),
-      ex('Band pull-apart', ['back', 'shoulders'], 'Hold the band in front of your chest with straight arms. Pull it apart until it touches your chest.'),
+      ex('Band overhead press', ['shoulders', 'arms'], 'Stand on the band, handles at your shoulders. Press overhead, then lower slowly.',
+        { easier: 'Do it seated, with a lighter band.', harder: 'Use a stronger band.' }),
+      ex('Band pull-apart', ['back', 'shoulders'], 'Hold the band in front of your chest with straight arms. Pull it apart until it touches your chest.',
+        { easier: 'Hold the band with your hands further apart.', harder: 'Hold your hands closer together, or use a stronger band.' }),
       PUSHUP,
-      ex('Band biceps curl', ['arms'], 'Stand on the band, palms forward. Curl the handles to your shoulders, then lower slowly.'),
+      ex('Band biceps curl', ['arms'], 'Stand on the band, palms forward. Curl the handles to your shoulders, then lower slowly.',
+        { easier: 'Use a lighter band.', harder: 'Use a stronger band, and lower for 3 seconds.' }),
       DEAD_BUG,
     ],
   },
   dumbbells: {
     A: [
-      ex('Goblet squat', ['legs', 'hips'], 'Hold one dumbbell at your chest. Squat down and stand up.', 'Squat without weight.'),
-      ex('Dumbbell floor press', ['chest', 'shoulders', 'arms'], 'Lie on your back, dumbbells over your chest. Lower until your elbows touch the floor, then press up.'),
-      ex('One-arm row', ['back', 'arms'], 'One hand and knee on a bench or chair. Pull the dumbbell to your hip, then lower. Switch sides.'),
-      ex('Romanian deadlift', ['hips', 'back', 'legs'], 'Knees slightly bent. Hinge at your hips with a flat back, sliding the dumbbells down your legs, then stand tall.'),
+      ex('Goblet squat', ['legs', 'hips'], 'Hold one dumbbell at your chest. Squat down and stand up.',
+        { easier: 'Squat without weight.', harder: 'Use a heavier dumbbell.' }),
+      ex('Dumbbell floor press', ['chest', 'shoulders', 'arms'], 'Lie on your back, dumbbells over your chest. Lower until your elbows touch the floor, then press up.',
+        { easier: 'Use lighter dumbbells.', harder: 'Use heavier dumbbells.' }),
+      ex('One-arm row', ['back', 'arms'], 'One hand and knee on a bench or chair. Pull the dumbbell to your hip, then lower. Switch sides.',
+        { easier: 'Use a lighter dumbbell.', harder: 'Use a heavier dumbbell.', side: 'side' }),
+      ex('Romanian deadlift', ['hips', 'back', 'legs'], 'Knees slightly bent. Hinge at your hips with a flat back, sliding the dumbbells down your legs, then stand tall.',
+        { easier: 'Use lighter dumbbells and stop at your knees.', harder: 'Use heavier dumbbells.' }),
       PLANK,
     ],
     B: [
-      ex('Dumbbell reverse lunge', ['legs', 'hips'], 'Hold a dumbbell in each hand. Step one foot back and bend both knees, then push back up. Alternate legs.', 'No weight, holding a chair.'),
-      ex('Overhead press', ['shoulders', 'arms'], 'Dumbbells at your shoulders. Press overhead, then lower slowly.', 'Do it seated.'),
-      ex('Reverse fly', ['back', 'shoulders'], 'Hinge forward with a flat back, light dumbbells hanging. Lift your arms out to the sides, then lower.'),
+      ex('Dumbbell reverse lunge', ['legs', 'hips'], 'Hold a dumbbell in each hand. Step one foot back and bend both knees, then push back up. Alternate legs.',
+        { easier: 'No weight, holding a chair.', harder: 'Use heavier dumbbells.', side: 'leg' }),
+      ex('Overhead press', ['shoulders', 'arms'], 'Dumbbells at your shoulders. Press overhead, then lower slowly.',
+        { easier: 'Do it seated, with lighter dumbbells.', harder: 'Use heavier dumbbells.' }),
+      ex('Reverse fly', ['back', 'shoulders'], 'Hinge forward with a flat back, light dumbbells hanging. Lift your arms out to the sides, then lower.',
+        { easier: 'Do it with no weight.', harder: 'Use heavier dumbbells and pause 2 seconds at the top.' }),
       PUSHUP,
-      ex('Biceps curl', ['arms'], 'Palms forward. Curl the dumbbells to your shoulders, then lower slowly.'),
+      ex('Biceps curl', ['arms'], 'Palms forward. Curl the dumbbells to your shoulders, then lower slowly.',
+        { easier: 'Use lighter dumbbells.', harder: 'Use heavier dumbbells.' }),
       DEAD_BUG,
     ],
   },
@@ -69,8 +98,10 @@ const LIBRARY = {
 
 // Balance examples named in the guidelines; done next to something sturdy to hold.
 const BALANCE = [
-  ex('Stand on one leg', [], 'Stand next to a counter or chair. Lift one foot and hold, then switch sides.', 'Keep a fingertip on the counter.', true),
-  ex('Walk backward', [], 'Walk slowly backward along a counter or wall. Each step counts as one rep.', 'Keep one hand on the counter.'),
+  ex('Stand on one leg', [], 'Stand next to a counter or chair. Lift one foot and hold, then switch sides.',
+    { easier: 'Keep a fingertip on the counter.', harder: 'Keep your hand just above the counter, not touching it.', unit: 'seconds', side: 'leg' }),
+  ex('Walk backward', [], 'Walk slowly backward along a counter or wall.',
+    { easier: 'Keep one hand on the counter.', harder: 'Take slower, longer steps, hand just above the counter.', unit: 'steps' }),
 ];
 
 const LEVELS = {
@@ -81,7 +112,16 @@ const LEVELS = {
 
 function dose(e, sets) {
   const count = sets === 1 ? '1 set' : `${sets} sets`;
-  return e.hold ? `${count}, hold until good form gets hard` : `${count} of 8–12 reps`;
+  const [lo, hi] = RANGES[e.unit], each = e.side ? ` each ${e.side}` : '';
+  return e.unit === 'seconds' ? `${count}, hold ${lo}–${hi} seconds${each}` : `${count} of ${lo}–${hi} ${e.unit}${each}`;
+}
+
+// Advice from what the person did on their last set: stay in the range, then move to the harder version.
+function nextStep(e, value) {
+  const [lo, hi] = RANGES[e.unit];
+  if (value < lo) return `Under ${lo} ${e.unit}. Next time try: ${e.easier}`;
+  if (value >= hi) return `You reached ${hi} ${e.unit}. Next time try: ${e.harder}`;
+  return `Next time aim for ${Math.min(hi, value + (e.unit === 'seconds' ? 5 : 1))} ${e.unit}.`;
 }
 
 function routine(equipment, level, older) {
@@ -95,4 +135,4 @@ function routine(equipment, level, older) {
 
 const covered = session => new Set(session.exercises.flatMap(e => e.groups));
 
-if (typeof module !== 'undefined') module.exports = { GROUPS, LIBRARY, LEVELS, routine, covered };
+if (typeof module !== 'undefined') module.exports = { GROUPS, RANGES, LIBRARY, LEVELS, routine, nextStep, covered };
