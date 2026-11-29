@@ -211,4 +211,10 @@ function routine(gear, level, older, focus = false) {
 
 const covered = session => new Set(session.exercises.flatMap(e => e.groups));
 
-if (typeof module !== 'undefined') module.exports = { GROUPS, GEAR, LEVELS, routine, nextStep, readLog, logEntry, covered };
+// One canonical exercise catalog for the routine, skill paths and guided workouts.
+const EXERCISES = [...new Set(Object.values(SESSIONS).flat().flatMap(s => s.normal.concat(s.cal)).concat(BALANCE))];
+
+if (typeof module !== 'undefined') module.exports = {
+  GROUPS, GEAR, LEVELS, RANGES, VERSIONS, WARMUP, REST_SECONDS, EXERCISES,
+  routine, nextStep, readLog, logEntry, covered, dose, minutes, owns,
+};

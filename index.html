@@ -3,101 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strength Routine Generator</title>
-<meta name="description" content="Toggle the gear you have, pick your experience, and get two full-body strength sessions that work every major muscle group, based on the US Physical Activity Guidelines.">
+<title>Your path to stronger · Strength Routine Generator</title>
+<meta name="description" content="Explore visual strength skill paths and follow a focused, guided workout built around your gear. Two full-body sessions, one steady step at a time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<style>
-  /* Same palette and fonts as Health Optimizer */
-  :root {
-    color-scheme: dark;
-    --paper:#080808; --card:#101010; --ink:#f5f0e8; --body:#d9d3c9; --muted:#8a8a8a;
-    --line:#232323; --gold:#c9a84c; --gold-soft:rgba(201,168,76,.15); --on-gold:#080808;
-    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--paper); color: var(--body);
-    font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  main { max-width: 1080px; margin: 0 auto; padding: 48px 16px 64px; }
-  h1, h2, h3 { color: var(--ink); line-height: 1.2; }
-  h1 { font-size: clamp(2rem, 5vw, 2.75rem); margin: 0 0 12px; }
-  a { color: var(--ink); text-decoration-color: var(--muted); text-underline-offset: 3px; }
-  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-  .back { display: inline-block; margin-bottom: 24px; font-size: .875rem; text-decoration: none; color: var(--muted); }
-  .lede { font-size: 1.125rem; max-width: 62ch; margin: 0 0 32px; color: var(--muted); }
-
-  form { display: grid; gap: 20px; grid-template-columns: 2fr 1fr 1fr; align-items: end; padding: 24px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
-  @media (max-width: 760px) { form { grid-template-columns: 1fr; } }
-  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-  .gear { grid-column: 1 / -1; }
-  .hint { text-transform: none; letter-spacing: 0; color: var(--muted); }
-  legend, label.field { display: block; margin-bottom: 8px; font: 500 .75rem/1.5 var(--mono); color: var(--gold);
-    text-transform: uppercase; letter-spacing: .08em; }
-  .choices { display: flex; gap: 8px; flex-wrap: wrap; }
-  .choices label { flex: 1 1 0; min-width: 110px; }
-  .choices input { position: absolute; opacity: 0; }
-  .choices span { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
-    text-align: center; font-weight: 600; color: var(--muted); cursor: pointer; }
-  .choices input:checked + span { border-color: var(--gold); color: var(--ink); background: var(--gold-soft); }
-  .choices input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
-  select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--paper); color: var(--ink); font: 600 1rem/1.2 Inter, system-ui, sans-serif; }
-  .check { display: flex; gap: 10px; align-items: center; padding: 10px 0; color: var(--ink); font-weight: 600; cursor: pointer; }
-  .check input { width: 20px; height: 20px; accent-color: var(--gold); }
-
-  .start { margin: 24px 0 0; padding: 16px 20px; color: var(--ink); background: var(--gold-soft);
-    border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; }
-  .sessions { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; margin-top: 24px; }
-  @media (max-width: 760px) { .sessions { grid-template-columns: 1fr; } }
-  .session { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
-  .session h2 { margin: 0 0 4px; font-size: 1.375rem; }
-  .session > p { margin: 0 0 8px; color: var(--muted); font-size: .875rem; }
-  .session > .warmup { margin-bottom: 16px; color: var(--body); }
-  .warmup strong { color: var(--ink); }
-  .session ol { list-style: none; margin: 0; padding: 0; }
-  .session li { padding: 16px 0; border-top: 1px solid var(--line); }
-  .session h3 { margin: 0; font-size: 1.0625rem; }
-  .dose { display: block; margin: 2px 0 6px; font: 500 .875rem/1.5 var(--mono); color: var(--gold); }
-  .session li p { margin: 0; }
-  .groups { font-size: .8125rem; color: var(--muted); text-transform: capitalize; }
-  .alt { margin-top: 4px !important; font-size: .875rem; color: var(--muted); }
-  .demo { display: inline-block; margin-top: 6px; font-size: .875rem; color: var(--muted); }
-  .log { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; font-size: .875rem; color: var(--muted); }
-  .log label { display: flex; gap: 8px; align-items: center; }
-  .log input, .log select { width: 5.5em; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--paper); color: var(--ink); font: 600 1rem/1.2 Inter, system-ui, sans-serif; }
-  .log select { width: auto; }
-  .next { margin-top: 6px !important; font-size: .875rem; color: var(--ink); }
-
-  .rules { margin-top: 32px; max-width: 70ch; }
-  .rules h2 { font-size: 1.375rem; margin: 0 0 12px; }
-  .rules ul { margin: 0; padding-left: 1.2em; }
-  .rules li { margin-bottom: 8px; }
-  .rules a, footer a { color: var(--muted); }
-  .actions { margin-top: 24px; }
-  button { padding: 12px 18px; border: 0; border-radius: 10px; background: var(--ink); color: var(--paper);
-    font: 600 1rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
-  button:hover { background: var(--gold); color: var(--on-gold); }
-  footer { margin-top: 48px; font-size: .875rem; color: var(--muted); }
-
-  @media print {
-    :root { --paper:#fff; --card:#fff; --ink:#000; --body:#111; --muted:#444; --line:#bbb; --gold:#000; --gold-soft:transparent; }
-    .back, form, .actions, footer, .demo { display: none; }
-    main { padding: 0; }
-    .session { break-inside: avoid; }
-  }
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 <main>
-  <a class="back" href="https://toneyzhen.github.io/health-optimizer/">← Health Optimizer</a>
-  <h1>Strength Routine Generator</h1>
-  <p class="lede">Toggle the gear you have and pick your experience. You'll get two full-body sessions that work every major muscle group the guidelines name: legs, hips, back, abdomen, chest, shoulders and arms.</p>
+  <header class="topbar">
+    <a class="back" href="https://toneyzhen.github.io/health-optimizer/">← Health Optimizer</a>
+    <span class="local-note">Your journey, saved on this device</span>
+  </header>
+  <section class="hero" aria-labelledby="page-title">
+    <div>
+      <p class="eyebrow">Strength Routine Generator / A practice, not a race</p>
+      <h1 id="page-title">Your path<br>to <span>stronger.</span></h1>
+      <p class="lede">Start where you are. Find a skill to work toward, then take it one session at a time. A full-body routine, built around you and the gear you have.</p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 210 230" fill="none" aria-hidden="true">
+      <circle cx="105" cy="115" r="88" stroke="currentColor" opacity=".12"/>
+      <circle cx="105" cy="115" r="62" stroke="currentColor" opacity=".07"/>
+      <path d="M39 178C39 127 160 174 160 115S75 105 75 54" stroke="currentColor" stroke-dasharray="3 5" opacity=".55"/>
+      <circle cx="39" cy="178" r="8" fill="currentColor"/><circle cx="160" cy="115" r="8" fill="#111411" stroke="currentColor"/>
+      <circle cx="75" cy="54" r="15" stroke="currentColor" opacity=".3"/><circle cx="75" cy="54" r="6" fill="currentColor"/>
+      <path d="M70 54H80M75 49V59" stroke="#080a09"/>
+      <text x="58" y="203" fill="currentColor" font-family="monospace" font-size="8" letter-spacing="2" opacity=".6">ONE STEP AT A TIME</text>
+    </svg>
+  </section>
+  <p id="storage-warning" class="storage-warning" role="status" hidden>Browser storage is unavailable. You can still train, but progress will only last while this page stays open.</p>
+  <section id="resume-banner" class="resume-banner" aria-label="Saved workout" hidden></section>
 
+  <section class="settings" aria-labelledby="settings-title">
+    <div class="section-heading">
+      <h2 id="settings-title"><span class="section-number">01</span>Make it yours</h2>
+      <p>A little equipment is plenty. Bodyweight counts, too.</p>
+    </div>
   <form id="form">
     <fieldset class="gear">
       <legend>Gear you have <span class="hint">(pick any; bodyweight is always included)</span></legend>
@@ -110,14 +52,33 @@
     <label class="check"><input type="checkbox" id="focus"> Calisthenics focus</label>
     <label class="check"><input type="checkbox" id="older"> I'm 65 or older</label>
   </form>
-
-  <section>
-    <p class="start" id="start" hidden>New to this? Start with Session A once a week at light effort. After a few weeks, add Session B on a second day.</p>
-    <div class="sessions" id="sessions"></div>
   </section>
 
-  <section class="rules">
-    <h2>How to use it</h2>
+  <section class="skill-section" id="skills" aria-labelledby="skills-title">
+    <div class="section-heading">
+      <h2 id="skills-title"><span class="section-number">02</span>Choose your direction</h2>
+      <p>Explore a skill. Pick a step that meets you where you are.</p>
+    </div>
+    <div class="skill-panel">
+      <div id="path-tabs" class="path-tabs" role="group" aria-label="Skill paths"></div>
+      <div id="path-content" class="path-content"></div>
+    </div>
+    <p class="path-footnote">Every step stays open. “Practiced” means you logged that variation; move on when it feels right for you.</p>
+  </section>
+
+  <section id="routine-section" aria-labelledby="sessions-title">
+    <div class="section-heading">
+      <h2 id="sessions-title"><span class="section-number">03</span>Your next session</h2>
+      <p>Two full-body sessions. One clear next step.</p>
+    </div>
+    <p class="start" id="start" hidden>New to this? Start with Session A once a week at light effort. After a few weeks, add Session B on a second day.</p>
+    <div id="practice-note" class="practice-note" hidden></div>
+    <div class="sessions" id="sessions"></div>
+    <p id="recent" class="recent" hidden></p>
+  </section>
+
+  <details class="rules">
+    <summary>Good to know before you begin</summary>
     <ul>
       <li><strong>Twice a week:</strong> do Session A one day and Session B on another. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#strength">Why</a></li>
       <li><strong>Calisthenics focus:</strong> picks bodyweight moves (pull-ups, dips, split squats, pike push-ups) before weights, using the bar or dip bars if you have them.</li>
@@ -125,109 +86,25 @@
       <li><strong>Warm up first:</strong> 5 minutes of easy movement, shown at the top of each session.</li>
       <li><strong>Rest:</strong> 1–2 minutes between sets. Session times assume about 90 seconds.</li>
       <li><strong>How to progress:</strong> after each exercise, type what you did on your last set. When you reach the top of the range, switch to the harder version or add weight. Below the bottom, use the easier version. You can also add another set or another day.</li>
-      <li><strong>Your log:</strong> it is saved in this browser only, one entry per exercise. Clearing your browser data deletes it.</li>
+      <li><strong>Guided mode:</strong> start either session for a warm-up, one exercise at a time, a log for each set, and a rest timer. Pause and close whenever you need; resume from this page.</li>
+      <li><strong>Skill paths:</strong> choosing a practice step replaces the matching exercise in Session A. You keep a full-body routine. A pull-up path needs a pull-up bar.</li>
+      <li><strong>Your log:</strong> your last set, practiced skill steps, current workout, practice choice, and up to 100 session recaps are saved in this browser only. Clearing your browser data deletes them.</li>
       <li><strong>Getting started:</strong> going from little to more over time lowers the risk of injury. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#start">Why</a></li>
       <li id="balance-rule" hidden><strong>Balance:</strong> the balance moves help prevent falls. Always do them next to something sturdy. <a href="https://toneyzhen.github.io/health-optimizer/exercise.html#older">Why</a></li>
     </ul>
-  </section>
+  </details>
 
-  <div class="actions"><button type="button" id="print">Print this routine</button></div>
+  <div class="actions"><button type="button" class="secondary" id="print">Print this routine ↗</button></div>
 
   <footer>General information, not medical advice. Stop any exercise that causes pain. If you have a health condition or haven't been active, talk to a clinician before starting. The rules here come from the US Physical Activity Guidelines, summarized on the <a href="https://toneyzhen.github.io/health-optimizer/exercise.html">Health Optimizer Exercise page</a>.</footer>
 </main>
+<dialog id="workout-dialog" aria-labelledby="workout-title">
+  <div id="workout-content" class="workout-shell"></div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script src="routine.js"></script>
-<script>
-  const $ = id => document.getElementById(id);
-  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  for (const [key, { label }] of Object.entries(LEVELS)) $('level').add(new Option(label, key));
-  $('gear').innerHTML = Object.entries(GEAR).map(([key, label]) =>
-    `<label><input type="checkbox" value="${key}"><span>${esc(label)}</span></label>`).join('');
-  const gearBoxes = [...$('gear').querySelectorAll('input')];
-
-  // Remember choices on this device (optional; works without storage)
-  try {
-    const saved = JSON.parse(localStorage.getItem('strength-routine') || 'null');
-    if (saved && Object.hasOwn(LEVELS, saved.level)) {
-      const gear = Array.isArray(saved.gear) ? saved.gear : [saved.equipment]; // older saves had one `equipment`
-      for (const box of gearBoxes) box.checked = gear.includes(box.value);
-      $('level').value = saved.level; $('older').checked = !!saved.older; $('focus').checked = !!saved.focus;
-    }
-  } catch (e) {}
-
-  // Progress log, see readLog in routine.js.
-  // shortcut: keeps only the latest entry per exercise, in this browser; add history if people want charts.
-  let log = {};
-  try { log = readLog(localStorage.getItem('strength-log')); } catch (e) {}
-  const shown = {}; // exercise name -> exercise, for the log inputs
-
-  // shortcut: a YouTube search, not a picked video; swap in vetted links if results are poor.
-  const demoUrl = name => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`how to do ${name} exercise`);
-
-  const versionOptions = picked => ['easier', 'standard', 'harder']
-    .map(v => `<option value="${v}"${v === picked ? ' selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('');
-
-  function advice(e) {
-    const entry = log[e.name];
-    if (!entry) return '';
-    const day = new Date(entry.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-    const version = entry.version === 'standard' ? '' : ` (${entry.version} version)`;
-    return `Last: ${entry.value} ${e.unit}${version} on ${day}. ${nextStep(e, entry.value, entry.version)}`;
-  }
-
-  function render() {
-    const gear = gearBoxes.filter(b => b.checked).map(b => b.value);
-    const level = $('level').value, older = $('older').checked, focus = $('focus').checked;
-    try { localStorage.setItem('strength-routine', JSON.stringify({ gear, level, older, focus })); } catch (e) {}
-
-    $('start').hidden = level !== 'new';
-    $('balance-rule').hidden = !older;
-
-    const sessions = routine(gear, level, older, focus);
-    for (const s of sessions) for (const e of s.exercises) shown[e.name] = e;
-    $('sessions').innerHTML = sessions.map(s => `
-      <article class="session">
-        <h2>Session ${s.name}</h2>
-        <p>${s.exercises.length} exercises, full body, about ${s.minutes} minutes</p>
-        <p class="warmup"><strong>Warm-up, ${WARMUP.minutes} minutes:</strong> ${esc(WARMUP.how)}</p>
-        <ol>${s.exercises.map(e => `
-          <li><h3>${esc(e.name)}</h3>
-            <span class="dose">${esc(e.dose)}</span>
-            <p>${esc(e.how)}</p>
-            ${e.groups.length ? `<p class="groups">Works: ${e.groups.join(', ')}</p>` : '<p class="groups">Balance</p>'}
-            <p class="alt">Easier: ${esc(e.easier)}</p>
-            <p class="alt">Harder: ${esc(e.harder)}</p>
-            <a class="demo" href="${demoUrl(e.name)}" target="_blank" rel="noopener">Watch how (YouTube) ↗</a>
-            <div class="log">
-              <label>Last set <input type="number" min="0" step="1" inputmode="numeric" data-name="${esc(e.name)}"
-                aria-label="${esc(e.name)}: ${e.unit} on your last set" value="${log[e.name] ? log[e.name].value : ''}"> ${e.unit}</label>
-              <select data-name="${esc(e.name)}" aria-label="${esc(e.name)}: version you did">${versionOptions(log[e.name] ? log[e.name].version : 'standard')}</select>
-            </div>
-            <p class="next" aria-live="polite">${esc(advice(e))}</p>
-          </li>`).join('')}
-        </ol>
-      </article>`).join('');
-  }
-
-  $('form').addEventListener('change', render);
-  // Save a logged set and update that exercise wherever it appears (balance moves are in both sessions).
-  $('sessions').addEventListener('change', ({ target }) => {
-    const name = target.dataset.name, e = shown[name];
-    if (!e) return;
-    const box = target.closest('.log'), entry = logEntry(box.querySelector('input').value, box.querySelector('select').value, Date.now());
-    if (entry) log[name] = entry; else delete log[name];
-    try { localStorage.setItem('strength-log', JSON.stringify(log)); } catch (err) {}
-    for (const other of document.querySelectorAll(`.log input[data-name="${CSS.escape(name)}"]`)) {
-      const li = other.closest('li');
-      if (other !== box.querySelector('input')) {
-        other.value = entry ? entry.value : '';
-        li.querySelector('.log select').value = box.querySelector('select').value;
-      }
-      li.querySelector('.next').textContent = advice(e);
-    }
-  });
-  $('print').addEventListener('click', () => window.print());
-  render();
-</script>
+<script src="journey.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
