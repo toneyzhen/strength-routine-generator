@@ -87,7 +87,7 @@
   <h1>Strength Routine Generator</h1>
   <p class="lede">Pick your equipment and experience. You'll get two full-body sessions that work every major muscle group the guidelines name: legs, hips, back, abdomen, chest, shoulders and arms.</p>
 
-  <form id="form" onsubmit="return false">
+  <form id="form">
     <fieldset>
       <legend>Equipment</legend>
       <div class="choices">
@@ -103,8 +103,8 @@
     <label class="check"><input type="checkbox" id="older"> I'm 65 or older</label>
   </form>
 
-  <section aria-live="polite">
-    <p class="start" id="start" hidden></p>
+  <section>
+    <p class="start" id="start" hidden>New to this? Start with Session A once a week at light effort. After a few weeks, add Session B on a second day.</p>
     <div class="sessions" id="sessions"></div>
   </section>
 
@@ -145,7 +145,6 @@
     try { localStorage.setItem('strength-routine', JSON.stringify({ equipment, level, older })); } catch (e) {}
 
     $('start').hidden = level !== 'new';
-    $('start').textContent = 'New to this? Start with Session A once a week at light effort. After a few weeks, add Session B on a second day.';
     $('balance-rule').hidden = !older;
 
     $('sessions').innerHTML = routine(equipment, level, older).map(s => `
