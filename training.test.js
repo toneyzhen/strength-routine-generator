@@ -11,7 +11,28 @@ for (const e of EXERCISES)
     const svg = M.illustration(e, version);
     assert.ok(svg.includes('role="img"'));
     assert.ok(!/undefined|NaN/.test(svg), e.name);
+    const motion = M.motion(e, version);
+    assert.ok(!/undefined|NaN/.test(motion), `${e.name}/${version} motion`);
+    assert.ok(motion.includes('role="img"'));
+    assert.equal(motion.includes("<animate "), e.unit !== "seconds");
+    const compact = M.illustration(e, version, [], true);
+    assert.ok(!compact.includes("<text"));
+    const times = M.timing(e, version).keyTimes.split(";").map(Number);
+    assert.equal(times[0], 0);
+    assert.equal(times.at(-1), 1);
+    assert.ok(
+      times.every((v, i) => Number.isFinite(v) && (!i || v > times[i - 1])),
+    );
   }
+assert.ok(
+  M.timing(T.catalog.Squat, "harder").seconds >
+    M.timing(T.catalog.Squat).seconds,
+);
+assert.equal(M.timing(T.catalog["Pull-up"], "easier").seconds, 5);
+assert.ok(
+  M.timing(T.catalog["Prone Y-raise"], "harder").seconds >
+    M.timing(T.catalog["Prone Y-raise"]).seconds,
+);
 assert.equal(M.variation("Overhead press").loadKind, "weight");
 assert.equal(M.variation("Goblet squat", "easier").loadKind, "none");
 assert.equal(M.variation("Band row").loadKind, "band");

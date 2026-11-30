@@ -444,15 +444,22 @@ const Movements = (() => {
       fay,
     ] = p;
     return `${far}<g class="figure"><path class="far-limb" d="M${px} ${py}L${fkx ?? kx + 13} ${fky ?? ky}L${fax ?? ax + 13} ${fay ?? ay}"/>
+      <path d="${neckPath(p)}"/>
       <path class="torso" d="M${sx} ${sy}L${px} ${py}"/><path d="M${sx} ${sy}L${ex} ${ey}L${wx} ${wy}M${px} ${py}L${kx} ${ky}L${ax} ${ay}"/>
-      <circle class="head" cx="${hx}" cy="${hy}" r="10"/><circle class="joint" cx="${px}" cy="${py}" r="3"/></g>`;
+      <circle class="head" cx="${hx}" cy="${hy}" r="10.5"/>${[2, 4, 6, 10].map((i) => `<circle class="joint" cx="${p[i]}" cy="${p[i + 1]}" r="2.6"/>`).join("")}</g>`;
+  }
+  function neckPath(p) {
+    const dx = p[2] - p[0],
+      dy = p[3] - p[1],
+      length = Math.hypot(dx, dy) || 1;
+    return `M${p[0] + (dx / length) * 10} ${p[1] + (dy / length) * 10}L${p[2]} ${p[3]}`;
   }
   const safe = (s) =>
     s.replace(
       /[&<>"]/g,
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
     );
-  function illustration(e, version = "standard", gear = []) {
+  function scene(e, version = "standard", gear = []) {
     const type = family(e),
       v = variation(e, version),
       pair = poses[type].map((p) => [...p]);
@@ -579,6 +586,32 @@ const Movements = (() => {
         p[13] = 96;
       }
     }
+    if (type === "press" && version === "easier") {
+      equipment = '<path d="M82 93H139M87 93V140M134 93V140"/>';
+      for (const p of pair) {
+        p[10] = 129;
+        p[11] = 99;
+        p[12] = 132;
+        p[13] = 136;
+        p[14] = 114;
+        p[15] = 111;
+        p[16] = 116;
+        p[17] = 136;
+      }
+    }
+    if (
+      e.name === "Weighted hip thrust" ||
+      (e.name === "Single-leg glute bridge" && version === "harder")
+    ) {
+      equipment = '<path d="M22 94H80M29 94V140M74 94V140"/>';
+      for (const p of pair) {
+        p[0] = 48;
+        p[1] = 78;
+        p[2] = 66;
+        p[3] = 88;
+      }
+      pair[1][5] = 88;
+    }
     if (
       ((/Single-leg/.test(e.name) && version !== "easier") ||
         (e.name === "Glute bridge" && version === "harder")) &&
@@ -593,16 +626,87 @@ const Movements = (() => {
       pair[1][16] = 139;
       pair[1][17] = 38;
     }
-    const weights = (p, i) =>
-      v.loadKind === "weight"
-        ? `<g class="equipment"><path d="M${p[8] - 10} ${p[9]}H${p[8] + 10}"/><path d="M${p[8] - 10} ${p[9] - 5}V${p[9] + 5}M${p[8] + 10} ${p[9] - 5}V${p[9] + 5}"/></g>`
+    const weightPoint = (p) =>
+      type === "bridge" ? [p[4], p[5]] : [p[8], p[9]];
+    const bandPath = (p, i) =>
+      `M${type === "apart" ? (i ? 38 : 89) : e.name === "Band row" ? 20 : /chest/.test(e.name) ? 20 : p[12]} ${type === "apart" ? (i ? 50 : 70) : e.name === "Band row" ? 65 : /chest/.test(e.name) ? 50 : 136}L${p[8]} ${p[9]}`;
+    const farArm = (i) =>
+      `M100 45L${i ? 70 : 75} ${i ? 49 : 59}L${i ? 38 : 89} ${i ? 50 : 70}`;
+    const weights = (p, i) => {
+      const [x, y] = weightPoint(p);
+      return v.loadKind === "weight"
+        ? `<g class="equipment" transform="translate(${x} ${y})"><path d="M-11 0H11M-11-5V5M11-5V5"/></g>`
         : v.loadKind === "band"
-          ? `<path class="band-line" d="M${type === "apart" ? (i ? 38 : 89) : e.name === "Band row" ? 20 : /chest/.test(e.name) ? 20 : p[12]} ${type === "apart" ? (i ? 50 : 70) : e.name === "Band row" ? 65 : /chest/.test(e.name) ? 50 : 136}L${p[8]} ${p[9]}" fill="none" stroke="currentColor" stroke-width="2"/>`
+          ? `<path class="band-line" d="${bandPath(p, i)}" fill="none" stroke="currentColor" stroke-width="2"/>`
           : "";
-    return `<svg class="movement-diagram" viewBox="0 0 440 170" role="img" aria-label="${safe(v.name)}: two positions showing the movement">
-      ${pair.map((p, i) => `<g transform="translate(${i * 230},8)"><path class="ground" d="M15 140H195"/><g class="equipment">${equipment}</g>${figure(p, type === "apart" ? `<g class="figure" opacity=".5"><path d="M100 45L${i ? 70 : 75} ${i ? 49 : 59}L${i ? 38 : 89} ${i ? 50 : 70}"/></g>` : "")}${weights(p, i)}<text x="100" y="159" text-anchor="middle">${type === "plank" || type === "balance" ? (i ? "HOLD STEADY" : "SET UP") : i ? "MOVE" : "START"}</text></g>`).join("")}
+    };
+    return { type, v, pair, equipment, weightPoint, bandPath, farArm, weights };
+  }
+  function illustration(e, version = "standard", gear = [], compact = false) {
+    const { type, v, pair, equipment, farArm, weights } = scene(
+      e,
+      version,
+      gear,
+    );
+    return `<svg class="movement-diagram" viewBox="0 0 440 ${compact ? 150 : 170}" role="img" aria-label="${safe(v.name)}: two positions showing the movement">
+      ${pair.map((p, i) => `<g transform="translate(${i * 230},8)"><path class="ground" d="M15 140H195"/><g class="equipment">${equipment}</g>${figure(p, type === "apart" ? `<g class="figure" opacity=".5"><path d="${farArm(i)}"/></g>` : "")}${weights(p, i)}${compact ? "" : `<text x="100" y="159" text-anchor="middle">${e.unit === "seconds" ? (i ? "Hold" : "Setup") : i ? "Move" : "Start"}</text>`}</g>`).join("")}
       <path class="direction" d="M209 81H226M221 76L226 81L221 86"/></svg>`;
   }
-  return { names, variation, forVariation, family, illustration };
+  const hasMotion = (e) => e.unit !== "seconds";
+  function timing(e, version = "standard") {
+    const cue = variation(e, version).cue;
+    if (["Pull-up", "Chin-up"].includes(e.name) && version === "easier")
+      return { seconds: 5, keyTimes: "0;0.08;0.88;0.92;1" };
+    const pauses = [
+      ...cue.matchAll(/(?:pause|hold)[^.!]*?(\d+) seconds?/gi),
+    ].map((match) => Number(match[1]));
+    const pause = pauses.length ? Math.max(...pauses) : 0.35;
+    const slow = /3 seconds down, 3 seconds back/.test(cue),
+      go = slow ? 3 : 1.4,
+      back = slow ? 3 : 1.4,
+      total = 0.4 + go + pause + back;
+    return {
+      seconds: total,
+      keyTimes: [
+        0,
+        0.4 / total,
+        (0.4 + go) / total,
+        (0.4 + go + pause) / total,
+        1,
+      ].join(";"),
+    };
+  }
+  function motion(e, version = "standard", gear = []) {
+    if (!hasMotion(e)) return illustration(e, version, gear);
+    const { type, v, pair, equipment, weightPoint, bandPath, farArm } = scene(
+        e,
+        version,
+        gear,
+      ),
+      [a, b] = pair,
+      { seconds, keyTimes } = timing(e, version);
+    const animate = (attribute, first, last, tag = "animate", extra = "") =>
+      `<${tag} attributeName="${attribute}" ${extra} values="${first};${first};${last};${last};${first}" keyTimes="${keyTimes}" dur="${seconds}s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1"/>`;
+    const path = (cls, shape) =>
+      `<path class="${cls}" d="${shape(a, 0)}">${animate("d", shape(a, 0), shape(b, 1))}</path>`;
+    const circle = (cls, index, r) =>
+      `<circle class="${cls}" cx="${a[index]}" cy="${a[index + 1]}" r="${r}">${animate("cx", a[index], b[index])}${animate("cy", a[index + 1], b[index + 1])}</circle>`;
+    const [wx, wy] = weightPoint(a);
+    return `<svg class="movement-diagram movement-motion" viewBox="0 0 220 170" role="img" aria-label="${safe(v.name)}: repeating movement guide">
+      <g transform="translate(10 6)"><path class="ground" d="M15 140H195"/><g class="equipment">${equipment}</g><g class="figure">
+      ${path("far-limb", (p) => `M${p[4]} ${p[5]}L${p[14] ?? p[10] + 13} ${p[15] ?? p[11]}L${p[16] ?? p[12] + 13} ${p[17] ?? p[13]}`)}
+      ${type === "apart" ? path("far-limb", (_, i) => farArm(i)) : ""}${path("", neckPath)}${path("torso", (p) => `M${p[2]} ${p[3]}L${p[4]} ${p[5]}`)}${path("", (p) => `M${p[2]} ${p[3]}L${p[6]} ${p[7]}L${p[8]} ${p[9]}M${p[4]} ${p[5]}L${p[10]} ${p[11]}L${p[12]} ${p[13]}`)}${circle("head", 0, 10.5)}${[2, 4, 6, 10].map((i) => circle("joint", i, 2.6)).join("")}</g>
+      ${v.loadKind === "weight" ? `<g class="equipment" transform="translate(${wx} ${wy})"><path d="M-11 0H11M-11-5V5M11-5V5"/>${animate("transform", `${wx} ${wy}`, weightPoint(b).join(" "), "animateTransform", 'type="translate"')}</g>` : v.loadKind === "band" ? path("band-line", bandPath) : ""}</g></svg>`;
+  }
+  return {
+    names,
+    variation,
+    forVariation,
+    family,
+    illustration,
+    motion,
+    hasMotion,
+    timing,
+  };
 })();
 if (typeof module !== "undefined") module.exports = Movements;

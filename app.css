@@ -166,20 +166,8 @@ body[data-view="today"] main {
 .brand-mark {
   display: block;
   width: 36px;
-  height: 39px;
-  padding-left: 2px;
-  border-radius: 50% 50% 6px 50%;
-  background: var(--lime);
-  color: var(--dark);
-  font-size: 1.8rem;
-  line-height: 1;
-  font-weight: 800;
-  letter-spacing: -0.16em;
-}
-.brand-mark span {
-  display: inline-block;
-  transform: translateY(7px);
-  font-size: 1.5rem;
+  height: 36px;
+  flex-shrink: 0;
 }
 .topbar nav {
   display: flex;
@@ -213,7 +201,7 @@ body[data-view="today"] main {
 .today-card {
   padding: 26px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 8px 22px 8px 22px;
   background: var(--card);
 }
 .today-card h2 {
@@ -223,7 +211,7 @@ body[data-view="today"] main {
 .today-meta {
   color: var(--muted);
   font-size: 0.9375rem;
-  margin-bottom: 24px;
+  margin-bottom: 8px;
 }
 .start-workout {
   width: 100%;
@@ -384,13 +372,17 @@ footer > .text-button {
   font-size: 0.8125rem;
 }
 .route-node[aria-pressed="true"] .node-orb {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.route-node[data-practicing="true"] .node-orb {
   background: var(--lime);
   border-color: var(--lime);
   color: var(--dark);
 }
-.route-node[data-comfortable="true"] .node-orb {
-  outline: 2px solid var(--peach);
-  outline-offset: 3px;
+.route-node[data-practicing="true"] .node-status {
+  color: var(--lime);
+  font-weight: 600;
 }
 .node-label {
   font-size: 0.875rem;
@@ -410,7 +402,7 @@ footer > .text-button {
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
-.skill-step > .movement-diagram {
+.skill-step > .movement-preview {
   grid-column: 1;
   grid-row: 1/4;
 }
@@ -615,11 +607,11 @@ footer > .text-button {
 }
 .movement-diagram text {
   font:
-    9px Manrope,
+    16px Manrope,
     system-ui,
     sans-serif;
   fill: var(--muted);
-  letter-spacing: 1px;
+  letter-spacing: 0;
 }
 dialog {
   width: min(720px, calc(100% - 32px));
@@ -1070,7 +1062,132 @@ legend {
 #print-plan {
   display: none;
 }
+
+.today-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.workout-reference {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.today-context {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+.movement-diagram .band-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+.movement-preview {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0;
+  background: transparent;
+  color: var(--body);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 400;
+}
+.movement-preview:hover {
+  background: #ffffff04;
+  border-color: var(--line);
+}
+.movement-preview > span {
+  display: block;
+  width: 100%;
+}
+.movement-preview .movement-diagram {
+  height: auto;
+  aspect-ratio: 440/150;
+}
+.movement-caption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.movement-guide {
+  width: min(640px, calc(100% - 24px));
+}
+.movement-guide .sheet-header {
+  align-items: start;
+}
+.movement-guide .sheet-header h2 {
+  max-width: 24ch;
+}
+.guide-media {
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.guide-media .movement-diagram {
+  max-height: 330px;
+}
+.guide-media .movement-motion {
+  height: 300px;
+}
+.guide-media .movement-diagram text {
+  font-size: 18px;
+}
+.motion-toggle {
+  display: flex;
+  margin: 14px auto 20px;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.guide-cue {
+  margin: 20px 0 14px;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.guide-video {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.session-option-group + .session-option-group {
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+  padding-top: 5px;
+}
+.session-option-group > p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 6px 12px 2px;
+}
+.saved-result {
+  font-size: 1rem;
+  margin: 0 0 12px;
+  color: var(--body);
+}
+.saved-result > span {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--lime);
+  margin-top: 5px;
+}
+
 @media (max-width: 600px) {
+  .exercise-visual .movement-preview {
+    margin-bottom: 14px;
+  }
+  .guide-media .movement-motion {
+    height: 260px;
+  }
   main {
     padding: 16px 20px 28px;
   }
@@ -1088,11 +1205,7 @@ legend {
   }
   .brand-mark {
     width: 32px;
-    height: 35px;
-    font-size: 1.6rem;
-  }
-  .brand-mark span {
-    font-size: 1.35rem;
+    height: 32px;
   }
   .settings-button {
     min-width: 36px;
@@ -1201,8 +1314,8 @@ legend {
     margin: 12px 0 18px;
   }
   .exercise-visual .movement-diagram {
-    height: 108px;
-    margin-bottom: 14px;
+    height: auto;
+    margin-bottom: 0;
   }
   .workout-cue {
     font-size: 1rem;

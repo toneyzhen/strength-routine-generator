@@ -27,7 +27,17 @@
           href="#today"
           data-view-link="today"
           aria-label="Strength practice, today"
-          ><span class="brand-mark" aria-hidden="true">s<span>p</span></span
+          ><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="11" fill="var(--lime)" />
+            <path
+              d="M25 10H16a8 8 0 0 0 0 16h9m-4-4 4 4-4 4"
+              fill="none"
+              stroke="var(--dark)"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="25" cy="10" r="2.5" fill="var(--dark)" /></svg
           ><span>strength<br /><strong>practice.</strong></span></a
         >
         <nav aria-label="Main navigation">
@@ -130,6 +140,7 @@
             Close
           </button>
         </header>
+        <div id="movement-help" hidden></div>
         <details class="rules">
           <summary>Training notes & sources</summary>
           <div>
