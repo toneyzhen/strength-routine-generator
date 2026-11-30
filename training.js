@@ -153,8 +153,35 @@ const Training = (() => {
         return { ...w, hold: { ...h, startedAt: h.startedAt ?? now } };
       if (action.type === "hold-pause")
         return { ...w, hold: frozenHold(h, now) };
-      if (action.type === "hold-reset") return { ...w, hold: null };
+      if (action.type === "hold-reset")
+        return {
+          ...w,
+          hold: null,
+          draft: w.draft
+            ? { ...w.draft, holdStage: "idle", holdManual: false }
+            : null,
+        };
       const seconds = holdSeconds(h, now);
+      if (action.type === "hold-next-side" && w.draft?.holdStage === "between")
+        return {
+          ...w,
+          hold: { elapsed: 0, startedAt: now, side: 1, values: [seconds] },
+          draft: { ...w.draft, holdStage: "running" },
+        };
+      if (action.type === "hold-stop") {
+        const stopped = transition(w, { type: "hold-use" }, now);
+        const e = M.forVariation(
+          J.catalog[w.exerciseNames[w.exerciseIndex]],
+          w.draft?.version || w.versions[w.exerciseIndex],
+        );
+        return {
+          ...stopped,
+          draft: {
+            ...stopped.draft,
+            holdStage: e.side && h.side === 0 ? "between" : "ready",
+          },
+        };
+      }
       if (action.type === "hold-switch" && seconds > 0)
         return {
           ...w,
@@ -192,7 +219,12 @@ const Training = (() => {
         ...w,
         undo: null,
         hold: frozenHold(w.hold, now),
-        draft: { ...item, value: String(item.value) },
+        draft: {
+          ...w.draft,
+          ...item,
+          value: String(item.value),
+          ...(item.sides ? { separate: true } : {}),
+        },
       };
       return next;
     }

@@ -121,7 +121,9 @@
     endPrompt = false,
     editor = null,
     resumeAfterEdit = false,
-    reviewId = null;
+    reviewId = null,
+    adjustmentsOpen = false,
+    undoUntil = 0;
   const modalFocus = new Map();
   const settings = () => ({
     gear: gearBoxes.filter((b) => b.checked).map((b) => b.value),
@@ -231,87 +233,81 @@
       : null;
   }
 
+  const currentView = () =>
+    ["today", "skills", "history"].includes(location.hash.slice(1))
+      ? location.hash.slice(1)
+      : "today";
+  function applyView(focus = false) {
+    const view = currentView();
+    for (const section of document.querySelectorAll("main > [data-view]"))
+      section.hidden = section.dataset.view !== view;
+    for (const link of document.querySelectorAll("[data-view-link]")) {
+      if (link.dataset.viewLink === view)
+        link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    document.body.dataset.view = view;
+    document.title = `${view[0].toUpperCase() + view.slice(1)} · Strength practice`;
+    if (view === "history") renderHistory();
+    if (focus) {
+      window.scrollTo(0, 0);
+      document
+        .querySelector(`main > [data-view="${view}"] h1`)
+        ?.focus({ preventScroll: true });
+    }
+  }
+  function navigate(view) {
+    if (location.hash !== `#${view}`)
+      window.history.pushState(null, "", `#${view}`);
+    applyView(true);
+  }
+  window.addEventListener("popstate", () => applyView(true));
+  window.addEventListener("hashchange", () => applyView(true));
   function renderToday() {
     const s = settings();
     currentSessions = T.sessions(s.gear, s.level, s.older, s.focus, practice);
-    const recommended = T.nextSession(history),
-      name = active() ? workout.session : selectedSession || recommended;
-    const generated = currentSessions.find((p) => p.name === name);
-    const displaySets = active() ? workout.sets : LEVELS[s.level].sets;
+    const name = active()
+        ? workout.session
+        : selectedSession || T.nextSession(history),
+      sets = active() ? workout.sets : LEVELS[s.level].sets;
     const session = active()
-        ? {
-            name,
-            minutes: minutes(
-              workout.exerciseNames.map((n) => T.catalog[n]),
-              workout.sets,
-            ),
-            exercises: workout.exerciseNames.map((n, i) => ({
-              ...T.catalog[n],
-              dose: dose(T.catalog[n], workout.sets),
-              plannedVersion:
-                i === workout.exerciseIndex
-                  ? workout.draft?.version || workout.versions[i]
-                  : workout.versions[i],
-            })),
-          }
-        : generated,
-      first = active()
-        ? T.catalog[
-            workout.exerciseNames[
-              Math.min(workout.exerciseIndex, workout.exerciseNames.length - 1)
-            ]
-          ]
-        : session.exercises[0];
-    const firstVersion = active()
-      ? workout.draft?.version ||
-        workout.versions[
-          Math.min(workout.exerciseIndex, workout.versions.length - 1)
-        ]
-      : first.plannedVersion || log[first.name]?.version || "standard";
+      ? {
+          name,
+          minutes: minutes(
+            workout.exerciseNames.map((n) => T.catalog[n]),
+            sets,
+          ),
+          exercises: workout.exerciseNames.map((n, i) => ({
+            ...T.catalog[n],
+            dose: dose(T.catalog[n], sets),
+            plannedVersion:
+              i === workout.exerciseIndex
+                ? workout.draft?.version || workout.versions[i]
+                : workout.versions[i],
+          })),
+        }
+      : currentSessions.find((item) => item.name === name);
     const last = [...history].sort((a, b) => b.endedAt - a.endedAt)[0];
     $("today").innerHTML =
-      `<div><p class="eyebrow">${active() ? "YOUR SESSION IS SAVED" : "YOUR NEXT PRACTICE"}</p>
-      <h1 id="today-title">Session ${name}.<br><span>${active() ? "Pick up here." : history.length ? "Keep it going." : "Start where you are."}</span></h1>
-      <p class="intro">${active() ? `${workout.entries.length} of ${T.plannedSets(workout)} sets logged. Your place and results are saved.` : goalLabel() && name === "A" && T.available(T.pathFor(practice.path), s.gear) ? `A full-body session with ${esc(goalLabel().toLowerCase())} practice built in.` : "A full-body strength session. One movement at a time."}</p>
-      <div class="today-meta"><span>${session.exercises.length} movements</span><span>About ${session.minutes} min</span><span>${displaySets} set${displaySets > 1 ? "s" : ""} per move</span></div>
-      <div class="today-actions"><button type="button" class="start-workout" data-action="start" data-session="${name}">${active() ? "Resume" : "Start"} Session ${name}<span aria-hidden="true">→</span></button>
-        ${active() ? "" : `<button type="button" class="text-button" data-action="switch-session">Choose Session ${name === "A" ? "B" : "A"}</button>`}</div>
-      <p class="recommendation">${active() ? "You can change or skip any movement inside the guide." : !last ? "New to this? Start at light effort. Once a week is a fine beginning." : `Last saved: Session ${last.session} · ${date(last.endedAt)} · ${last.entries.length}/${last.plannedSets} sets. ${name === recommended ? `Session ${recommended} is next in your rotation.` : "You chose a different session for today."}`}</p></div>
-      <div class="today-art">${M.illustration(first, firstVersion, active() ? workout.gear || s.gear : s.gear)}<p class="art-caption">${esc(M.variation(first, firstVersion).name)} / ${active() ? "where you left off" : "your first movement"}</p></div>`;
-    $("setup-summary").textContent = [
-      s.gear.length ? s.gear.map((k) => GEAR[k]).join(", ") : "Bodyweight",
-      LEVELS[s.level].label,
-    ].join(" · ");
-    $("plan-summary").textContent =
-      `See Session ${name} · ${session.exercises.length} movements`;
+      `<h1 id="today-title" tabindex="-1">Today</h1><div class="today-card"><h2>Full body ${name}</h2><p class="today-meta">${session.minutes} min · ${session.exercises.length} exercises${active() ? ` · ${workout.entries.length}/${T.plannedSets(workout)} sets saved` : ""}</p><button type="button" class="start-workout" data-action="start" data-session="${name}">${active() ? "Resume workout" : "Start workout"}<span aria-hidden="true">→</span></button></div>${practice ? `<p class="goal-line">Working on <a href="#skills" data-view-link="skills">${esc(goalLabel().toLowerCase())}</a> in Session A.</p>` : !last ? '<p class="first-note">New? Start light. One session this week is a good beginning.</p>' : ""}`;
+    $("plan-summary").textContent = "View exercises";
     const path = practice && T.pathFor(practice.path);
     $("session-plan").innerHTML =
-      `${path ? `<div class="goal-note">${T.available(path, s.gear) ? `${esc(goalLabel())} is included in Session A. It replaces the matching movement; your whole body still gets covered.` : "Your pull-up practice needs a bar. Edit your setup to include it."}<button type="button" class="text-button" data-action="clear-practice">Remove skill focus</button></div>` : ""}
-      ${session.exercises
+      `${path && !T.available(path, s.gear) ? '<p class="goal-note">Pull-up practice needs a bar. Add one in Settings when available.</p>' : ""}${session.exercises
         .map((e) => {
           const version =
             e.plannedVersion || log[e.name]?.version || "standard";
-          return `<div class="plan-row"><div><h3>${esc(M.variation(e, version).name)}</h3><p>${esc(e.dose)}</p></div><button type="button" class="text-button" data-action="manual" data-exercise="${esc(e.name)}">Log a set</button></div>`;
+          return `<div class="plan-row"><h3>${esc(M.variation(e, version).name)}</h3><p>${esc(e.dose)}</p></div>`;
         })
-        .join("")}`;
-    const days = T.week(history),
-      weekCount = days.reduce((sum, d) => sum + d.count, 0),
-      todayDate = new Date().toDateString();
-    $("week-summary").textContent =
-      `${weekCount} session${weekCount === 1 ? "" : "s"} recorded`;
-    $("week-days").innerHTML = days
-      .map(
-        (d) =>
-          `<span class="week-day ${d.count ? "trained" : ""} ${new Date(d.date).toDateString() === todayDate ? "today-day" : ""}" title="${longDate(d.date)}: ${d.count} sessions"><span>${new Date(d.date).toLocaleDateString(undefined, { weekday: "narrow" })}</span><span class="day-dot" aria-hidden="true"></span><span class="visually-hidden">${d.count} sessions</span></span>`,
-      )
-      .join("");
+        .join(
+          "",
+        )}${active() ? "" : `<button type="button" class="text-button" data-action="switch-session">Use Session ${name === "A" ? "B" : "A"} instead</button>`}`;
     $("last-session").hidden = !last;
-    if (last) {
-      const highlights = T.highlights(last, allRecords());
-      $("last-session").innerHTML =
-        `<div><p class="eyebrow">LAST TIME / ${date(last.endedAt)}</p><h3>Session ${last.session} · ${last.entries.length}/${last.plannedSets} sets</h3><p>${esc(highlights[0]?.text || "Your sets are here to revisit and correct whenever you need.")}</p></div><button type="button" class="secondary" data-action="review" data-id="${esc(last.id)}">Open your notes →</button>`;
-    }
+    if (last)
+      $("last-session").textContent =
+        `Last time: Session ${last.session} · ${date(last.endedAt)} · ${last.entries.length}/${last.plannedSets} sets.`;
   }
+
   const builds = {
     push: [
       "Practice the push-up pattern at a supported angle.",
@@ -334,19 +330,20 @@
       "Explore a pause at the top of the pull-up.",
     ],
   };
+
   function renderPaths() {
+    const notesOpen = document.querySelector(".practice-notes")?.open;
     const path = T.pathFor(viewedPath),
       e = T.catalog[path.exercise],
-      all = allRecords(),
       index = VERSIONS.indexOf(viewedVersion),
-      v = M.variation(e, viewedVersion);
+      v = M.variation(e, viewedVersion),
+      all = allRecords();
     const stats = VERSIONS.map((version) =>
         T.skillStats(path, version, all, confidence, legacy),
       ),
       selected = stats[index],
-      available = T.available(path, settings().gear);
-    const chosen =
-      practice?.path === path.id && practice.version === viewedVersion;
+      available = T.available(path, settings().gear),
+      chosen = practice?.path === path.id && practice.version === viewedVersion;
     $("path-tabs").innerHTML = T.paths
       .map(
         (p, i) =>
@@ -354,36 +351,24 @@
       )
       .join("");
     $("path-content").innerHTML =
-      `<div class="path-body"><div class="path-heading"><h3>${esc(path.title)}</h3><span>Target: ${esc(M.variation(e, "standard").name)}</span></div>
-      <p class="path-description">${esc(builds[path.id][index])} The route stays open; your records and your own comfort guide the next step.</p>
-      <ol class="route">${VERSIONS.map((version, i) => `<li><button type="button" class="route-node" data-action="step" data-step="${version}" aria-pressed="${version === viewedVersion}" data-comfortable="${stats[i].comfortable}"><span class="node-orb" aria-hidden="true">${i + 1}</span><span class="node-label">${esc(M.variation(e, version).name)}</span><span class="node-status">${stats[i].comfortable ? "Comfortable · you chose" : stats[i].attempts.length ? `${stats[i].sessions} practice${stats[i].sessions === 1 ? "" : "s"}` : stats[i].earlier ? "Earlier record" : "Not tried yet"}</span></button></li>`).join("")}</ol>
-      <div class="step-grid"><div class="step-art">${M.illustration(e, viewedVersion)}<p>${esc(v.cue)}</p></div><div class="step-content"><p class="eyebrow">${range(e)}</p><h4>${esc(v.name)}</h4>
-        <label class="comfort-control"><input id="comfort" type="checkbox" ${selected.comfortable ? "checked" : ""}><span>I feel comfortable with this variation</span></label>
-        ${
-          selected.attempts.length
-            ? `<div class="attempt-trail" aria-hidden="true">${selected.attempts
-                .slice(-12)
-                .map(
-                  (item) =>
-                    `<span style="height:${Math.max(5, Math.round((item.value / Math.max(...selected.attempts.slice(-12).map((r) => r.value))) * 28))}px" title="${esc(resultText(item, e))} · ${date(item.t)}"></span>`,
-                )
-                .join("")}</div><ul class="attempt-list">${selected.attempts
-                .slice(-3)
-                .reverse()
-                .map(
-                  (item) =>
-                    `<li><span>${esc(resultText(item, e))}</span><time>${date(item.t)}</time></li>`,
-                )
-                .join(
-                  "",
-                )}</ul><p class="attempt-note">${selected.sessions} recorded practice${selected.sessions === 1 ? "" : "s"} · latest ${date(selected.last.t)}. Bars show the last ${Math.min(12, selected.attempts.length)} set results. Open History to edit a set.</p>`
-            : `<p class="attempt-note">${selected.earlier ? "Your old log marked this variation as explored. It did not keep individual attempts." : "No positive result recorded for this variation yet. Trying it and feeling comfortable are separate milestones."}</p>`
-        }
-        ${selected.earlier ? '<button type="button" class="text-button small" data-action="reset-marker">Clear earlier marker</button>' : ""}
-        ${selected.comfortable && index < 2 ? `<p class="next-step">A step to explore next: ${esc(M.variation(e, VERSIONS[index + 1]).name)}. Choose it above when you want to try it.</p>` : ""}
-        <button type="button" class="practice-button" data-action="practice" ${available ? "" : "disabled"}>${!available ? "Add a pull-up bar in setup" : chosen ? "In your next Session A ✓" : "Use this step in Session A →"}</button>
-        <p class="attempt-note">Replaces Session A's ${["squat", "push", "pull", "hinge", "core"][path.slot]} movement. The rest of your full-body session stays in place.</p></div></div></div>`;
+      `<div class="path-body"><h2>${esc(path.title)}</h2><ol class="route">${VERSIONS.map((version, i) => `<li><button type="button" class="route-node" data-action="step" data-step="${version}" aria-pressed="${version === viewedVersion}" data-comfortable="${stats[i].comfortable}"><span class="node-orb" aria-hidden="true">${i + 1}</span><span class="node-label">${esc(M.variation(e, version).name)}</span><span class="node-status">${stats[i].comfortable ? "Comfortable" : stats[i].attempts.length ? `${stats[i].sessions} practice${stats[i].sessions === 1 ? "" : "s"}` : stats[i].earlier ? "Earlier record" : ""}</span></button></li>`).join("")}</ol>
+      <div class="skill-step">${M.illustration(e, viewedVersion)}<p>${esc(v.cue)}</p><p class="muted small">${range(e)}</p><button type="button" class="practice-button" data-action="practice" ${available ? "" : "disabled"}>${available ? (chosen ? "Use this step →" : "Use in Session A →") : "Needs a pull-up bar"}</button></div>
+      <details class="practice-notes" ${notesOpen ? "open" : ""}><summary>Practice notes</summary><p class="small muted">${esc(builds[path.id][index])}</p><label class="comfort-control"><input id="comfort" type="checkbox" ${selected.comfortable ? "checked" : ""}>I feel comfortable with this step</label>${
+        selected.attempts.length
+          ? `<ul class="attempt-list">${selected.attempts
+              .slice(-3)
+              .reverse()
+              .map(
+                (item) =>
+                  `<li><span>${esc(resultText(item, e))}</span><time>${date(item.t)}</time></li>`,
+              )
+              .join(
+                "",
+              )}</ul><p class="small muted">${selected.sessions} recorded practice${selected.sessions === 1 ? "" : "s"}.</p>`
+          : `<p class="small muted">${selected.earlier ? "An earlier log marked this step as explored." : "Your first completed result will appear here. Attempts stay in History."}</p>`
+      }${selected.earlier ? '<button type="button" class="text-button" data-action="reset-marker">Clear earlier marker</button>' : ""}${practice ? '<button type="button" class="text-button" data-action="clear-practice">Remove skill focus</button>' : ""}</details></div>`;
   }
+
   function renderPrint() {
     const s = settings();
     $("print-plan").innerHTML =
@@ -399,6 +384,7 @@
     renderToday();
     renderPaths();
     renderPrint();
+    applyView();
   }
 
   function getDraft() {
@@ -415,6 +401,7 @@
       workout.draft = {
         value: String(same ? previous.value : RANGES[e.unit][0]),
         version,
+        ...(e.unit === "seconds" ? { holdStage: "idle" } : {}),
         ...(same && previous.load ? { load: previous.load } : {}),
         ...(same && previous.band ? { band: previous.band } : {}),
         ...(same && previous.sides
@@ -422,6 +409,19 @@
           : {}),
       };
     }
+    if (e.unit === "seconds" && !workout.draft.holdStage) {
+      const h = workout.hold,
+        seconds = T.holdSeconds(h);
+      workout.draft.holdStage = h
+        ? (workout.draft.sides && h.side === 1) ||
+          (seconds > 0 && Number(workout.draft.value) === seconds)
+          ? "ready"
+          : "running"
+        : "idle";
+      if (!h) workout.draft.holdManual = true;
+    }
+    if (e.side && workout.draft.sides && workout.draft.separate === undefined)
+      workout.draft.separate = true;
     return workout.draft;
   }
   function loadFields(prefix, e, version, draft) {
@@ -451,6 +451,9 @@
         version,
       );
     workout.draft = {
+      holdStage: workout.draft?.holdStage,
+      holdManual: workout.draft?.holdManual,
+      loadUnit: $("set-unit")?.value,
       value: $("set-value").value,
       version,
       ...extrasFrom("set-", e, version),
@@ -470,37 +473,65 @@
     persistWorkout();
     updateLogButton();
   }
+
   function updateLogButton() {
     const b = $("log-button");
-    if (!b || !$("set-value")) return;
-    const e = exerciseNow();
-    b.innerHTML = `${$("different-sides")?.checked ? "Log both sides" : `Log ${esc($("set-value").value || "set")} ${e.unit}${e.side ? " / side" : ""}`}<span aria-hidden="true">→</span>`;
+    if (!b || !workout) return;
+    b.innerHTML = `${workout.exerciseIndex === workout.exerciseNames.length - 1 && workout.setIndex === workout.sets - 1 ? "Save & finish" : "Save & rest"} <span aria-hidden="true">→</span>`;
   }
+
   function timedMarkup() {
-    return `<div class="timer-face"><div class="timer-digits" id="timer-remaining" role="timer" aria-live="off">${time(T.remaining(workout.timer))}</div><p id="timer-caption">${workout.timer?.deadline === null ? "Timer paused" : "Time remaining"}</p></div><div class="timer-controls"><button type="button" class="secondary" data-action="timer-toggle">${workout.timer?.deadline === null ? "Resume timer" : "Pause timer"}</button><button type="button" class="secondary" data-action="timer-add">+30 sec</button></div><p id="timer-status" class="timer-message" role="status"></p>`;
+    return `<div class="timer-face"><div class="timer-digits" id="timer-remaining" role="timer" aria-live="off">${time(T.remaining(workout.timer))}</div><p id="timer-caption">${workout.timer?.deadline === null ? "Paused" : ""}</p></div><p id="timer-status" class="timer-message" role="status"></p>`;
   }
-  function holdMarkup(e) {
-    const h = workout.hold,
-      seconds = T.holdSeconds(h);
-    return `<div class="hold-box"><div class="timer-face"><div class="timer-digits" id="hold-time" role="timer" aria-live="off">${time(seconds)}</div><p>${e.side ? `${h?.side === 1 ? "Right" : "Left"} ${e.side} · ` : ""}hold stopwatch</p></div><div class="timer-controls"><button type="button" class="secondary" data-action="${h?.startedAt !== null && h?.startedAt !== undefined ? "hold-pause" : "hold-start"}">${h?.startedAt !== null && h?.startedAt !== undefined ? "Pause hold" : "Start hold"}</button><button type="button" class="secondary" data-action="hold-use">Use time</button>${e.side && h?.side !== 1 ? '<button type="button" class="secondary" data-action="hold-switch">Switch sides</button>' : ""}<button type="button" class="text-button" data-action="hold-reset">Reset</button></div><p class="small muted" style="margin:10px 0 0">${e.side ? "Time both sides with Switch sides, or enter matching results below." : "Stop the timer when you stop holding. Logging is always a separate action."}</p></div>`;
+  function workoutLoadFields(e, d) {
+    const kind = M.variation(e, d.version).loadKind,
+      unit = d.loadUnit || d.load?.unit || settings().loadUnit;
+    if (kind === "weight")
+      return `<label class="compact-load" for="set-load">Total weight (${unit})<input id="set-load" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional" value="${d.load?.value ?? ""}"></label><input type="hidden" id="set-unit" value="${unit}">`;
+    if (kind === "band")
+      return `<label class="compact-load" for="set-band">Band<input id="set-band" type="text" maxlength="80" placeholder="Optional label" value="${esc(d.band || "")}"></label>`;
+    return "";
   }
-  function comparison(item, sessionId) {
-    const previous = T.previousFor({ ...item, sessionId }, allRecords());
-    if (previous) {
-      const diff = item.value - previous.value;
-      return diff > 0
-        ? `${diff} more ${T.catalog[item.exercise].unit} than your previous matching set.`
-        : diff === 0
-          ? "Matched your previous set at the same recorded conditions."
-          : `Previous matching set: ${previous.value} ${T.catalog[item.exercise].unit}. Today's result is recorded.`;
+  function sessionMenu() {
+    const w = workout,
+      e = exerciseNow(),
+      phase = w.phase,
+      options = [];
+    if (phase !== "recap") options.push(["close-workout", "Pause & close"]);
+    if (phase === "exercise") {
+      options.push(["exercise-options", "Exercise options"]);
+      if (e.unit === "seconds") {
+        options.push([
+          getDraft().holdManual ? "timed-hold" : "manual-time",
+          getDraft().holdManual ? "Use hold timer" : "Enter time manually",
+        ]);
+        if (w.hold) options.push(["hold-reset", "Restart hold"]);
+        if (
+          w.hold &&
+          w.hold.startedAt === null &&
+          getDraft().holdStage === "running"
+        )
+          options.push(["hold-stop", "Finish timing"]);
+      }
+      options.push(["skip", "Skip this exercise"]);
     }
-    const kind = M.variation(T.catalog[item.exercise], item.version).loadKind;
-    return kind === "weight" && !item.load
-      ? "Weight was not recorded, so this set will not be used for load comparisons."
-      : kind === "band" && !item.band
-        ? "Add a band label to compare like-for-like results."
-        : "A useful result to come back to next time.";
+    if (phase === "warmup") options.push(["continue", "Skip warm-up"]);
+    if (w.timer && !endPrompt) {
+      options.push(
+        [
+          "timer-toggle",
+          w.timer.deadline === null ? "Resume timer" : "Pause timer",
+        ],
+        ["timer-add", "Add 30 seconds"],
+      );
+    }
+    if (w.undo) options.push(["undo", "Undo last set"]);
+    if (w.entries.length) options.push(["correct-last", "Edit last set"]);
+    if (phase === "recap") options.push(["history-from-recap", "View history"]);
+    else if (!endPrompt) options.push(["end", "Finish session"]);
+    return `<details class="session-menu" id="session-menu"><summary aria-label="Session options">More</summary><div class="session-options">${(endPrompt ? options.filter(([action]) => action === "close-workout") : options).map(([action, label]) => `<button type="button" data-action="${action}">${label}</button>`).join("")}</div></details>`;
   }
+
   function tick() {
     if (!$("workout-dialog").open || !workout) return;
     if ($("timer-remaining") && workout.timer) {
@@ -515,6 +546,13 @@
       if ($("timer-status").textContent !== message)
         $("timer-status").textContent = message;
     }
+    const notice = $("undo-notice");
+    if (
+      notice &&
+      Date.now() >= undoUntil &&
+      !notice.contains(document.activeElement)
+    )
+      notice.hidden = true;
     if ($("hold-time"))
       $("hold-time").textContent = time(T.holdSeconds(workout.hold));
   }
@@ -526,71 +564,104 @@
       })
       .join("")}</ul>`;
   }
+
   function renderWorkout(focus = true) {
     clearInterval(timerTick);
     timerTick = null;
     if (!workout) return;
     const w = workout,
       total = T.plannedSets(w),
-      e = exerciseNow();
+      e = exerciseNow(),
+      recapOpen = document.querySelector(".recap-details")?.open;
     let content = "",
       actions = "",
       position = "";
     if (endPrompt) {
-      position = "PAUSED";
-      content = `<h2 id="workout-title" tabindex="-1">Finish here?</h2><p>${w.entries.length} sets are saved. You can keep this session open for later, or end it and save a recap.</p>`;
+      position = "Session paused";
+      content = `<h2 id="workout-title" tabindex="-1">Finish for today?</h2><p>${w.entries.length} sets will stay saved.</p>`;
       actions =
-        '<button type="button" class="workout-primary" data-action="confirm-end">End & save recap →</button><div class="action-links"><button type="button" class="text-button" data-action="cancel-end">Keep going</button><button type="button" class="text-button" data-action="close-workout">Pause for later</button></div>';
+        '<button type="button" class="workout-primary" data-action="confirm-end">Save & finish →</button><button type="button" class="text-button cancel-finish" data-action="cancel-end">Keep training</button>';
     } else if (w.phase === "warmup") {
       const index = w.warmupIndex || 0,
         step = T.warmup[index];
-      position = `WARM-UP ${index + 1} / ${T.warmup.length}`;
-      content = `<p class="eyebrow">ABOUT FIVE MINUTES TO GET MOVING</p><h2 id="workout-title" tabindex="-1">${step.title}</h2><div class="warmup-list" aria-hidden="true">${T.warmup.map((_, i) => `<span class="${i < index ? "done" : i === index ? "current" : ""}"></span>`).join("")}</div><p class="warmup-instruction">${step.detail}</p>${index === 3 ? `${M.illustration(T.catalog[w.exerciseNames[0]], w.versions[0])}<p>${esc(M.variation(T.catalog[w.exerciseNames[0]], w.versions[0]).cue)}</p>` : ""}${w.timer ? timedMarkup() : ""}<p class="up-next"><small>First movement</small>${esc(M.variation(T.catalog[w.exerciseNames[0]], w.versions[0]).name)}</p>`;
-      actions = `<button type="button" class="workout-primary" data-action="warmup-next">${index === 3 ? "Start first set" : "Done · Next warm-up"} <span>→</span></button><div class="action-links"><button type="button" class="text-button" data-action="continue">Already warmed up? Skip</button><button type="button" class="text-button" data-action="end">Finish early</button></div>`;
+      position = `Warm-up ${index + 1} of ${T.warmup.length}`;
+      content = `<h2 id="workout-title" tabindex="-1">${step.title}</h2><p class="workout-cue">${step.detail}</p>${index === 3 ? `${M.illustration(T.catalog[w.exerciseNames[0]], w.versions[0])}<p class="workout-cue">${esc(M.variation(T.catalog[w.exerciseNames[0]], w.versions[0]).cue)}</p>` : ""}${w.timer ? timedMarkup() : ""}`;
+      actions = `<button type="button" class="workout-primary" data-action="warmup-next">${index === 3 ? "Start workout" : "Next"} <span aria-hidden="true">→</span></button>`;
     } else if (w.phase === "rest") {
-      const last = w.entries.at(-1),
-        lastE = T.catalog[last.exercise],
-        next = M.variation(e, w.versions[w.exerciseIndex]);
-      position = `${w.entries.length} / ${total} SETS LOGGED`;
-      content = `<p class="eyebrow">SET SAVED / ${esc(M.variation(lastE, last.version).name)}</p><h2 id="workout-title" tabindex="-1">Rest. You've got time.</h2><p>${esc(resultText(last, lastE))}</p>${timedMarkup()}<p class="up-next"><small>Up next · Set ${w.setIndex + 1} of ${w.sets}</small>${esc(next.name)}</p><p class="small muted">${esc(comparison(last, w.id))}</p><button type="button" class="text-button" data-action="edit" data-scope="current" data-index="${w.entries.length - 1}">Correct the set you just logged</button>`;
-      actions = `<button type="button" class="workout-primary" data-action="continue">Ready for the next set <span>→</span></button><div class="action-links"><button type="button" class="text-button" data-action="undo" ${w.undo ? "" : "disabled"}>↶ Undo last set</button><button type="button" class="text-button" data-action="end">Finish early</button></div>`;
+      const next = M.variation(e, w.versions[w.exerciseIndex]);
+      position = `${w.entries.length} of ${total} sets saved`;
+      content = `<h2 id="workout-title" tabindex="-1">Rest</h2>${timedMarkup()}<p class="up-next"><span>Next</span> ${esc(next.name)} · Set ${w.setIndex + 1}</p>`;
+      actions =
+        '<button type="button" class="workout-primary" data-action="continue">Next set <span aria-hidden="true">→</span></button>';
     } else if (w.phase === "exercise") {
       const d = getDraft(),
         v = M.variation(e, d.version),
+        kind = v.loadKind,
         previous =
           [...w.entries]
             .reverse()
             .find((x) => x.exercise === e.name && x.version === d.version) ||
           w.previous[e.name];
-      position = `MOVEMENT ${w.exerciseIndex + 1} / ${w.exerciseNames.length} · SET ${w.setIndex + 1} / ${w.sets}`;
-      content = `<p class="eyebrow">${e.groups.length ? e.groups.join(" · ") : "BALANCE PRACTICE"}</p><h2 id="workout-title" tabindex="-1">${esc(v.name)}</h2><p class="workout-target">${range(e)}</p>
-        <div class="exercise-visual">${M.illustration(e, d.version, w.gear || settings().gear)}<p class="workout-cue">${esc(v.cue)}</p></div>
-        ${previous ? `<p class="last-result"><strong>${w.entries.some((x) => x.exercise === e.name) ? "Last set here" : "Last visit"}:</strong> ${esc(M.variation(e, previous.version).name)} · ${esc(resultText(previous, e))}</p>` : ""}
-        ${e.unit === "seconds" ? holdMarkup(e) : ""}
-        <form id="set-form" class="result-form"><label class="value-label" for="set-value">${e.unit[0].toUpperCase() + e.unit.slice(1)}${e.side ? ` ${d.separate ? "on left side" : `each ${e.side}`}` : ""}</label><div class="stepper"><button type="button" class="secondary" data-action="decrement" aria-label="Decrease ${e.unit}">−</button><input id="set-value" type="number" required min="0" step="1" inputmode="numeric" value="${esc(e.side && d.separate ? (d.sides?.[0] ?? d.value) : d.value)}"><button type="button" class="secondary" data-action="increment" aria-label="Increase ${e.unit}">+</button></div>
-        ${e.side ? `<label class="check small"><input type="checkbox" id="different-sides" ${d.separate ? "checked" : ""}>Different result on each side</label>${d.separate ? `<label class="field-label" for="side-value">${e.unit} on right side<input id="side-value" type="number" required min="0" step="1" inputmode="numeric" value="${d.sides?.[1] ?? d.value}"></label>` : ""}` : ""}
-        ${loadFields("set-", e, d.version, d)}
-        <details class="variation-control"><summary>Change variation / see demonstration</summary><label class="field-label" for="set-version">Your variation<select id="set-version">${variantOptions(e, d.version)}</select></label><a href="${demo(v.name)}" target="_blank" rel="noopener">Find a video demonstration ↗</a><p class="small muted">The illustration shows simplified positions. Stop if a movement causes pain.</p></details></form>
-        ${previous && previous.version === d.version ? `<button type="button" class="secondary repeat-result" data-action="repeat">Repeat last result · ${esc(resultText(previous, e))}</button>` : ""}
-        <p class="workout-safety">${e.side ? "Complete both sides before logging. Different results are kept separately; comparisons use the lower result." : "Use a controlled movement. You can change the variation or skip this exercise."}</p>`;
-      actions = `<button type="submit" form="set-form" id="log-button" class="workout-primary">Log set <span>→</span></button><div class="action-links">${w.undo ? '<button type="button" class="text-button" data-action="undo">↶ Undo last set</button>' : '<button type="button" class="text-button" data-action="skip">Skip movement</button>'}<button type="button" class="text-button" data-action="end">Finish early</button></div>${w.undo ? '<button type="button" class="text-button small" data-action="skip">Skip this movement</button>' : ""}`;
+      const timed = e.unit === "seconds" && !d.holdManual,
+        h = w.hold,
+        stage = d.holdStage || "idle",
+        running = h?.startedAt !== null && h?.startedAt !== undefined,
+        showResult = !timed || stage === "ready";
+      position = `Exercise ${w.exerciseIndex + 1} of ${w.exerciseNames.length} · Set ${w.setIndex + 1} of ${w.sets}`;
+      const showInstruction = !timed || stage === "idle";
+      content = `<h2 id="workout-title" tabindex="-1">${esc(v.name)}</h2><p class="workout-target">${range(e)}</p>${showInstruction ? `<div class="exercise-visual">${M.illustration(e, d.version, w.gear || settings().gear)}<p class="workout-cue">${esc(v.cue)}</p></div>` : ""}
+        ${previous?.version === d.version && !timed ? `<p class="last-result">Last: ${esc(resultText(previous, e))}</p>` : ""}
+        ${timed && stage !== "ready" ? `<div class="hold-display"><div class="timer-digits" id="hold-time" role="timer" aria-live="off">${time(T.holdSeconds(h))}</div><p>${e.side ? `${h?.side === 1 ? "Right" : "Left"} ${e.side}${stage === "between" || stage === "ready" ? " saved" : ""}` : stage === "ready" ? "Hold saved" : ""}</p>${h?.side === 1 ? `<p class="small muted">Left: ${h.values[0]} seconds</p>` : ""}</div>` : ""}
+        <form id="set-form" class="result-form"><div ${showResult ? "" : "hidden"}><label class="value-label" for="set-value">${e.unit}${e.side ? (d.separate ? " · left side" : ` each ${e.side}`) : ""}</label><div class="stepper"><button type="button" class="secondary" data-action="decrement" aria-label="Decrease ${e.unit}">−</button><input id="set-value" type="number" required min="0" step="1" inputmode="numeric" value="${esc(e.side && d.separate ? (d.sides?.[0] ?? d.value) : d.value)}"><button type="button" class="secondary" data-action="increment" aria-label="Increase ${e.unit}">+</button></div>
+        ${e.side && d.separate ? `<label class="right-result" for="side-value">${e.unit} · right side<input id="side-value" type="number" required min="0" step="1" inputmode="numeric" value="${d.sides?.[1] ?? d.value}"></label>` : ""}
+        ${workoutLoadFields(e, d)}</div>
+        <details class="exercise-adjustments" id="exercise-adjustments" ${adjustmentsOpen ? "open" : "hidden"}><summary>Exercise options</summary><label class="field-label" for="set-version">Variation<select id="set-version">${variantOptions(e, d.version)}</select></label>
+        ${kind === "weight" ? `<label class="field-label" for="workout-unit">Weight unit<select id="workout-unit"><option value="kg" ${(d.loadUnit || d.load?.unit || settings().loadUnit) === "kg" ? "selected" : ""}>kg</option><option value="lb" ${(d.loadUnit || d.load?.unit || settings().loadUnit) === "lb" ? "selected" : ""}>lb</option></select></label><p class="small muted">Total added weight: add both dumbbells when holding two. Blank means unknown.</p>` : ""}
+        ${e.side ? `<label class="check"><input type="checkbox" id="different-sides" ${d.separate ? "checked" : ""}>Different result on each side</label>` : ""}<a href="${demo(v.name)}" target="_blank" rel="noopener">Video demonstration ↗</a>${!showInstruction ? `<p class="small muted">${esc(v.cue)}</p>` : ""}</details></form>`;
+      if (timed && stage !== "ready") {
+        const action =
+            stage === "between"
+              ? "hold-next-side"
+              : running
+                ? "hold-stop"
+                : "hold-start",
+          label =
+            stage === "between"
+              ? "Start right side"
+              : running
+                ? "Stop"
+                : stage === "running"
+                  ? "Resume hold"
+                  : "Start hold";
+        actions = `<button type="button" class="workout-primary" data-action="${action}">${label}<span aria-hidden="true">→</span></button>`;
+      } else
+        actions =
+          '<button type="submit" form="set-form" id="log-button" class="workout-primary">Save & rest <span aria-hidden="true">→</span></button>';
     } else {
-      const complete = w.entries.length === total,
-        highlights = T.highlights(w, allRecords()),
-        next = T.nextSession(history);
-      position = `SESSION ${w.session} / SAVED NOTES`;
-      content = `<p class="eyebrow">${complete ? "ALL PLANNED SETS RECORDED" : "YOUR PRACTICE IS RECORDED"}</p><h2 id="workout-title" tabindex="-1">Here's what you did.</h2><div class="recap-stats"><div><strong>${w.entries.length}/${total}</strong><span>sets recorded</span></div><div><strong>${new Set(w.entries.map((e) => e.exercise)).size}</strong><span>movements</span></div><div><strong>${Math.floor(w.elapsedMs / 60000)}</strong><span>active minutes</span></div></div>
-        ${highlights.map((h) => `<p class="highlight">${esc(h.text)}</p>`).join("")}${entryRows(w.entries, "current", w.id)}<p class="up-next"><small>Next time in your rotation</small>Session ${next}</p>${w.entries.length ? "" : '<p class="muted">No sets were logged. Your practice records are unchanged.</p>'}`;
-      actions = `<button type="button" class="workout-primary" data-action="done">Back to today <span>→</span></button><div class="action-links"><button type="button" class="text-button" data-action="undo" ${w.undo ? "" : "disabled"}>↶ Undo last set</button><button type="button" class="text-button" data-action="history-from-recap">Browse history</button></div>`;
+      const highlights = T.highlights(w, allRecords());
+      position = `Session ${w.session} saved`;
+      content = `<h2 id="workout-title" tabindex="-1">${w.entries.length ? "Workout saved" : "Session ended"}</h2><p class="recap-summary">${w.entries.length}/${total} sets · ${Math.floor(w.elapsedMs / 60000)} min</p>${highlights
+        .slice(0, 1)
+        .map((h) => `<p class="highlight">${esc(h.text)}</p>`)
+        .join(
+          "",
+        )}<details class="recap-details" ${recapOpen ? "open" : ""}><summary>View sets (${w.entries.length})</summary>${entryRows(w.entries, "current", w.id)}</details><p class="small muted">Next time: Session ${T.nextSession(history)}</p>`;
+      actions =
+        '<button type="button" class="workout-primary" data-action="done">Done <span aria-hidden="true">→</span></button>';
     }
+    const notice =
+      w.undo && Date.now() < undoUntil
+        ? '<p class="undo-notice" id="undo-notice" role="status">Set saved. <button type="button" class="text-button" data-action="undo">Undo</button></p>'
+        : "";
     $("workout-content").innerHTML =
-      `<header class="workout-header"><div>Session ${w.session}<br>${position}</div><button type="button" class="secondary" data-action="close-workout">${w.phase === "recap" ? "Close" : "Pause & close"}</button></header><progress class="workout-progress" max="${total}" value="${w.entries.length}" aria-label="Sets logged"></progress><div class="workout-body">${content}</div><div class="workout-actions">${actions}</div>`;
+      `<header class="workout-header"><div>${position}</div>${sessionMenu()}</header><progress class="workout-progress" max="${total}" value="${w.entries.length}" aria-label="Sets saved"></progress><div class="workout-body">${content}</div><div class="workout-actions">${notice}${actions}</div>`;
     updateLogButton();
     if (focus && $("workout-dialog").open)
       $("workout-title").focus({ preventScroll: true });
     tick();
     timerTick = setInterval(tick, 250);
   }
+
   function openWorkout(name) {
     if (!active()) {
       const s = currentSessions.find((s) => s.name === name);
@@ -599,6 +670,7 @@
       workout.gear = settings().gear;
     } else workout = T.transition(workout, { type: "resume" });
     endPrompt = false;
+    adjustmentsOpen = false;
     renderWorkout(false);
     openDialog("workout-dialog");
     $("workout-title").focus({ preventScroll: true });
@@ -616,6 +688,12 @@
   function act(action) {
     const oldId = workout?.id;
     workout = T.transition(workout, action);
+    adjustmentsOpen = false;
+    if (action.type === "log") undoUntil = Date.now() + 6000;
+    if (action.type === "undo") {
+      undoUntil = 0;
+      endPrompt = false;
+    }
     if (action.type === "undo") history = history.filter((w) => w.id !== oldId);
     saveRecap();
     write("strength-history", history);
@@ -626,28 +704,40 @@
   }
 
   function renderHistory() {
-    const ordered = [...history].sort((a, b) => b.endedAt - a.endedAt);
-    $("history-content").innerHTML =
-      `<p class="history-intro">${ordered.length} saved session${ordered.length === 1 ? "" : "s"}. Open a session to revisit or correct a set. Editing a record also updates your skill history and comparisons.</p>
-      ${
-        ordered.length
-          ? ordered
-              .map(
-                (w) =>
-                  `<details class="history-card" data-record="${esc(w.id)}" ${reviewId === w.id ? "open" : ""}><summary>Session ${w.session} · ${date(w.endedAt)}<small>${w.entries.length}/${w.plannedSets} sets · ${Math.floor(w.elapsedMs / 60000)} min · ${T.isComplete(w) ? "All sets recorded" : "Partial session"}</small></summary>${T.highlights(
-                    w,
-                    allRecords(),
-                  )
-                    .map((h) => `<p class="highlight">${esc(h.text)}</p>`)
-                    .join(
-                      "",
-                    )}${entryRows(w.entries, "history", w.id)}</details>`,
-              )
-              .join("")
-          : '<p class="history-empty">Your first session will leave a record here. Start from Today, or log an individual set below.</p>'
-      }
-      <h3 class="manual-heading">Earlier & individual sets</h3><p class="history-intro">Individual sets and last-set notes from older saves. They don't count as completed sessions.</p>
-      <ul class="recap-list">${[...individual]
+    const ordered = [...history].sort((a, b) => b.endedAt - a.endedAt),
+      all = allRecords();
+    $("history-week").hidden = !ordered.length;
+    if (ordered.length) {
+      const days = T.week(history),
+        count = days.reduce((sum, d) => sum + d.count, 0);
+      $("week-summary").textContent =
+        `${count} session${count === 1 ? "" : "s"}`;
+      $("week-days").innerHTML = days
+        .map(
+          (d) =>
+            `<span class="week-day ${d.count ? "trained" : ""}" title="${longDate(d.date)}: ${d.count} sessions"><span>${new Date(d.date).toLocaleDateString(undefined, { weekday: "narrow" })}</span><span class="day-dot" aria-hidden="true"></span></span>`,
+        )
+        .join("");
+    }
+    $("history-content").innerHTML = `${
+      ordered.length
+        ? ordered
+            .map(
+              (w) =>
+                `<details class="history-card" data-record="${esc(w.id)}" ${reviewId === w.id ? "open" : ""}><summary>Session ${w.session}<span>${date(w.endedAt)} · ${w.entries.length}/${w.plannedSets} sets</span></summary>${T.highlights(
+                  w,
+                  all,
+                )
+                  .slice(0, 1)
+                  .map((h) => `<p class="highlight">${esc(h.text)}</p>`)
+                  .join("")}${entryRows(w.entries, "history", w.id)}</details>`,
+            )
+            .join("")
+        : '<p class="history-empty">Your completed sessions will appear here.</p>'
+    }
+      <details class="individual-notes"><summary>Individual sets (${individual.length + Object.keys(baseline).length})</summary><ul class="recap-list">${[
+        ...individual,
+      ]
         .reverse()
         .map(
           (item) =>
@@ -661,12 +751,12 @@
         )
         .join(
           "",
-        )}</ul><button type="button" class="secondary" data-action="manual">Log an individual set →</button>`;
+        )}</ul><button type="button" class="text-button" data-action="manual">Log an individual set</button></details>`;
   }
+
   function openHistory(id = null) {
     reviewId = id;
-    renderHistory();
-    openDialog("history-dialog");
+    navigate("history");
   }
   function editorSource() {
     if (editor.scope === "current") return workout?.entries[editor.index];
@@ -836,7 +926,6 @@
     rebuildLog();
     persistWorkout();
     renderAll();
-    if ($("history-dialog").open) renderHistory();
     if ($("workout-dialog").open) renderWorkout(false);
     closeDialog("edit-dialog");
     toast(
@@ -847,11 +936,46 @@
   }
 
   document.addEventListener("click", (event) => {
+    const viewLink = event.target.closest("[data-view-link]");
+    if (viewLink) {
+      event.preventDefault();
+      return navigate(viewLink.dataset.viewLink);
+    }
+    const sessionMenu = $("session-menu");
+    if (sessionMenu?.open && !sessionMenu.contains(event.target))
+      sessionMenu.open = false;
     const close = event.target.closest("[data-close]");
     if (close) return closeDialog(close.dataset.close);
     const b = event.target.closest("[data-action]");
     if (!b) return;
     const a = b.dataset.action;
+    if (sessionMenu?.open && sessionMenu.contains(b)) {
+      sessionMenu.open = false;
+      sessionMenu.querySelector("summary").focus({ preventScroll: true });
+    }
+    if (a === "help") return openDialog("help-dialog");
+    if (a === "correct-last")
+      return openEditor({
+        scope: "current",
+        index: String(workout.entries.length - 1),
+      });
+    if (a === "exercise-options") {
+      adjustmentsOpen = true;
+      const panel = $("exercise-adjustments");
+      panel.hidden = false;
+      panel.open = true;
+      $("set-version").focus();
+      return;
+    }
+    if (a === "manual-time" || a === "timed-hold") {
+      captureDraft();
+      workout.draft.holdManual = a === "manual-time";
+      if (a === "manual-time" && workout.hold?.startedAt !== null)
+        workout = T.transition(workout, { type: "hold-pause" });
+      persistWorkout();
+      renderWorkout(false);
+      return;
+    }
     if (a === "start") return openWorkout(b.dataset.session);
     if (a === "switch-session") {
       selectedSession =
@@ -882,10 +1006,10 @@
       practice = { path: viewedPath, version: viewedVersion };
       write("strength-practice", practice);
       renderAll();
-      toast("Your chosen step is in Session A.");
-      document
-        .querySelector('[data-action="practice"]')
-        .focus({ preventScroll: true });
+      if (!active()) selectedSession = "A";
+      renderToday();
+      navigate("today");
+      toast("Added to Session A.");
       return;
     }
     if (a === "clear-practice") {
@@ -953,28 +1077,21 @@
       persistDraft();
       return;
     }
-    if (a === "repeat") {
-      const e = exerciseNow(),
-        d = getDraft(),
-        previous =
-          [...workout.entries]
-            .reverse()
-            .find((x) => x.exercise === e.name && x.version === d.version) ||
-          workout.previous[e.name];
-      if (previous) return act({ type: "log", ...previous });
-      return;
-    }
     if (a === "timer-toggle" || a === "timer-add") {
       workout = T.transition(workout, { type: a });
       persistWorkout();
-      if (a === "timer-toggle")
-        b.textContent =
+      const label = $("session-menu")?.querySelector(
+        '[data-action="timer-toggle"]',
+      );
+      if (label)
+        label.textContent =
           workout.timer.deadline === null ? "Resume timer" : "Pause timer";
       tick();
       return;
     }
     if (a.startsWith("hold-")) {
       captureDraft();
+      if (a === "hold-start") workout.draft.holdStage = "running";
       workout = T.transition(workout, { type: a });
       persistWorkout();
       return renderWorkout(false);
@@ -985,14 +1102,6 @@
     }
   });
   $("setup-open").addEventListener("click", () => openDialog("setup-dialog"));
-  $("history-open").addEventListener("click", () => openHistory());
-  $("skills-link").addEventListener("click", () => {
-    $("skills").scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-    });
-  });
   $("form").addEventListener("change", () => {
     write("strength-routine", settings());
     selectedSession = null;
@@ -1005,6 +1114,13 @@
       write("strength-confidence", confidence);
       renderPaths();
       $("comfort").focus({ preventScroll: true });
+    }
+    if (id === "workout-unit") {
+      $("set-unit").value = event.target.value;
+      captureDraft();
+      renderWorkout(false);
+      persistWorkout();
+      $("workout-unit").focus({ preventScroll: true });
     }
     if (id === "set-version") {
       captureDraft();
@@ -1039,6 +1155,24 @@
       renderEditor();
     }
   });
+  $("history-content").addEventListener(
+    "toggle",
+    (event) => {
+      if (event.target.matches(".history-card") && event.target.open)
+        reviewId = event.target.dataset.record;
+    },
+    true,
+  );
+  $("workout-dialog").addEventListener(
+    "toggle",
+    (event) => {
+      if (event.target.id === "exercise-adjustments" && !event.target.open) {
+        adjustmentsOpen = false;
+        event.target.hidden = true;
+      }
+    },
+    true,
+  );
   $("workout-dialog").addEventListener("input", persistDraft);
   document.addEventListener("submit", (event) => {
     if (event.target.id === "form") {
@@ -1065,7 +1199,11 @@
   });
   $("workout-dialog").addEventListener("cancel", (event) => {
     event.preventDefault();
-    closeWorkout();
+    const menu = $("session-menu");
+    if (menu?.open) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    } else closeWorkout();
   });
   window.addEventListener("pagehide", () => {
     captureDraft();

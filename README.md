@@ -2,27 +2,27 @@
 
 A strength routine generator focused on starting and finishing a workout. Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/).
 
-**Use it:** open `index.html` in a browser. No install, server, or build. Start or resume from the first screen. **Edit setup** holds equipment, experience, bodyweight preference, balance practice for age 65+, and kg/lb. Two full-body sessions cover legs, hips, back, abdomen, chest, shoulders, and arms. The next session follows the last session with all planned sets recorded. Partial sessions don't advance the rotation; either session can also be chosen manually.
+**Use it:** open `index.html` in a browser. No install, server, or build. **Today** shows a workout card, Start/Resume, a collapsed exercise preview, and a short previous-session note. Skills and History are separate views, with browser Back support. The quiet Settings control holds equipment, experience, bodyweight preference, balance practice for age 65+, and kg/lb. Two full-body sessions cover legs, hips, back, abdomen, chest, shoulders, and arms. The next session follows the last session with all planned sets recorded. Partial sessions don't advance the rotation; a different session can be chosen inside the exercise preview.
 
 ## During a workout
 
 - A sequenced warm-up, then one named movement at a time with original SVG illustrations and full setup cues. The illustrations are schematic; video demonstration searches remain available.
-- Large result controls, prefilled last results, **Repeat last result**, and a persistent logging button. On mobile the workout fills the screen and follows visual viewport changes to keep the action above the keyboard.
-- A hold stopwatch, including separate left/right timing. Unequal results are retained; comparisons use the lower result. Timing never logs a set automatically.
-- A 90-second rest timer with pause and extra time. Timers never advance the workout automatically.
-- Skip, finish early, pause and resume, correct an active set, or undo the last set. Undo also survives a reload. Reloading pauses the session and any hold.
+- A prefilled result with large adjustment controls and one saving action. There is no separate repeat-result button. On mobile the workout fills the screen and follows visual viewport changes to keep the action above the keyboard.
+- Holds follow **Start → Stop → Save**. Stop fills the result without logging automatically. For two sides, the right-side prompt appears after stopping the left. Unequal results are retained; comparisons use the lower result. Manual time entry and restarting are available in More.
+- A 90-second rest timer and one Next action. Pause and extra time are in More. Timers never advance the workout automatically.
+- The consistent **More** menu holds pause/close, skip, exercise options, corrections, and ending the session. Undo appears briefly after logging and remains available in More, including after a reload. Reloading pauses the session and any hold.
 
 Weighted movements record **total added weight**, adding both dumbbells together when using two. Blank is unknown; 0 explicitly means no added weight. Bands can have a resistance/setup label. Progress comparisons require matching named movements, set numbers, and recorded load (kg/lb converted) or band labels. Feedback reports results rather than automatically prescribing a harder variation.
 
 ## Skills and history
 
-Push-up, squat, plank, and pull-up paths have three selectable, named variations. **Use this step in Session A** replaces its matching movement while preserving full-body coverage. Pull-up practice requires a bar. The chosen step takes priority over the bodyweight preference in that slot.
+The dedicated **Skills** view has push-up, squat, plank, and pull-up paths, each with three named variations. **Use in Session A** replaces the matching movement while preserving full-body coverage and returns to Today. Pull-up practice requires a bar. The chosen step takes priority over the bodyweight preference in that slot. Today shows only a compact line for the selected goal.
 
-Each skill shows recent positive results, dates, and a small bar history. Zero results stay in the log without marking a skill practiced. **Comfortable** is a separate, reversible self-assessment, never an automatic unlock. Old boolean practice markers are identified as earlier records and can be cleared. Detailed statistics use the retained training records.
+Practice notes are collapsed until requested. They contain recent results and dates, the reversible **Comfortable** self-assessment, and any earlier practice marker. Zero results stay in the log without marking a skill practiced. Comfort is never an automatic unlock. Detailed statistics use the retained training records.
 
 **History** opens full and partial sessions, individual sets, and migrated last-set notes. Edit a result, variation, weight, band, or side-specific values, or delete an incorrect saved set with confirmation. Corrections update the latest log, skill history, comparisons, and next-session recommendation. Active sets can be edited; use **Undo last set** to remove the latest one and return to it.
 
-Recaps surface specific comparable improvements and first saved variations. The home screen shows this week's sessions and a link to the latest record. Both routines can be printed with full warm-up and variation cues.
+Recaps show a short summary and one specific highlight; set details open on request. The weekly activity display lives in History and is omitted when there are no session records. Individual sets are also collapsed until requested. **About this routine** holds training notes, sources, and printing with full warm-up and variation cues.
 
 ## Saved data
 
@@ -48,7 +48,7 @@ Exercise choices, variation cues, schematic illustrations, hold and step ranges 
 - `journey.js`: shared skill-path substitutions, original workout state, timers, and legacy save validation.
 - `training.js`: current workout behavior, sequenced warm-up, holds, undo checkpoints, load-aware comparisons, recommendations, and skill statistics. Migrates the previous workout format.
 - `movements.js`: named variations, complete cues, load/per-side metadata, and original vector movement illustrations.
-- `index.html`, `app.css`, `app.js`: responsive home, workout, skill map, setup, history, and record editor. Native dialogs support keyboard use; Escape pauses the workout. Reduced motion and printing are supported.
+- `index.html`, `app.css`, `app.js`: separate Today, Skills, and History views, a focused workout, settings, help, and a record editor. Native dialogs support keyboard use; Escape closes an open session menu first, then pauses the workout. Reduced motion and printing are supported.
 
 Run all checks with Node, without installing dependencies:
 

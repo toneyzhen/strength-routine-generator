@@ -288,4 +288,62 @@ assert.equal(
   ).reduce((n, d) => n + d.count, 0),
   2,
 );
+// The streamlined hold flow fills a draft on Stop and prompts for the next side only then.
+let timed = T.createWorkout(
+  { name: "A", exercises: [T.catalog["Stand on one leg"]] },
+  1,
+  {},
+  0,
+);
+timed = T.transition(timed, { type: "continue" }, 1000);
+timed.draft = { value: "20", version: "standard", holdStage: "running" };
+timed = T.transition(timed, { type: "hold-start" }, 2000);
+timed = T.transition(timed, { type: "hold-stop" }, 17000);
+assert.equal(timed.draft.holdStage, "between");
+assert.equal(timed.draft.value, "15");
+assert.equal(timed.entries.length, 0);
+timed = T.transition(timed, { type: "hold-next-side" }, 20000);
+assert.equal(timed.hold.side, 1);
+assert.equal(timed.draft.holdStage, "running");
+timed = T.transition(timed, { type: "hold-stop" }, 32000);
+assert.equal(timed.draft.holdStage, "ready");
+assert.deepEqual(timed.draft.sides, [15, 12]);
+assert.equal(timed.entries.length, 0);
+timed = T.transition(timed, { type: "log", ...timed.draft }, 33000);
+assert.deepEqual(timed.entries[0].sides, [15, 12]);
+timed = T.transition(timed, { type: "undo" }, 34000);
+assert.equal(timed.draft.separate, true);
+assert.equal(timed.draft.holdStage, "ready");
+assert.deepEqual(timed.draft.sides, [15, 12]);
+assert.ok(
+  T.readWorkout(
+    JSON.stringify(T.transition(timed, { type: "pause" }, 35000)),
+    40000,
+  ),
+);
+let single = T.createWorkout(
+  { name: "A", exercises: [T.catalog.Plank] },
+  1,
+  {},
+  0,
+);
+single = T.transition(single, { type: "continue" }, 1000);
+single = T.transition(single, { type: "hold-start" }, 2000);
+single = T.transition(single, { type: "hold-stop" }, 22000);
+assert.equal(single.draft.holdStage, "ready");
+assert.equal(single.draft.value, "20");
+assert.equal(single.entries.length, 0);
+// A zero-second attempt remains recordable without blocking the second side.
+single = T.createWorkout(
+  { name: "A", exercises: [T.catalog["Stand on one leg"]] },
+  1,
+  {},
+  0,
+);
+single = T.transition(single, { type: "continue" }, 1000);
+single = T.transition(single, { type: "hold-start" }, 2000);
+single = T.transition(single, { type: "hold-stop" }, 2000);
+single = T.transition(single, { type: "hold-next-side" }, 3000);
+single = T.transition(single, { type: "hold-stop" }, 8000);
+assert.deepEqual(single.draft.sides, [0, 5]);
 console.log("all training tests passed");
