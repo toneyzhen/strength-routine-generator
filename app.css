@@ -187,17 +187,6 @@ body[data-view="today"] main {
   text-decoration: underline;
   text-underline-offset: 7px;
 }
-.settings-button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 10px;
-  background: none;
-  color: var(--muted);
-}
-.settings-button:hover {
-  background: #ffffff08;
-  color: var(--ink);
-}
 .today-card {
   padding: 26px;
   border: 1px solid var(--line);
@@ -228,6 +217,59 @@ body[data-view="today"] main {
 }
 .goal-line a {
   color: var(--body);
+}
+.setup-form {
+  margin-top: 28px;
+}
+.setup-form > h2 {
+  font-size: 1rem;
+  letter-spacing: 0;
+  margin-bottom: 8px;
+}
+.setup-group {
+  border-bottom: 1px solid var(--line);
+}
+.setup-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 72px;
+  padding: 12px 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+.setup-group > summary::-webkit-details-marker {
+  display: none;
+}
+.setup-summary {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  margin-top: 2px;
+}
+.disclosure-symbol {
+  color: var(--muted);
+  flex-shrink: 0;
+  width: 20px;
+  text-align: center;
+}
+.disclosure-symbol::before {
+  content: "+";
+}
+details[open] > summary .disclosure-symbol::before {
+  content: "−";
+}
+.setup-content {
+  padding: 8px 0 12px;
+}
+.setup-content fieldset,
+.setup-content > :last-child {
+  margin-bottom: 0;
+}
+#setup-note {
+  margin: 12px 0 0;
 }
 .plan-details {
   border-bottom: 1px solid var(--line);
@@ -1206,10 +1248,6 @@ legend {
   .brand-mark {
     width: 32px;
     height: 32px;
-  }
-  .settings-button {
-    min-width: 36px;
-    padding: 8px;
   }
   .topbar nav > a {
     font-size: 0.8125rem;

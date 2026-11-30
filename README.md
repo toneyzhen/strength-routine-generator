@@ -2,7 +2,7 @@
 
 A strength routine generator focused on starting and finishing a workout. Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/).
 
-**Use it:** open `index.html` in a browser. No install, server, or build. **Today** shows one workout card with equipment, sets, and Start/Resume, a collapsed exercise preview, and a short previous-session note. Skills and History are separate views, with browser Back support. The quiet Settings control holds equipment, experience, bodyweight preference, balance practice for age 65+, and kg/lb. Two full-body sessions cover legs, hips, back, abdomen, chest, shoulders, and arms. The next session follows the last session with all planned sets recorded. Partial sessions don't advance the rotation; a different session can be chosen inside the exercise preview.
+**Use it:** open `index.html` in a browser. No install, server, or build. **Today** shows one workout card with equipment, sets, and Start/Resume, a collapsed exercise preview, and a short previous-session note. **Your setup** is directly on Today: open **Equipment** to choose your gear, or **Training preferences** for experience, bodyweight preference, balance practice for age 65+, and kg/lb. Both sections start collapsed and save changes immediately. Skills and History are separate views, with browser Back support. Two full-body sessions cover legs, hips, back, abdomen, chest, shoulders, and arms. The next session follows the last session with all planned sets recorded. Partial sessions don't advance the rotation; a different session can be chosen inside the exercise preview.
 
 ## During a workout
 

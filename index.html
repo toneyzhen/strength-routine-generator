@@ -44,27 +44,6 @@
           <a href="#today" data-view-link="today">Today</a>
           <a href="#skills" data-view-link="skills">Skills</a>
           <a href="#history" data-view-link="history">History</a>
-          <button
-            class="settings-button"
-            id="setup-open"
-            type="button"
-            aria-label="Settings"
-            title="Settings"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <path d="M4 7h16M4 17h16" />
-              <circle cx="9" cy="7" r="3" fill="var(--paper)" />
-              <circle cx="15" cy="17" r="3" fill="var(--paper)" />
-            </svg>
-          </button>
         </nav>
       </header>
       <p class="storage-warning" id="storage-warning" role="status" hidden>
@@ -77,10 +56,65 @@
           class="today"
           aria-labelledby="today-title"
         ></section>
+        <form id="form" class="setup-form" aria-labelledby="setup-title">
+          <h2 id="setup-title">Your setup</h2>
+          <details id="equipment-options" class="setup-group">
+            <summary>
+              <span
+                >Equipment<span id="equipment-summary" class="setup-summary"
+                  >Bodyweight only</span
+                ></span
+              >
+              <span class="disclosure-symbol" aria-hidden="true"></span>
+            </summary>
+            <div class="setup-content">
+              <p class="small muted">
+                Bodyweight is always included. Select the equipment you have.
+              </p>
+              <fieldset>
+                <legend class="visually-hidden">Available equipment</legend>
+                <div class="choices" id="gear"></div>
+              </fieldset>
+            </div>
+          </details>
+          <details id="training-options" class="setup-group">
+            <summary>
+              <span
+                >Training preferences<span class="setup-summary"
+                  >Experience, bodyweight, balance &amp; units</span
+                ></span
+              >
+              <span class="disclosure-symbol" aria-hidden="true"></span>
+            </summary>
+            <div class="setup-content">
+              <label class="field-label" for="level"
+                >Strength training experience<select id="level"></select
+              ></label>
+              <label class="check"
+                ><input type="checkbox" id="focus" /> Prefer bodyweight
+                exercises</label
+              >
+              <label class="check"
+                ><input type="checkbox" id="older" /> I'm 65 or older · include
+                balance practice</label
+              >
+              <label class="field-label" for="load-unit"
+                >Weight unit<select id="load-unit">
+                  <option value="kg">Kilograms (kg)</option>
+                  <option value="lb">Pounds (lb)</option>
+                </select></label
+              >
+            </div>
+          </details>
+          <p id="setup-note" class="small muted" hidden>
+            Your unfinished workout keeps its original plan. Changes apply to
+            your next workout.
+          </p>
+        </form>
         <details id="plan-details" class="plan-details">
           <summary>
             <span id="plan-summary">See today's exercises</span
-            ><span aria-hidden="true">+</span>
+            ><span class="disclosure-symbol" aria-hidden="true"></span>
           </summary>
           <div id="session-plan"></div>
         </details>
@@ -198,49 +232,6 @@
             talk to a clinician before starting.
           </p>
         </div>
-      </div>
-    </dialog>
-    <dialog id="setup-dialog" aria-labelledby="setup-title">
-      <div class="sheet">
-        <header class="sheet-header">
-          <h2 id="setup-title">Your setup</h2>
-          <button type="button" class="secondary" data-close="setup-dialog">
-            Done
-          </button>
-        </header>
-        <p class="muted">
-          Start with what you have. You can change this any time.
-        </p>
-        <form id="form">
-          <fieldset>
-            <legend>
-              Equipment
-              <span class="muted">· bodyweight is always included</span>
-            </legend>
-            <div class="choices" id="gear"></div>
-          </fieldset>
-          <label class="field-label" for="level"
-            >Strength training experience<select id="level"></select
-          ></label>
-          <label class="check"
-            ><input type="checkbox" id="focus" /> Prefer bodyweight
-            exercises</label
-          >
-          <label class="check"
-            ><input type="checkbox" id="older" /> I'm 65 or older · include
-            balance practice</label
-          >
-          <label class="field-label" for="load-unit"
-            >Weight unit<select id="load-unit">
-              <option value="kg">Kilograms (kg)</option>
-              <option value="lb">Pounds (lb)</option>
-            </select></label
-          >
-        </form>
-        <p class="small muted">
-          Changes apply to your next workout. An unfinished session keeps its
-          original plan.
-        </p>
       </div>
     </dialog>
     <dialog

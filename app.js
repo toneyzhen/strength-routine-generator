@@ -433,7 +433,7 @@
     $("plan-summary").textContent = "View exercises";
     const path = practice && T.pathFor(practice.path);
     $("session-plan").innerHTML =
-      `${path && !T.available(path, s.gear) ? '<p class="goal-note">Pull-up practice needs a bar. Add one in Settings when available.</p>' : ""}${session.exercises
+      `${path && !T.available(path, s.gear) ? '<p class="goal-note">Pull-up practice needs a bar. Select a pull-up bar under Equipment when available.</p>' : ""}${session.exercises
         .map((e) => {
           const version =
             e.plannedVersion || log[e.name]?.version || "standard";
@@ -527,6 +527,13 @@
         .join("");
   }
   function renderAll() {
+    const gear = settings().gear;
+    $("equipment-summary").textContent = gear.length
+      ? gear.length === 1
+        ? GEAR[gear[0]]
+        : `${gear.length} items selected`
+      : "Bodyweight only";
+    $("setup-note").hidden = !active();
     renderToday();
     renderPaths();
     renderPrint();
@@ -1282,7 +1289,6 @@
       return act({ type: a });
     }
   });
-  $("setup-open").addEventListener("click", () => openDialog("setup-dialog"));
   $("form").addEventListener("change", () => {
     write("strength-routine", settings());
     selectedSession = null;
