@@ -2,7 +2,7 @@
 
 A strength routine generator focused on starting and finishing a workout. Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/).
 
-**Use it:** open `index.html` in a browser. No install, server, or build. **Today** shows one workout card with equipment, sets, and Start/Resume, a collapsed exercise preview, and a short previous-session note. **Your setup** is directly on Today: open **Equipment** to choose your gear, or **Training preferences** for experience, bodyweight preference, balance practice for age 65+, and kg/lb. Both sections start collapsed and save changes immediately. Skills and History are separate views, with browser Back support. Two full-body sessions cover legs, hips, back, abdomen, chest, shoulders, and arms. The next session follows the last session with all planned sets recorded. Partial sessions don't advance the rotation; a different session can be chosen inside the exercise preview.
+Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear. **Training preferences** contains bodyweight preference, balance practice, and weight units. The exercise list updates immediately with sets, reps, and hold times. Select an exercise to see its movement guide. Both sessions cover the full body, and the session you select stays selected for your next workout.
 
 ## During a workout
 
@@ -14,19 +14,11 @@ A strength routine generator focused on starting and finishing a workout. Part o
 
 Weighted movements record **total added weight**, adding both dumbbells together when using two. Blank is unknown; 0 explicitly means no added weight. Bands can have a resistance/setup label. Progress comparisons require matching named movements, set numbers, and recorded load (kg/lb converted) or band labels. Feedback reports results rather than automatically prescribing a harder variation.
 
-## Skills and history
-
-The dedicated **Skills** view has push-up, squat, plank, and pull-up paths, each with three named variations. An outline marks the step being viewed; a filled circle and **Practicing** label identify the planned step. **Practice [movement]** replaces the matching movement in Session A while preserving full-body coverage and returns to Today. Pull-up practice requires a bar. The chosen step takes priority over the bodyweight preference in that slot. Today shows only a compact line for the selected goal.
-
-Practice notes are collapsed until requested. They contain recent results and dates, the reversible **Comfortable** self-assessment, and any earlier practice marker. Zero results stay in the log without marking a skill practiced. Comfort is never an automatic unlock. Detailed statistics use the retained training records.
-
-**History** opens full and partial sessions, individual sets, and migrated last-set notes. Edit a result, variation, weight, band, or side-specific values, or delete an incorrect saved set with confirmation. Corrections update the latest log, skill history, comparisons, and next-session recommendation. Active sets can be edited; use **Undo last set** to remove the latest one and return to it.
-
-Recaps show a short summary and one specific highlight; set details open on request. The weekly activity display lives in History and is omitted when there are no session records. Individual sets are also collapsed until requested. **About this routine** holds training notes, sources, and printing with full warm-up and variation cues.
+**Start guided workout** walks through the selected list set by set. Edit the last saved set from **More**, or review and correct sets in the workout recap. **About this routine** contains training notes, sources, and printing for both sessions.
 
 ## Saved data
 
-Settings, skill choices, comfort notes, an unfinished workout, up to 100 session records, and up to 500 individual sets stay in this browser. Older equipment choices, logs, recaps, and unfinished workouts migrate. An active workout keeps its original plan when setup changes. If storage is unavailable, the page works in memory and shows a notice. Clearing browser data removes saved progress.
+Setup, the selected session, an unfinished workout, and past results stay in this browser. Prior results are used to prefill guided workout entries and compare matching sets. An unfinished workout resumes with its original plan, even if the home exercise list has changed. Clearing browser data removes these saves.
 
 ## Where the rules come from
 
@@ -48,7 +40,7 @@ Exercise choices, variation cues, schematic illustrations, hold and step ranges 
 - `journey.js`: shared skill-path substitutions, original workout state, timers, and legacy save validation.
 - `training.js`: current workout behavior, sequenced warm-up, holds, undo checkpoints, load-aware comparisons, recommendations, and skill statistics. Migrates the previous workout format.
 - `movements.js`: named variations, complete cues, load/per-side metadata, and original vector movement illustrations and motion guides.
-- `index.html`, `app.css`, `app.js`: separate Today, Skills, and History views, a focused workout, settings, help, and a record editor. Native dialogs support keyboard use; Escape closes an open session menu first, then pauses the workout. Reduced motion and printing are supported.
+- `index.html`, `app.css`, `app.js`: the routine page, guided workout, movement help, and current workout editor. Escape closes an open session menu first, then pauses the workout. Reduced motion and printing are supported.
 
 Run all checks with Node, without installing dependencies:
 

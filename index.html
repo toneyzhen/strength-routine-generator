@@ -6,10 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <title>Strength practice · Your next session</title>
+    <title>Strength practice | Your routine</title>
     <meta
       name="description"
-      content="Start a full-body strength session, follow illustrated movements, and keep useful notes on your progress. Built around the gear you have."
+      content="Build a full-body strength routine around your equipment and experience. See each exercise and its sets at a glance."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,9 +24,8 @@
       <header class="topbar">
         <a
           class="brand"
-          href="#today"
-          data-view-link="today"
-          aria-label="Strength practice, today"
+          href="#routine-title"
+          aria-label="Strength practice, your routine"
           ><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
             <rect width="36" height="36" rx="11" fill="var(--lime)" />
             <path
@@ -40,130 +39,81 @@
             <circle cx="25" cy="10" r="2.5" fill="var(--dark)" /></svg
           ><span>strength<br /><strong>practice.</strong></span></a
         >
-        <nav aria-label="Main navigation">
-          <a href="#today" data-view-link="today">Today</a>
-          <a href="#skills" data-view-link="skills">Skills</a>
-          <a href="#history" data-view-link="history">History</a>
-        </nav>
+        <button type="button" class="text-button" data-action="help">
+          About this routine
+        </button>
       </header>
       <p class="storage-warning" id="storage-warning" role="status" hidden>
         Storage is unavailable. You can train, but your notes will last only
         while this page stays open.
       </p>
-      <section data-view="today" id="today-view" aria-labelledby="today-title">
-        <section
-          id="today"
-          class="today"
-          aria-labelledby="today-title"
-        ></section>
-        <form id="form" class="setup-form" aria-labelledby="setup-title">
-          <h2 id="setup-title">Your setup</h2>
+      <h1 id="routine-title">Your strength routine</h1>
+      <div class="routine-layout">
+        <form id="form" class="setup-form" aria-label="Routine setup">
+          <label class="setup-field" for="level">
+            Experience
+            <select id="level"></select>
+          </label>
           <details id="equipment-options" class="setup-group">
             <summary>
-              <span
-                >Equipment<span id="equipment-summary" class="setup-summary"
-                  >Bodyweight only</span
-                ></span
+              <span>Equipment</span>
+              <span id="equipment-summary" class="setup-summary"
+                >Bodyweight only</span
               >
               <span class="disclosure-symbol" aria-hidden="true"></span>
             </summary>
             <div class="setup-content">
-              <p class="small muted">
-                Bodyweight is always included. Select the equipment you have.
-              </p>
               <fieldset>
-                <legend class="visually-hidden">Available equipment</legend>
+                <legend class="visually-hidden">Equipment you have</legend>
                 <div class="choices" id="gear"></div>
               </fieldset>
             </div>
           </details>
           <details id="training-options" class="setup-group">
             <summary>
-              <span
-                >Training preferences<span class="setup-summary"
-                  >Experience, bodyweight, balance &amp; units</span
-                ></span
-              >
+              <span>Training preferences</span>
               <span class="disclosure-symbol" aria-hidden="true"></span>
             </summary>
             <div class="setup-content">
-              <label class="field-label" for="level"
-                >Strength training experience<select id="level"></select
-              ></label>
-              <label class="check"
-                ><input type="checkbox" id="focus" /> Prefer bodyweight
-                exercises</label
-              >
-              <label class="check"
-                ><input type="checkbox" id="older" /> I'm 65 or older · include
-                balance practice</label
-              >
-              <label class="field-label" for="load-unit"
-                >Weight unit<select id="load-unit">
+              <label class="check">
+                <input type="checkbox" id="focus" /> Prefer bodyweight exercises
+              </label>
+              <label class="check">
+                <input type="checkbox" id="older" /> Include balance practice
+                (65+)
+              </label>
+              <label class="setup-field" for="load-unit">
+                Weight unit
+                <select id="load-unit">
                   <option value="kg">Kilograms (kg)</option>
                   <option value="lb">Pounds (lb)</option>
-                </select></label
-              >
+                </select>
+              </label>
             </div>
           </details>
-          <p id="setup-note" class="small muted" hidden>
-            Your unfinished workout keeps its original plan. Changes apply to
-            your next workout.
-          </p>
         </form>
-        <details id="plan-details" class="plan-details">
-          <summary>
-            <span id="plan-summary">See today's exercises</span
-            ><span class="disclosure-symbol" aria-hidden="true"></span>
-          </summary>
-          <div id="session-plan"></div>
-        </details>
-        <p id="last-session" class="last-note" hidden></p>
-      </section>
-      <section
-        data-view="skills"
-        class="skill-section"
-        id="skills"
-        aria-labelledby="skills-title"
-        hidden
-      >
-        <h1 id="skills-title" tabindex="-1">Skills</h1>
-        <div class="skill-panel">
-          <div
-            id="path-tabs"
-            class="path-tabs"
-            role="group"
-            aria-label="Choose a skill"
-          ></div>
-          <div id="path-content"></div>
-        </div>
-      </section>
-      <section
-        data-view="history"
-        id="history-view"
-        aria-labelledby="history-title"
-        hidden
-      >
-        <h1 id="history-title" tabindex="-1">History</h1>
-        <section
-          id="history-week"
-          class="week-panel"
-          aria-label="This week's practice"
-          hidden
-        >
-          <div>
-            <p class="eyebrow">This week</p>
-            <p id="week-summary"></p>
-          </div>
-          <div id="week-days" class="week-days"></div>
+        <section class="routine-plan" aria-labelledby="exercises-title">
+          <header class="routine-plan-header">
+            <div>
+              <h2 id="exercises-title">Exercises</h2>
+              <p id="routine-meta"></p>
+            </div>
+            <select id="routine-session" aria-label="Routine session">
+              <option value="A">Session A</option>
+              <option value="B">Session B</option>
+            </select>
+          </header>
+          <ol id="session-plan"></ol>
+          <button
+            type="button"
+            class="start-workout"
+            data-action="start"
+          ></button>
+          <p id="setup-note" class="small muted" hidden>
+            Your unfinished workout uses the plan you started with.
+          </p>
         </section>
-        <div id="history-content"></div>
-      </section>
-      <footer>
-        <button type="button" class="text-button" data-action="help">
-          About this routine
-        </button>
-      </footer>
+      </div>
       <section id="print-plan" aria-label="Printable routine"></section>
     </main>
     <dialog id="help-dialog" aria-labelledby="help-title">
@@ -193,26 +143,19 @@
               people 65 or older.
             </p>
             <p>
-              Skill practice replaces the matching move in Session A. It keeps
-              your full-body plan. Bodyweight preference is a setup option; a
-              chosen skill step takes priority in that slot.
-            </p>
-            <p>
-              Illustrations show simplified positions. Read the setup and
-              movement cues; demo video searches are also available.
-              “Comfortable” is your own assessment, and never an automatic
-              unlock.
+              Select an exercise in the list for its movement guide and setup
+              cues. You can also start a guided workout to follow the routine
+              one set at a time.
             </p>
             <p>
               Repetition comparisons use the same exercise, named variation, set
               number, and recorded load or band. An unknown weight doesn't count
               as zero. For two sides, the comparison uses the lower result and
-              keeps both results in your history.
+              keeps both results in your workout record.
             </p>
             <p>
-              Your settings, current workout, last results, comfort notes, and
-              up to 100 session records stay in this browser. Older saves still
-              load. Clearing browser data removes them.
+              Your setup and workout records stay in this browser. Clearing
+              browser data removes them.
               <a
                 href="https://toneyzhen.github.io/health-optimizer/exercise.html"
                 >Read the sources on Health Optimizer ↗</a
