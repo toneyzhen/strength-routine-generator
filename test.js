@@ -1,6 +1,6 @@
 // Run: node test.js
 const assert = require('assert');
-const { GROUPS, GEAR, LEVELS, routine, nextStep, readLog, logEntry, covered } = require('./routine.js');
+const { GROUPS, MUSCLES, EXERCISES, GEAR, LEVELS, routine, nextStep, readLog, logEntry, covered, owns: ownsGear } = require('./routine.js');
 
 const UNIT_TEXT = { reps: /of 8–12 reps/, seconds: /hold 20–60 seconds/, steps: /of 10–20 steps/ };
 const KEYS = Object.keys(GEAR);
@@ -134,5 +134,20 @@ assert.deepStrictEqual(readLog(JSON.stringify({
 for (const bad of ['', '  ', 'abc', '-1']) assert.strictEqual(logEntry(bad, 'standard', 1), null, bad);
 assert.deepStrictEqual(logEntry('10.6', 'easier', 5), { value: 11, version: 'easier', t: 5 });
 assert.deepStrictEqual(logEntry('8', 'bogus', 5), { value: 8, version: 'standard', t: 5 });
+
+// muscle map: every muscle maps to a guideline group and has a main exercise, even with no gear
+for (const m of Object.values(MUSCLES)) assert.ok(GROUPS.includes(m.group), m.label);
+for (const e of EXERCISES) {
+  assert.strictEqual(e.main.length > 0, e.groups.length > 0, `${e.name}: muscle work needs a main muscle`);
+  assert.ok(!e.main.some(m => e.helper.includes(m)), `${e.name} lists a muscle twice`);
+}
+for (const gear of [[], ...KEYS.map(k => [k])])
+  for (const [key, m] of Object.entries(MUSCLES))
+    assert.ok(EXERCISES.some(e => e.main.includes(key) && ownsGear(gear, e.needs)), `${m.label}: no main exercise with ${gear[0] || 'no gear'}`);
+
+// the body figure draws every muscle, and nothing else
+const figure = require('./bodymap.js').figure({}, null);
+const drawn = new Set([...figure.matchAll(/data-muscle="([^"]+)"/g)].map(m => m[1]));
+assert.deepStrictEqual([...drawn].sort(), Object.keys(MUSCLES).sort());
 
 console.log('all tests passed');

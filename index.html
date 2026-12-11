@@ -99,6 +99,23 @@
             Your unfinished workout uses the plan you started with.
           </p>
         </section>
+        <details id="muscle-map" class="setup-group muscle-map">
+          <summary>
+            <span>Muscle map</span>
+            <span id="muscle-summary" class="setup-summary"></span>
+            <span class="disclosure-symbol" aria-hidden="true"></span>
+          </summary>
+          <div class="setup-content">
+            <div id="muscle-figure"></div>
+            <div
+              id="muscle-chips"
+              class="muscle-chips"
+              role="group"
+              aria-label="Muscles"
+            ></div>
+            <div id="muscle-detail"></div>
+          </div>
+        </details>
       </div>
       <section id="print-plan" aria-label="Printable routine"></section>
     </main>
@@ -185,6 +202,7 @@
     <script src="routine.js"></script>
     <script src="journey.js"></script>
     <script src="movements.js"></script>
+    <script src="bodymap.js"></script>
     <script src="training.js"></script>
     <script src="app.js"></script>
   </body>

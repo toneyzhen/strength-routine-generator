@@ -170,13 +170,96 @@ main {
 .routine-layout {
   display: grid;
   gap: 20px;
+  grid-template-areas: "setup" "plan" "map";
+}
+.setup-form {
+  grid-area: setup;
+}
+.routine-plan {
+  grid-area: plan;
+}
+.muscle-map {
+  grid-area: map;
+  border-bottom: 1px solid var(--line);
 }
 @media (min-width: 721px) {
   .routine-layout {
     grid-template-columns: minmax(245px, 0.75fr) minmax(0, 1.25fr);
-    gap: 36px;
+    grid-template-areas: "setup plan" "map plan";
+    grid-template-rows: auto 1fr;
+    gap: 0 36px;
     align-items: start;
   }
+}
+.body-map {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto 8px;
+}
+.body-base {
+  fill: var(--line);
+}
+.body-map text {
+  fill: var(--muted);
+  font-size: 9px;
+}
+.muscle {
+  cursor: pointer;
+  fill: transparent;
+  stroke: var(--muted);
+  stroke-width: 0.8;
+}
+.muscle.m-1 {
+  fill: rgba(217, 250, 130, 0.35);
+}
+.muscle.m-2 {
+  fill: var(--lime);
+}
+.muscle:hover,
+.muscle.is-picked {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.muscle-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.muscle-chips .chip {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.muscle-chips .chip.m-0 {
+  border-style: dashed;
+  color: var(--muted);
+}
+.muscle-chips .chip.m-2 {
+  border-color: var(--lime);
+}
+.muscle-chips .chip[aria-pressed="true"] {
+  background: var(--lime);
+  color: var(--dark);
+}
+#muscle-detail h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+#muscle-detail h4 {
+  margin: 10px 0 2px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+#muscle-detail p {
+  margin: 2px 0 6px;
 }
 .setup-form {
   border-top: 1px solid var(--line);
@@ -253,6 +336,13 @@ details[open] > summary .disclosure-symbol::before {
 }
 .routine-plan {
   min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .muscle {
+    transition:
+      fill 0.2s,
+      stroke 0.2s;
+  }
 }
 .session-grid {
   display: grid;

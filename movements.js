@@ -102,6 +102,31 @@ const Movements = (() => {
       "Shoulders-elevated one-leg bridge",
     ],
     Dip: ["Foot-assisted dip", "Dip", "Paused dip"],
+    "Calf raise": ["Floor calf raise", "Calf raise", "Paused calf raise"],
+    "Side plank": ["Kneeling side plank", "Side plank", "Leg-lift side plank"],
+    Superman: ["Arms-only superman", "Superman", "Long-hold superman"],
+    "Biceps curl": [
+      "Lighter biceps curl",
+      "Biceps curl",
+      "Heavier biceps curl",
+    ],
+    "Band curl": ["Light-band curl", "Band curl", "Stronger-band curl"],
+    "Backpack curl": [
+      "Lighter backpack curl",
+      "Backpack curl",
+      "Heavier backpack curl",
+    ],
+    "Triceps extension": [
+      "Seated triceps extension",
+      "Overhead triceps extension",
+      "Heavier triceps extension",
+    ],
+    "Farmer carry": [
+      "Lighter farmer carry",
+      "Farmer carry",
+      "Heavier farmer carry",
+    ],
+    "Dead hang": ["Supported hang", "Dead hang", "Towel hang"],
     "Kettlebell swing": [
       "Kettlebell deadlift",
       "Kettlebell swing",
@@ -211,6 +236,15 @@ const Movements = (() => {
     "Weighted reverse lunge": [
       "Without added weight, hold a chair for balance. Step one foot back, bend both knees, then stand up. Alternate legs.",
     ],
+    "Calf raise": [
+      "Stand on the floor, holding a counter. Rise onto your toes, then lower slowly.",
+    ],
+    "Side plank": [
+      "Lie on your side, forearm under your shoulder, knees bent. Lift your hips off the floor. Hold, then switch sides.",
+    ],
+    Superman: [
+      "Lie face down, arms overhead. Lift only your arms and chest a few inches, hold for 2 seconds, then lower.",
+    ],
     "Kettlebell swing": [
       "Stand over the kettlebell, feet wider than your shoulders. Hinge at your hips with a flat back, grip it and stand tall. Lower it the same way.",
     ],
@@ -296,6 +330,13 @@ const Movements = (() => {
     const n = e.name;
     if (/Pike/.test(n)) return "pike";
     if (/swing/.test(n)) return "hinge";
+    if (/Calf/.test(n)) return "calf";
+    if (/curl/.test(n)) return "curl";
+    if (/Triceps/.test(n)) return "triceps";
+    if (/Side plank/.test(n)) return "plank";
+    if (/Superman/.test(n)) return "yraise";
+    if (/carry/.test(n)) return "carry";
+    if (n === "Dead hang") return "hang";
     if (/Pallof/.test(n)) return "chest";
     if (/push-up/i.test(n)) return "push";
     if (/bench press|floor press/.test(n)) return "bench";
@@ -430,6 +471,22 @@ const Movements = (() => {
         126, 119,
       ],
     ],
+    calf: [
+      [100, 24, 100, 45, 100, 85, 96, 65, 94, 86, 100, 111, 100, 136],
+      [100, 14, 100, 35, 100, 75, 96, 55, 94, 76, 100, 102, 100, 136],
+    ],
+    curl: [
+      [100, 24, 100, 45, 100, 85, 103, 66, 106, 87, 100, 111, 100, 136],
+      [100, 24, 100, 45, 100, 85, 103, 66, 121, 52, 100, 111, 100, 136],
+    ],
+    triceps: [
+      [100, 25, 100, 46, 100, 85, 112, 18, 96, 34, 100, 111, 100, 136],
+      [100, 25, 100, 46, 100, 85, 112, 18, 116, 0, 100, 111, 100, 136],
+    ],
+    hang: [
+      [100, 45, 100, 65, 100, 98, 86, 36, 74, 10, 95, 122, 100, 143],
+      [100, 45, 100, 65, 100, 98, 86, 36, 74, 10, 95, 122, 100, 143],
+    ],
     walk: [
       [
         100, 24, 100, 45, 100, 85, 80, 65, 68, 85, 88, 109, 73, 136, 117, 109,
@@ -441,6 +498,7 @@ const Movements = (() => {
       ],
     ],
   };
+  poses.carry = poses.walk; // a carry is a walk with weights in hand, no counter
   function figure(p, far = "") {
     const [
       hx,
@@ -483,7 +541,7 @@ const Movements = (() => {
       v = variation(e, version),
       pair = poses[type].map((p) => [...p]);
     let equipment = "";
-    if (["pull", "knees"].includes(type))
+    if (["pull", "knees", "hang"].includes(type))
       equipment = '<path d="M42 10H158M44 10V145M157 10V145"/>';
     if (type === "pull") {
       equipment = '<path d="M42 20H158M44 20V145M157 20V145"/>';

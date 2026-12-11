@@ -390,9 +390,70 @@
         )
         .join("");
   }
+  // Muscle map: shade muscles by how the current routine works them; list moves for the picked one.
+  let pickedMuscle = null;
+  function renderMap() {
+    const gear = settings().gear,
+      inPlan = {},
+      levels = {};
+    for (const s of currentSessions)
+      for (const e of s.exercises) (inPlan[e.name] ||= []).push(s.name);
+    for (const e of EXERCISES.filter((e) => inPlan[e.name])) {
+      for (const m of e.helper) levels[m] = Math.max(levels[m] || 0, 1);
+      for (const m of e.main) levels[m] = 2;
+    }
+    const keys = Object.keys(MUSCLES);
+    $("muscle-summary").textContent =
+      `${keys.filter((m) => levels[m] === 2).length} of ${keys.length} worked`;
+    $("muscle-figure").innerHTML = BodyMap.figure(levels, pickedMuscle);
+    $("muscle-chips").innerHTML = keys
+      .map(
+        (m) =>
+          `<button type="button" class="chip m-${levels[m] || 0}" data-muscle="${m}" aria-pressed="${m === pickedMuscle}">${MUSCLES[m].label}</button>`,
+      )
+      .join("");
+    if (!pickedMuscle) {
+      $("muscle-detail").innerHTML =
+        '<p class="small muted">Tap a muscle to see the exercises your equipment allows. Solid: your routine works it directly. Faint: only as a helper. Outline: not yet.</p>';
+      return;
+    }
+    const usable = EXERCISES.filter((e) => owns(gear, e.needs));
+    const rows = (list) =>
+      `<ol class="plan">${list
+        .map(
+          (e) =>
+            `<li class="plan-row"><button type="button" data-action="movement" data-exercise="${esc(e.name)}" data-version="standard"><span class="plan-movement">${esc(M.variation(e).name)}</span><span class="plan-dose">${inPlan[e.name] ? `In ${inPlan[e.name].join(" & ")}` : ""}</span></button></li>`,
+        )
+        .join("")}</ol>`;
+    const main = usable.filter((e) => e.main.includes(pickedMuscle)),
+      helper = usable.filter((e) => e.helper.includes(pickedMuscle));
+    const status = [
+      "Your routine doesn't work this yet.",
+      "Your routine works this only as a helper.",
+      "Your routine works this directly.",
+    ][levels[pickedMuscle] || 0];
+    $("muscle-detail").innerHTML =
+      `<h3>${MUSCLES[pickedMuscle].label}</h3><p class="small muted">${status}</p>` +
+      (main.length
+        ? `<h4>Main work</h4>${rows(main)}`
+        : '<p class="small">No main exercise with your equipment.</p>') +
+      (helper.length ? `<h4>Also works it</h4>${rows(helper)}` : "");
+  }
+  $("muscle-map").addEventListener("click", (event) => {
+    const target = event.target.closest("[data-muscle]");
+    if (!target) return;
+    const m = target.dataset.muscle;
+    pickedMuscle = pickedMuscle === m ? null : m;
+    renderMap();
+    if (target.tagName === "BUTTON")
+      $("muscle-chips").querySelector(`[data-muscle="${m}"]`).focus();
+  });
+  if (matchMedia("(min-width: 721px)").matches) $("muscle-map").open = true;
+
   function renderAll() {
     renderRoutine();
     renderPrint();
+    renderMap();
   }
 
   function getDraft() {

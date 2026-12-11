@@ -4,6 +4,8 @@ A strength routine generator focused on starting and finishing a workout. Part o
 
 Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear. **Training preferences** contains bodyweight preference, balance practice, and weight units. Both sessions show side by side with sets and reps (for example `2×8–12/leg`), and the one you didn't do last is marked **Up next**. Every equipment toggle changes at least one exercise; with bodyweight preferred, the weights you own are dimmed and listed as not used. Select an exercise to see its movement guide.
 
+**Muscle map** shows a front and back figure with 14 muscles. Muscles your routine works directly are solid, helper work is faint, and untouched muscles are outlined. Tap a muscle (or its chip below the figure) to list the exercises your equipment allows for it, main work first, marked **In A** or **In B** when they're already in your routine. Every muscle has at least one main exercise even with no equipment; nine of the 48 exercises (calf raise, side plank, superman, three curls, triceps extension, farmer carry, dead hang) live only on the map for now.
+
 ## During a workout
 
 - A sequenced warm-up, then one named movement at a time with original SVG illustrations and full setup cues. Tap the illustration for a larger movement guide with play/pause and video examples. Reduced motion keeps the guide still until Play is requested. Opening the guide pauses the workout and any hold; closing it keeps the hold stopped until resumed explicitly. The illustrations are schematic.
@@ -32,13 +34,14 @@ The [Health Optimizer Exercise page](https://toneyzhen.github.io/health-optimize
 | Increase gradually; beginners can start once weekly at light effort | Beginner note, named variations, load-aware logs, and factual comparisons; no automatic difficulty advancement |
 | 65+: add balance practice                                           | Two balance movements are added                                                                                |
 
-Exercise choices, variation cues, schematic illustrations, hold and step ranges (20–60 seconds and 10–20 steps), 1–2 minute rests, the approximate 5-minute warm-up, and session-length estimates are general guidance written for this tool, not prescriptions from the guidelines.
+Exercise choices, the muscles each exercise works, variation cues, schematic illustrations, hold and step ranges (20–60 seconds and 10–20 steps), 1–2 minute rests, the approximate 5-minute warm-up, and session-length estimates are general guidance written for this tool, not prescriptions from the guidelines.
 
 ## Development
 
 - `routine.js`: canonical exercise catalog, equipment selection, sets, doses, and muscle coverage.
 - `journey.js`: shared skill-path substitutions, original workout state, timers, and legacy save validation.
 - `training.js`: current workout behavior, sequenced warm-up, holds, undo checkpoints, load-aware comparisons, recommendations, and skill statistics. Migrates the previous workout format.
+- `bodymap.js`: the original front/back figure and its 14 tappable muscle shapes.
 - `movements.js`: named variations, complete cues, load/per-side metadata, and original vector movement illustrations and motion guides.
 - `index.html`, `app.css`, `app.js`: the routine page, guided workout, movement help, and current workout editor. Escape closes an open session menu first, then pauses the workout. Reduced motion and printing are supported.
 
