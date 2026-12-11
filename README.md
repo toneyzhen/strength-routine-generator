@@ -6,6 +6,8 @@ Open `index.html` in a browser. Choose your experience and open **Equipment** to
 
 The homepage shows your workout time and the sets and reps for each exercise. **Edit routine** lets you change the order with **↑** and **↓**, remove exercises with **×**, and check muscle coverage. Equipment changes preserve your custom exercise list. Exercises that require unavailable gear are marked in the editor and skipped during the workout. **Reset to suggested routine** rebuilds the full-body suggestion for your setup.
 
+**Suggested next** lists up to three exercises your equipment allows that cover muscles your routine misses: first muscles it doesn't work at all, then ones it only helps. Each shows the muscles it adds and an **Add** button; the card disappears once every muscle is trained.
+
 **Your muscles** on the homepage is a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly by your routine, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to list the exercises your equipment allows for it, with **Add** or **Remove**; the routine and shading update right away.
 
 In **Edit routine → Add exercises**, search by exercise name or muscle, or choose a muscle from the list to see exercises available with your equipment.

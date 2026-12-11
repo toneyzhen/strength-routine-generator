@@ -274,10 +274,18 @@
       $(from).querySelector(
         `[data-action="toggle-exercise"][data-exercise="${CSS.escape(exercise)}"]`,
       );
+    // Keep focus on the same button, else a neighbour's, else somewhere still visible (a list can vanish).
+    const visible = (el) => (el?.getClientRects().length ? el : null);
     (
-      action(name) ||
-      (fallback && action(fallback)) ||
-      $("routine-editor-panel").querySelector(".add-exercises")
+      visible(action(name)) ||
+      visible(fallback && action(fallback)) ||
+      ($("routine-dialog").open
+        ? $("routine-editor-panel").querySelector(".add-exercises")
+        : visible(
+            $(from)
+              .closest("article, section")
+              .querySelector("[tabindex='-1'], h2, h3"),
+          ) || document.querySelector(".start-workout"))
     ).focus({ preventScroll: true });
   }
   function moveExercise(name, dir) {
@@ -523,8 +531,24 @@
     returnToRoutineEditor();
   });
 
+  // A few exercises that cover what your routine misses; hidden once every muscle is trained.
+  function renderSuggestions() {
+    const picks = recommend(
+      currentRoutine.exercises.filter((e) => e.main.length),
+      settings().gear,
+    );
+    $("suggestions").hidden = !picks.length;
+    $("suggestion-list").innerHTML = picks
+      .map(({ exercise, covers }) => {
+        const name = M.variation(exercise).name;
+        return `<li class="plan-row">${exerciseButton(exercise, "standard", covers.map((m) => MUSCLES[m].label).join(", "))}<button type="button" class="row-action add-button" data-action="toggle-exercise" data-exercise="${esc(exercise.name)}" aria-label="Add ${esc(name)}">Add</button></li>`;
+      })
+      .join("");
+  }
+
   function renderAll() {
     renderRoutine();
+    renderSuggestions();
     renderPrint();
     drawBody();
     renderMusclePanel();

@@ -1,6 +1,6 @@
 // Run: node test.js
 const assert = require('assert');
-const { GROUPS, MUSCLES, EXERCISES, GEAR, LEVELS, routine, suggested, buildRoutine, moveInRoutine, muscleLevels, nextStep, readLog, logEntry, covered, owns: ownsGear } = require('./routine.js');
+const { GROUPS, MUSCLES, EXERCISES, GEAR, LEVELS, routine, suggested, buildRoutine, moveInRoutine, muscleLevels, recommend, nextStep, readLog, logEntry, covered, owns: ownsGear } = require('./routine.js');
 
 const UNIT_TEXT = { reps: /of 8–12 reps/, seconds: /hold 20–60 seconds/, steps: /of 10–20 steps/ };
 const KEYS = Object.keys(GEAR);
@@ -193,5 +193,21 @@ assert.deepStrictEqual(buildRoutine(moveInRoutine(order, shownNow, 'Plank', -1),
 // muscle shading: main beats helper, untouched muscles are absent
 assert.deepStrictEqual(muscleLevels(mine.exercises), { hamstrings: 1, quads: 2, glutes: 2, calves: 2 });
 assert.strictEqual(muscleLevels(buildRoutine(['Doorframe row', 'One-arm row'], [], 'new', false).exercises).biceps, 1);
+
+// recommendations: owned, not already in the routine, each covering a gap; unworked muscles first
+for (const gear of COMBOS) {
+  const have = buildRoutine(suggested(gear, 'new', false), gear, 'new', false).exercises;
+  const levels = muscleLevels(have), picks = recommend(have, gear);
+  assert.ok(picks.length <= 3);
+  for (const { exercise, covers } of picks) {
+    assert.ok(owns(gear, exercise.needs) && !have.some(e => e.name === exercise.name), exercise.name);
+    assert.ok(covers.length && covers.every(m => exercise.main.includes(m) && levels[m] !== 2), exercise.name);
+  }
+  const unworked = Object.keys(MUSCLES).filter(m => !levels[m]);
+  if (unworked.length) assert.ok(picks[0].covers.some(m => unworked.includes(m)), 'unworked muscles come first');
+}
+const everything = EXERCISES.filter(e => e.main.length && owns(KEYS, e.needs));
+assert.deepStrictEqual(recommend(everything, KEYS), [], 'nothing to suggest when every muscle is trained');
+assert.deepStrictEqual(recommend([], []).map(p => p.covers.length > 1), [true, true, true], 'empty routine: compound moves first');
 
 console.log('all tests passed');

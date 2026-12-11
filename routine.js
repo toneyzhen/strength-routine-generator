@@ -334,6 +334,29 @@ function moveInRoutine(names, shown, name, dir) {
   return result;
 }
 
+// Up to `count` exercises you own and don't already do, picked to cover the muscles your routine misses:
+// first muscles it doesn't work at all, then ones it only works as a helper. Each pick covers the most
+// remaining gaps as main work; ties go to the move working more muscles, then to bodyweight.
+// Returns [{ exercise, covers: [muscle keys] }].
+function recommend(exercises, gear, count = 3) {
+  const levels = muscleLevels(exercises), names = new Set(exercises.map(e => e.name));
+  const pool = EXERCISES.filter(e => e.main.length && owns(gear, e.needs) && !names.has(e.name));
+  const picks = [];
+  for (const level of [undefined, 1]) {
+    const gaps = new Set(Object.keys(MUSCLES).filter(m => levels[m] === level));
+    while (gaps.size && picks.length < count) {
+      const score = e => e.main.filter(m => gaps.has(m)).length;
+      const best = pool.filter(e => score(e) && !picks.some(p => p.exercise === e))
+        .sort((a, b) => score(b) - score(a) || b.main.length - a.main.length || a.needs.length - b.needs.length)[0];
+      if (!best) break;
+      const covers = best.main.filter(m => gaps.has(m));
+      covers.forEach(m => gaps.delete(m));
+      picks.push({ exercise: best, covers });
+    }
+  }
+  return picks;
+}
+
 // How a list of exercises works each muscle: 2 = main work, 1 = helper only, missing = not at all.
 function muscleLevels(exercises) {
   const levels = {};
@@ -351,5 +374,5 @@ const EXERCISES = [...new Set(Object.values(SESSIONS).flat().flatMap(s => s.norm
 
 if (typeof module !== 'undefined') module.exports = {
   GROUPS, MUSCLES, GEAR, LEVELS, RANGES, VERSIONS, WARMUP, REST_SECONDS, EXERCISES,
-  routine, suggested, buildRoutine, moveInRoutine, muscleLevels, nextStep, readLog, logEntry, covered, dose, minutes, owns,
+  routine, suggested, buildRoutine, moveInRoutine, muscleLevels, recommend, nextStep, readLog, logEntry, covered, dose, minutes, owns,
 };

@@ -212,6 +212,16 @@ main {
 .map-header p {
   text-align: right;
 }
+.suggestions {
+  margin-top: 12px;
+}
+.suggestions h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.suggestions p {
+  margin: 0 0 4px;
+}
 .picker-label {
   margin: 12px 0 6px;
 }
@@ -481,7 +491,9 @@ details[open] > summary .disclosure-symbol::before {
   opacity: 0.25;
 }
 .plan-row .add-button {
-  min-width: 76px;
+  min-width: 72px;
+  min-height: 36px;
+  margin: 4px 0 4px 10px;
   border: 1px solid var(--lime);
   color: var(--lime);
   font-size: 0.8125rem;
