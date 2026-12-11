@@ -74,28 +74,6 @@
               ></p>
             </div>
           </details>
-          <details id="training-options" class="setup-group">
-            <summary>
-              <span>Training preferences</span>
-              <span class="disclosure-symbol" aria-hidden="true"></span>
-            </summary>
-            <div class="setup-content">
-              <label class="check">
-                <input type="checkbox" id="focus" /> Prefer bodyweight exercises
-              </label>
-              <label class="check">
-                <input type="checkbox" id="older" /> Include balance practice
-                (65+)
-              </label>
-              <label class="setup-field" for="load-unit">
-                Weight unit
-                <select id="load-unit">
-                  <option value="kg">Kilograms (kg)</option>
-                  <option value="lb">Pounds (lb)</option>
-                </select>
-              </label>
-            </div>
-          </details>
         </form>
         <section class="routine-plan" aria-label="Current routine">
           <article class="session-card">
@@ -137,9 +115,11 @@
             />
             <output id="turn-label" for="turn">Front</output>
           </label>
-          <p class="small muted map-help">
-            Bright: trained directly. Faint: helps. Outline: not yet.
-          </p>
+          <ul class="map-key">
+            <li><span class="swatch direct"></span>Trained directly</li>
+            <li><span class="swatch helps"></span>Helps</li>
+            <li><span class="swatch none"></span>Not yet</li>
+          </ul>
           <div id="muscle-panel"></div>
         </section>
       </div>
@@ -252,26 +232,19 @@
             </p>
             <p>
               Start with the warm-up. Rest for about 1–2 minutes between sets;
-              the guide starts at 90 seconds. Select a variation and load you
-              can control, with another rep becoming difficult at the end of a
-              strength set. The usual target here is 8–12 reps; holds use 20–60
-              seconds and walking uses 10–20 steps. Balance work is added for
-              people 65 or older.
+              the workout rests 90 seconds. Pick a variation and weight you can
+              control, with another rep becoming difficult at the end of a set.
+              The usual target is 8–12 reps; holds use 20–60 seconds. If you're
+              65 or older, add balance practice such as standing on one leg.
             </p>
             <p>
-              Select an exercise in the list for its movement guide and setup
-              cues. You can also start a guided workout to follow the routine
-              one set at a time.
+              Select an exercise for its movement guide. Start workout walks you
+              through each set with a set timer and a rest timer; nothing is
+              recorded.
             </p>
             <p>
-              Repetition comparisons use the same exercise, named variation, set
-              number, and recorded load or band. An unknown weight doesn't count
-              as zero. For two sides, the comparison uses the lower result and
-              keeps both results in your workout record.
-            </p>
-            <p>
-              Your setup and workout records stay in this browser. Clearing
-              browser data removes them.
+              Your setup and routine stay in this browser. Clearing browser data
+              removes them.
               <a
                 href="https://toneyzhen.github.io/health-optimizer/exercise.html"
                 >Read the sources on Health Optimizer ↗</a
@@ -300,23 +273,10 @@
     >
       <div id="workout-content" class="workout-shell"></div>
     </dialog>
-    <dialog id="edit-dialog" aria-labelledby="edit-title">
-      <div class="sheet">
-        <header class="sheet-header">
-          <h2 id="edit-title">Edit a set</h2>
-          <button type="button" class="secondary" data-close="edit-dialog">
-            Cancel
-          </button>
-        </header>
-        <div id="edit-content"></div>
-      </div>
-    </dialog>
     <div class="toast" id="toast" role="status" hidden></div>
     <script src="routine.js"></script>
-    <script src="journey.js"></script>
     <script src="movements.js"></script>
     <script src="bodymap.js"></script>
-    <script src="training.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
