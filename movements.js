@@ -102,6 +102,17 @@ const Movements = (() => {
       "Shoulders-elevated one-leg bridge",
     ],
     Dip: ["Foot-assisted dip", "Dip", "Paused dip"],
+    "Kettlebell swing": [
+      "Kettlebell deadlift",
+      "Kettlebell swing",
+      "Heavier kettlebell swing",
+    ],
+    "Hip thrust": ["Floor glute bridge", "Hip thrust", "Paused hip thrust"],
+    "Pallof press": [
+      "Close-stance Pallof press",
+      "Pallof press",
+      "Far-stance Pallof press",
+    ],
     "Close-grip push-up": [
       "Counter close-grip push-up",
       "Close-grip floor push-up",
@@ -200,6 +211,12 @@ const Movements = (() => {
     "Weighted reverse lunge": [
       "Without added weight, hold a chair for balance. Step one foot back, bend both knees, then stand up. Alternate legs.",
     ],
+    "Kettlebell swing": [
+      "Stand over the kettlebell, feet wider than your shoulders. Hinge at your hips with a flat back, grip it and stand tall. Lower it the same way.",
+    ],
+    "Hip thrust": [
+      "Lie on your back, knees bent. Push through your heels to lift your hips, then lower slowly.",
+    ],
     "Weighted hip thrust": [
       "Upper back against a bench, with no added weight. Push through your heels to lift your hips level, then lower.",
     ],
@@ -278,6 +295,8 @@ const Movements = (() => {
   function family(e) {
     const n = e.name;
     if (/Pike/.test(n)) return "pike";
+    if (/swing/.test(n)) return "hinge";
+    if (/Pallof/.test(n)) return "chest";
     if (/push-up/i.test(n)) return "push";
     if (/bench press|floor press/.test(n)) return "bench";
     if (/chest press/.test(n)) return "chest";

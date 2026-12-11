@@ -73,8 +73,6 @@
           box.value,
         );
       $("level").value = s.level;
-      if (["A", "B"].includes(s.session))
-        $("routine-session").value = s.session;
       $("focus").checked = !!s.focus;
       $("older").checked = !!s.older;
       $("load-unit").value = ["kg", "lb"].includes(s.loadUnit)
@@ -121,7 +119,6 @@
     older: $("older").checked,
     focus: $("focus").checked,
     loadUnit: $("load-unit").value,
-    session: $("routine-session").value,
   });
   const allRecords = () => T.records(history, workout, baseline, individual);
   const active = () => workout && workout.phase !== "recap";
@@ -327,21 +324,47 @@
       setup.older,
       setup.focus,
     );
-    const session = currentSessions.find(({ name }) => name === setup.session);
-    const sets = LEVELS[setup.level].sets;
-    $("routine-meta").textContent = `Full body · about ${session.minutes} min`;
-    $("session-plan").innerHTML = session.exercises
-      .map((exercise) => {
-        const version = log[exercise.name]?.version || "standard";
-        const variation = M.variation(exercise, version);
-        return `<li class="plan-row"><button type="button" data-action="movement" data-exercise="${esc(exercise.name)}" data-version="${version}"><span class="plan-movement">${esc(variation.name)}</span><span class="plan-dose">${sets} × ${esc(range(M.forVariation(exercise, version)))}</span></button></li>`;
+    const sets = LEVELS[setup.level].sets,
+      upNext = active() ? workout.session : T.nextSession(history);
+    // Compact dose, e.g. "2×8–12/leg" or "1×20–60s".
+    const short = (e) =>
+      `${sets}×${RANGES[e.unit].join("–")}${{ reps: "", seconds: "s", steps: " steps" }[e.unit]}${e.side ? `/${e.side}` : ""}`;
+    $("sessions").innerHTML = currentSessions
+      .map((session) => {
+        const rows = session.exercises
+          .map((exercise) => {
+            const version = log[exercise.name]?.version || "standard";
+            const variation = M.variation(exercise, version);
+            return `<li class="plan-row"><button type="button" data-action="movement" data-exercise="${esc(exercise.name)}" data-version="${version}"><span class="plan-movement">${esc(variation.name)}</span><span class="plan-dose">${esc(short(M.forVariation(exercise, version)))}</span></button></li>`;
+          })
+          .join("");
+        const start =
+          active() && workout.session !== session.name
+            ? ""
+            : `<button type="button" class="start-workout" data-action="start" data-session="${session.name}">${active() ? "Resume" : "Start"} ${session.name}</button>`;
+        return `<article class="session-card" aria-labelledby="session-${session.name}"><header><h2 id="session-${session.name}">Session ${session.name}</h2><p>~${session.minutes} min${session.name === upNext ? ' · <strong class="next-badge">Up next</strong>' : ""}</p></header><ol class="plan">${rows}</ol>${start}</article>`;
       })
       .join("");
-    const start = document.querySelector(".start-workout");
-    start.textContent = active()
-      ? `Resume workout ${workout.session}`
-      : "Start guided workout";
     $("setup-note").hidden = !active();
+    // Dim toggles that would change neither session, so none silently does nothing.
+    const picks = (gear) =>
+      routine(gear, setup.level, setup.older, setup.focus)
+        .map((s) => s.exercises.map((e) => e.name).join())
+        .join("|");
+    const now = picks(setup.gear);
+    const idle = gearBoxes.filter(
+      (b) =>
+        picks(
+          b.checked
+            ? setup.gear.filter((g) => g !== b.value)
+            : [...setup.gear, b.value],
+        ) === now,
+    );
+    for (const b of gearBoxes)
+      b.parentElement.classList.toggle("idle", idle.includes(b));
+    $("equipment-feedback").textContent = idle.length
+      ? `${setup.focus ? "Not used while bodyweight is preferred" : "Not used by your routine"}: ${idle.map((b) => GEAR[b.value]).join(", ")}.`
+      : "";
     $("equipment-summary").textContent = setup.gear.length
       ? setup.gear.length === 1
         ? GEAR[setup.gear[0]]
@@ -682,11 +705,9 @@
     timerTick = setInterval(tick, 250);
   }
 
-  function openWorkout() {
+  function openWorkout(name) {
     if (!active()) {
-      const s = currentSessions.find(
-        (s) => s.name === $("routine-session").value,
-      );
+      const s = currentSessions.find((s) => s.name === name);
       if (!s) return;
       workout = T.createWorkout(s, LEVELS[settings().level].sets, log);
       workout.gear = settings().gear;
@@ -705,7 +726,9 @@
     clearInterval(timerTick);
     closeDialog("workout-dialog");
     renderAll();
-    document.querySelector(".start-workout").focus({ preventScroll: true });
+    document
+      .querySelector(`.start-workout[data-session="${workout?.session}"]`)
+      ?.focus({ preventScroll: true });
   }
   function act(action) {
     const oldId = workout?.id;
@@ -864,7 +887,7 @@
       renderWorkout(false);
       return;
     }
-    if (a === "start") return openWorkout();
+    if (a === "start") return openWorkout(b.dataset.session);
     if (a === "edit") return openEditor(Number(b.dataset.index));
     if (a === "delete-entry") {
       if (b.dataset.confirm === "yes") saveEditor(true);
@@ -933,12 +956,10 @@
       return act({ type: a });
     }
   });
-  function updateSetup() {
+  $("form").addEventListener("change", () => {
     write("strength-routine", settings());
     renderAll();
-  }
-  $("form").addEventListener("change", updateSetup);
-  $("routine-session").addEventListener("change", updateSetup);
+  });
   document.addEventListener("change", (event) => {
     const id = event.target.id;
     if (id === "workout-unit") {

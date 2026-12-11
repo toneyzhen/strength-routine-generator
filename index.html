@@ -67,6 +67,7 @@
                 <legend class="visually-hidden">Equipment you have</legend>
                 <div class="choices" id="gear"></div>
               </fieldset>
+              <p id="equipment-feedback" class="small muted" role="status"></p>
             </div>
           </details>
           <details id="training-options" class="setup-group">
@@ -92,23 +93,8 @@
             </div>
           </details>
         </form>
-        <section class="routine-plan" aria-labelledby="exercises-title">
-          <header class="routine-plan-header">
-            <div>
-              <h2 id="exercises-title">Exercises</h2>
-              <p id="routine-meta"></p>
-            </div>
-            <select id="routine-session" aria-label="Routine session">
-              <option value="A">Session A</option>
-              <option value="B">Session B</option>
-            </select>
-          </header>
-          <ol id="session-plan"></ol>
-          <button
-            type="button"
-            class="start-workout"
-            data-action="start"
-          ></button>
+        <section class="routine-plan" aria-label="Your two sessions">
+          <div id="sessions" class="session-grid"></div>
           <p id="setup-note" class="small muted" hidden>
             Your unfinished workout uses the plan you started with.
           </p>

@@ -58,8 +58,21 @@ assert.ok(names(['kettlebell'], 0).includes('Goblet squat'));                   
 assert.ok(names(['bar'], 0).includes('Pull-up') && names(['bar'], 1).includes('Chin-up'));
 assert.ok(names(['dumbbells', 'bar'], 0).includes('One-arm row'));                      // rows before pull-ups for beginners
 assert.ok(names(['dumbbells', 'bar'], 0, true).includes('Pull-up'));                     // focus puts the pull-up first
-assert.ok(names(['dumbbells', 'bar'], 1).includes('Reverse fly'));                       // B pull: weights first without focus
-assert.ok(names(['dumbbells', 'bar'], 1, true).includes('Chin-up'));                     // calisthenics first with focus
+assert.ok(names(['dumbbells', 'bar'], 1).includes('Chin-up'));                          // B pull uses the bar you own
+assert.ok(names(['dumbbells'], 1).includes('Reverse fly'));
+assert.ok(names(['dumbbells', 'kettlebell'], 0).includes('Kettlebell swing'));          // kettlebell leads the hinge
+assert.ok(names(['bench'], 1).includes('Hip thrust'));                                   // bench alone still counts
+assert.ok(names(['dumbbells', 'bands'], 1).includes('Pallof press'));                    // bands lead B core
+
+// without Calisthenics focus, turning on any toggle changes the routine, whatever else you own
+const picks = (gear, focus) => JSON.stringify(routine(gear, 'new', false, focus).map(s => s.exercises.map(e => e.name)));
+for (const key of KEYS)
+  for (const gear of COMBOS.filter(c => !c.includes(key)))
+    assert.notStrictEqual(picks([...gear, key]), picks(gear), `${key} does nothing with ${gear.join('+') || 'no gear'}`);
+// with focus, the bar and dip bars still always count
+for (const key of ['bar', 'dip'])
+  for (const gear of COMBOS.filter(c => !c.includes(key)))
+    assert.notStrictEqual(picks([...gear, key], true), picks(gear, true), `${key} does nothing with focus`);
 assert.ok(names(['dumbbells'], 0, true).includes('Bulgarian split squat'));
 assert.ok(names(['dip'], 1).includes('Dip'));
 assert.ok(!names([], 1).includes('Pike push-up') && names([], 1, true).includes('Pike push-up'));

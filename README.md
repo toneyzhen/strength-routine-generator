@@ -2,7 +2,7 @@
 
 A strength routine generator focused on starting and finishing a workout. Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/).
 
-Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear. **Training preferences** contains bodyweight preference, balance practice, and weight units. The exercise list updates immediately with sets, reps, and hold times. Select an exercise to see its movement guide. Both sessions cover the full body, and the session you select stays selected for your next workout.
+Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear. **Training preferences** contains bodyweight preference, balance practice, and weight units. Both sessions show side by side with sets and reps (for example `2×8–12/leg`), and the one you didn't do last is marked **Up next**. Every equipment toggle changes at least one exercise; with bodyweight preferred, the weights you own are dimmed and listed as not used. Select an exercise to see its movement guide.
 
 ## During a workout
 
@@ -14,7 +14,7 @@ Open `index.html` in a browser. Choose your experience and open **Equipment** to
 
 Weighted movements record **total added weight**, adding both dumbbells together when using two. Blank is unknown; 0 explicitly means no added weight. Bands can have a resistance/setup label. Progress comparisons require matching named movements, set numbers, and recorded load (kg/lb converted) or band labels. Feedback reports results rather than automatically prescribing a harder variation.
 
-**Start guided workout** walks through the selected list set by set. Edit the last saved set from **More**, or review and correct sets in the workout recap. **About this routine** contains training notes, sources, and printing for both sessions.
+**Start A** or **Start B** walks through that session set by set. Edit the last saved set from **More**, or review and correct sets in the workout recap. **About this routine** contains training notes, sources, and printing for both sessions.
 
 ## Saved data
 

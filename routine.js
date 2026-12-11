@@ -45,6 +45,8 @@ const DIP = ex('Dip', ['chest', 'arms', 'shoulders'], 'Hold yourself up on the b
 // Each session is a list of slots. A slot takes the first move whose gear you own:
 // from `normal` (heaviest first, bodyweight last), or with Calisthenics focus from `cal` first, then `normal`.
 // A slot with nothing you can do is left out; the tests check every gear combination still covers all 7 groups.
+// Every gear toggle leads at least one slot (kettlebell: A hinge, bench: B hip, bar: B pull, bands: B core),
+// so turning it on always changes the routine without Calisthenics focus; the tests check this too.
 const slot = (normal, cal = []) => ({ normal, cal });
 const SESSIONS = {
   A: [
@@ -77,6 +79,8 @@ const SESSIONS = {
       DOORFRAME_ROW,
     ], [PULLUP, DOORFRAME_ROW]),
     slot([
+      ex('Kettlebell swing', ['hips', 'back', 'legs'], 'Feet wider than your shoulders, kettlebell on the floor in front. Hike it back between your legs, then drive your hips forward to swing it to chest height. Let it fall back and repeat.',
+        { easier: 'Kettlebell deadlift: lift it from between your feet and stand tall.', harder: 'Use a heavier kettlebell.', needs: ['kettlebell'] }),
       ex('Romanian deadlift', ['hips', 'back', 'legs'], 'Knees slightly bent, weights in front of your thighs. Hinge at your hips with a flat back, sliding the weights down your legs, then stand tall.',
         { easier: 'Use less weight and stop at your knees.', harder: 'Use a heavier weight.', needs: [WEIGHT] }),
       ex('Band deadlift', ['hips', 'back', 'legs'], 'Stand on the band. Hinge at your hips with a flat back, then stand tall.',
@@ -104,6 +108,8 @@ const SESSIONS = {
     slot([
       ex('Weighted hip thrust', ['hips', 'legs'], 'Upper back against the bench, a weight resting on your hips. Push through your heels to lift your hips level, then lower.',
         { easier: 'Do it with no weight.', harder: 'Use a heavier weight.', needs: [WEIGHT, 'bench'] }),
+      ex('Hip thrust', ['hips', 'legs'], 'Upper back against the bench, feet flat. Push through your heels to lift your hips level, then lower.',
+        { easier: 'Do it as a glute bridge on the floor.', harder: 'Pause for 2 seconds at the top.', needs: ['bench'] }),
       SL_BRIDGE,
     ], [SL_BRIDGE]),
     slot([DIP, CLOSE_PUSHUP]),
@@ -117,14 +123,18 @@ const SESSIONS = {
         { easier: 'Hands on a sturdy step or low chair.', harder: 'Feet up on a chair.' }),
     ]),
     slot([
+      CHINUP, // Session A keeps a row for beginners; B uses the bar if you have one
       ex('Reverse fly', ['back', 'shoulders'], 'Hinge forward with a flat back, light dumbbells hanging. Lift your arms out to the sides, then lower.',
         { easier: 'Do it with no weight.', harder: 'Use heavier dumbbells and pause 2 seconds at the top.', needs: ['dumbbells'] }),
       ex('Band pull-apart', ['back', 'shoulders'], 'Hold the band in front of your chest with straight arms. Pull it apart until it touches your chest.',
         { easier: 'Hold the band with your hands further apart.', harder: 'Hold your hands closer together, or use a stronger band.', needs: ['bands'] }),
-      CHINUP,
       Y_RAISE,
     ], [CHINUP, Y_RAISE]),
-    slot([DEAD_BUG], [
+    slot([
+      ex('Pallof press', ['abdomen'], 'Anchor the band at chest height beside you. Hold the handle at your chest, press it straight out, hold for 2 seconds without turning, then bring it back.',
+        { easier: 'Stand closer to the anchor.', harder: 'Step further from the anchor, or use a stronger band.', side: 'side', needs: ['bands'] }),
+      DEAD_BUG,
+    ], [
       ex('Hollow body hold', ['abdomen'], 'Lie on your back, low back pressed into the floor. Lift your shoulders and legs a few inches, arms by your ears. Hold.',
         { easier: 'Bend your knees and keep your arms by your sides.', harder: 'Lower your legs closer to the floor.', unit: 'seconds' }),
     ]),

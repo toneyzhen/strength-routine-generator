@@ -242,43 +242,57 @@ details[open] > summary .disclosure-symbol::before {
 .setup-content fieldset {
   margin: 0;
 }
+#equipment-feedback {
+  margin: 0;
+}
+#equipment-feedback:not(:empty) {
+  margin-top: 8px;
+}
 .setup-content .check {
   margin: 0;
 }
 .routine-plan {
   min-width: 0;
-  padding: 14px 18px;
+}
+.session-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+.session-card {
+  min-width: 0;
+  padding: 10px 14px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--card);
 }
-.routine-plan-header {
+.session-card header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 10px;
+  gap: 8px;
+  padding-bottom: 6px;
 }
-.routine-plan-header h2 {
-  margin-bottom: 3px;
-  font-size: 1.25rem;
+.session-card h2 {
+  margin: 0;
+  font-size: 1.0625rem;
 }
-#routine-meta {
+.session-card header p {
   margin: 0;
   color: var(--muted);
   font-size: 0.8125rem;
 }
-#routine-session {
-  width: auto;
-  min-height: 44px;
-  margin: 0;
-  padding-block: 8px;
-  font-size: 0.875rem;
+.next-badge {
+  color: var(--lime);
+  font-weight: 600;
 }
-#session-plan {
+.plan {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.choices label.idle span {
+  opacity: 0.45;
 }
 .plan-row {
   border-top: 1px solid var(--line);
@@ -289,13 +303,13 @@ details[open] > summary .disclosure-symbol::before {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
-  padding: 8px 0;
+  min-height: 36px;
+  padding: 4px 0;
   border: 0;
   background: transparent;
   color: var(--ink);
   text-align: left;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.35;
 }
@@ -315,8 +329,8 @@ details[open] > summary .disclosure-symbol::before {
 }
 .start-workout {
   width: 100%;
-  min-height: 46px;
-  margin-top: 10px;
+  min-height: 44px;
+  margin-top: 8px;
 }
 #setup-note {
   margin: 8px 0 0;
@@ -987,8 +1001,8 @@ legend {
   .routine-layout {
     gap: 14px;
   }
-  .routine-plan {
-    padding: 12px;
+  .session-card {
+    padding: 10px 12px;
   }
   .sheet {
     padding: 20px;
