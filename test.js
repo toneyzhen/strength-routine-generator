@@ -1,6 +1,6 @@
 // Run: node test.js
 const assert = require('assert');
-const { GROUPS, MUSCLES, EXERCISES, GEAR, LEVELS, routine, nextStep, readLog, logEntry, covered, owns: ownsGear } = require('./routine.js');
+const { GROUPS, MUSCLES, EXERCISES, GEAR, LEVELS, routine, swapOptions, nextStep, readLog, logEntry, covered, owns: ownsGear } = require('./routine.js');
 
 const UNIT_TEXT = { reps: /of 8–12 reps/, seconds: /hold 20–60 seconds/, steps: /of 10–20 steps/ };
 const KEYS = Object.keys(GEAR);
@@ -149,5 +149,27 @@ for (const gear of [[], ...KEYS.map(k => [k])])
 const figure = require('./bodymap.js').figure({}, null);
 const drawn = new Set([...figure.matchAll(/data-muscle="([^"]+)"/g)].map(m => m[1]));
 assert.deepStrictEqual([...drawn].sort(), Object.keys(MUSCLES).sort());
+
+// swaps: applied in place, only when owned, not a duplicate, and the session stays full-body
+const swapped = (gear, swaps) => routine(gear, 'new', false, false, swaps)[0].exercises.map(e => e.name + (e.swapped ? '*' : ''));
+assert.deepStrictEqual(swapped([], { A0: 'Bulgarian split squat' }), ['Bulgarian split squat*', 'Push-up', 'Doorframe row', 'Glute bridge', 'Plank']);
+assert.deepStrictEqual(swapped([], { A2: 'Calf raise' }), swapped([], {}));                  // would drop the back
+assert.deepStrictEqual(swapped([], { A2: 'Pull-up' }), swapped([], {}));                     // needs a bar you don't own
+assert.ok(swapped(['bar', 'dumbbells'], { A2: 'Pull-up' }).includes('Pull-up*'));        // replaces the default row
+assert.deepStrictEqual(swapped([], { A0: 'Push-up' }), swapped([], {}));                     // already in the session
+for (const bad of ['Stand on one leg', 'nope', 'toString']) assert.deepStrictEqual(swapped([], { A0: bad }), swapped([], {}));
+assert.deepStrictEqual(swapped([], { toString: 'Squat', A9: 'Squat' }), swapped([], {}));
+// every offered option, once chosen, is applied and keeps the session full-body
+for (const gear of [[], ['dumbbells'], ['bands', 'bar'], KEYS])
+  for (const session of routine(gear, 'some', true, false))
+    for (const { slot } of session.exercises.filter(e => e.slot)) {
+      const { closest, other } = swapOptions(session, slot, gear);
+      assert.ok(closest.length, `${slot} has no close swap with ${gear}`);
+      for (const option of [...closest, ...other]) {
+        const after = routine(gear, 'some', true, false, { [slot]: option.name }).find(s => s.name === session.name);
+        assert.ok(after.exercises.some(e => e.slot === slot && e.name === option.name && e.swapped), `${option.name} in ${slot}`);
+        assert.deepStrictEqual(GROUPS.filter(g => !covered(after).has(g)), []);
+      }
+    }
 
 console.log('all tests passed');

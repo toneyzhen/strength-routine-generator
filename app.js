@@ -65,6 +65,7 @@
     )
     .join("");
   const gearBoxes = [...$("gear").querySelectorAll("input")];
+  let swaps = {}; // { slot: exercise name }; routine() ignores anything invalid
   try {
     const s = JSON.parse(read("strength-routine"));
     if (s && Object.hasOwn(LEVELS, s.level)) {
@@ -74,6 +75,7 @@
         );
       $("level").value = s.level;
       $("focus").checked = !!s.focus;
+      if (s.swaps && typeof s.swaps === "object") swaps = { ...s.swaps };
       $("older").checked = !!s.older;
       $("load-unit").value = ["kg", "lb"].includes(s.loadUnit)
         ? s.loadUnit
@@ -119,6 +121,7 @@
     older: $("older").checked,
     focus: $("focus").checked,
     loadUnit: $("load-unit").value,
+    swaps,
   });
   const allRecords = () => T.records(history, workout, baseline, individual);
   const active = () => workout && workout.phase !== "recap";
@@ -323,6 +326,7 @@
       setup.level,
       setup.older,
       setup.focus,
+      setup.swaps,
     );
     const sets = LEVELS[setup.level].sets,
       upNext = active() ? workout.session : T.nextSession(history);
@@ -335,7 +339,10 @@
           .map((exercise) => {
             const version = log[exercise.name]?.version || "standard";
             const variation = M.variation(exercise, version);
-            return `<li class="plan-row"><button type="button" data-action="movement" data-exercise="${esc(exercise.name)}" data-version="${version}"><span class="plan-movement">${esc(variation.name)}</span><span class="plan-dose">${esc(short(M.forVariation(exercise, version)))}</span></button></li>`;
+            const swap = exercise.slot
+              ? `<button type="button" class="swap-button${exercise.swapped ? " is-swapped" : ""}" data-action="swap" data-slot="${exercise.slot}" aria-label="Swap ${esc(variation.name)}${exercise.swapped ? " (swapped)" : ""}">⇄</button>`
+              : "";
+            return `<li class="plan-row"><button type="button" data-action="movement" data-exercise="${esc(exercise.name)}" data-version="${version}"><span class="plan-movement">${esc(variation.name)}</span><span class="plan-dose">${esc(short(M.forVariation(exercise, version)))}</span></button>${swap}</li>`;
           })
           .join("");
         const start =
@@ -348,7 +355,7 @@
     $("setup-note").hidden = !active();
     // Dim toggles that would change neither session, so none silently does nothing.
     const picks = (gear) =>
-      routine(gear, setup.level, setup.older, setup.focus)
+      routine(gear, setup.level, setup.older, setup.focus, setup.swaps)
         .map((s) => s.exercises.map((e) => e.name).join())
         .join("|");
     const now = picks(setup.gear);
@@ -377,7 +384,7 @@
     const sets = LEVELS[s.level].sets;
     $("print-plan").innerHTML =
       "<h1>Your strength practice</h1>" +
-      routine(s.gear, s.level, s.older, s.focus)
+      routine(s.gear, s.level, s.older, s.focus, s.swaps)
         .map(
           (session) =>
             `<section><h2>Session ${session.name} · about ${session.minutes} minutes</h2><p><strong>Warm-up, about 5 minutes:</strong> ${esc(WARMUP.how)}</p>${session.exercises
@@ -390,6 +397,47 @@
         )
         .join("");
   }
+  // Swap: replace one slot's exercise with another your gear allows, keeping the session full-body.
+  function openSwap(slot) {
+    const setup = settings(),
+      session = currentSessions.find((s) => slot.startsWith(s.name));
+    const { current, closest, other } = swapOptions(session, slot, setup.gear);
+    const original = routine(setup.gear, setup.level, setup.older, setup.focus)
+      .find((s) => s.name === session.name)
+      .exercises.find((e) => e.slot === slot);
+    const muscles = (e) => e.main.map((m) => MUSCLES[m].label).join(", ");
+    const rows = (list) =>
+      `<ol class="plan">${list
+        .map(
+          (e) =>
+            `<li class="plan-row"><button type="button" data-action="choose-swap" data-slot="${slot}" data-exercise="${esc(e.name)}"><span class="plan-movement">${esc(M.variation(e).name)}</span><span class="plan-dose">${esc(muscles(e))}</span></button></li>`,
+        )
+        .join("")}</ol>`;
+    $("swap-title").textContent = `Swap ${M.variation(current).name}`;
+    $("swap-content").innerHTML =
+      `<p class="small muted">Session ${session.name}. Every option keeps the session full-body with your equipment.</p>` +
+      (current.swapped
+        ? `<ol class="plan"><li class="plan-row"><button type="button" data-action="choose-swap" data-slot="${slot}" data-exercise=""><span class="plan-movement">Back to ${esc(M.variation(original).name)}</span><span class="plan-dose">Default</span></button></li></ol>`
+        : "") +
+      (closest.length ? `<h3>Same muscles</h3>${rows(closest)}` : "") +
+      (other.length ? `<h3>Other options</h3>${rows(other)}` : "");
+    openDialog("swap-dialog");
+  }
+  function chooseSwap(slot, name) {
+    if (name) swaps[slot] = name;
+    else delete swaps[slot];
+    write("strength-routine", settings());
+    closeDialog("swap-dialog");
+    renderAll();
+    const chosen = currentSessions
+      .flatMap((s) => s.exercises)
+      .find((e) => e.slot === slot);
+    toast(`${M.variation(chosen).name} is in Session ${slot[0]}.`);
+    document
+      .querySelector(`.swap-button[data-slot="${slot}"]`)
+      ?.focus({ preventScroll: true });
+  }
+
   // Muscle map: shade muscles by how the current routine works them; list moves for the picked one.
   let pickedMuscle = null;
   function renderMap() {
@@ -949,6 +997,9 @@
       return;
     }
     if (a === "start") return openWorkout(b.dataset.session);
+    if (a === "swap") return openSwap(b.dataset.slot);
+    if (a === "choose-swap")
+      return chooseSwap(b.dataset.slot, b.dataset.exercise);
     if (a === "edit") return openEditor(Number(b.dataset.index));
     if (a === "delete-entry") {
       if (b.dataset.confirm === "yes") saveEditor(true);

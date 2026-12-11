@@ -4,7 +4,9 @@ A strength routine generator focused on starting and finishing a workout. Part o
 
 Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear. **Training preferences** contains bodyweight preference, balance practice, and weight units. Both sessions show side by side with sets and reps (for example `2×8–12/leg`), and the one you didn't do last is marked **Up next**. Every equipment toggle changes at least one exercise; with bodyweight preferred, the weights you own are dimmed and listed as not used. Select an exercise to see its movement guide.
 
-**Muscle map** shows a front and back figure with 14 muscles. Muscles your routine works directly are solid, helper work is faint, and untouched muscles are outlined. Tap a muscle (or its chip below the figure) to list the exercises your equipment allows for it, main work first, marked **In A** or **In B** when they're already in your routine. Every muscle has at least one main exercise even with no equipment; nine of the 48 exercises (calf raise, side plank, superman, three curls, triceps extension, farmer carry, dead hang) live only on the map for now.
+**Swap** (⇄ on any exercise row) lists replacements your equipment allows: **Same muscles** first, then **Other options**, including the map-only exercises. Every option keeps that session full-body. Swaps are saved in this browser; a swap whose gear you turn off pauses until the gear is back, and **Back to …** restores the default. An unfinished workout keeps the plan it started with.
+
+**Muscle map** shows a front and back figure with 14 muscles. Muscles your routine works directly are solid, helper work is faint, and untouched muscles are outlined. Tap a muscle (or its chip below the figure) to list the exercises your equipment allows for it, main work first, marked **In A** or **In B** when they're already in your routine. Every muscle has at least one main exercise even with no equipment; nine of the 48 exercises (calf raise, side plank, superman, three curls, triceps extension, farmer carry, dead hang) aren't in the default sessions, but you can swap them in.
 
 ## During a workout
 

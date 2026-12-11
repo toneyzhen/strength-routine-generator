@@ -270,15 +270,38 @@ function minutes(exercises, sets) {
 
 const owns = (gear, needs) => needs.every(n => [].concat(n).some(g => gear.includes(g)));
 
+const fullBody = exercises => GROUPS.every(g => exercises.some(e => e.groups.includes(g)));
+
 // gear: array of GEAR keys owned. focus: Calisthenics focus, which tries each slot's bodyweight moves first.
-function routine(gear, level, older, focus = false) {
+// swaps: { slot: exercise name }, slot like 'A2' (session + slot index). A swap applies only while you own its
+// gear, it is not already in the session, and the session stays full-body; otherwise the slot keeps its default.
+function routine(gear, level, older, focus = false, swaps = {}) {
   const lvl = LEVELS[level], unknown = gear.filter(g => !Object.hasOwn(GEAR, g));
   if (!lvl || unknown.length) throw new Error(`unknown choice: ${level}, ${unknown}`);
   return Object.entries(SESSIONS).map(([name, slots]) => {
-    const picked = slots.map(s => (focus ? s.cal.concat(s.normal) : s.normal).find(e => owns(gear, e.needs))).filter(Boolean);
+    const picked = slots.map((s, i) => ({ ...(focus ? s.cal.concat(s.normal) : s.normal).find(e => owns(gear, e.needs)), slot: `${name}${i}` }))
+      .filter(e => e.name);
+    for (const [i, current] of picked.entries()) {
+      const swap = Object.hasOwn(swaps, current.slot) && EXERCISES.find(e => e.name === swaps[current.slot] && e.main.length);
+      if (!swap || !owns(gear, swap.needs) || picked.some(e => e.name === swap.name)) continue;
+      const trial = picked.map((e, j) => (j === i ? swap : e));
+      if (fullBody(trial)) picked[i] = { ...swap, slot: current.slot, swapped: true };
+    }
     const exercises = picked.concat(older ? BALANCE : []);
     return { name, minutes: minutes(exercises, lvl.sets), exercises: exercises.map(e => ({ ...e, dose: dose(e, lvl.sets) })) };
   });
+}
+
+// Moves that can replace the one in `slot` of a session from routine(): ones you own, not already in the session,
+// keeping it full-body. `closest` share a main muscle with the current move; `other` only fit.
+function swapOptions(session, slot, gear) {
+  const current = session.exercises.find(e => e.slot === slot);
+  const others = session.exercises.filter(e => e !== current);
+  const fits = EXERCISES.filter(e => e.main.length && owns(gear, e.needs) && e.name !== current.name
+    && !others.some(o => o.name === e.name) && fullBody([...others, e]));
+  const shared = e => e.main.filter(m => current.main.includes(m)).length;
+  const closest = fits.filter(shared).sort((a, b) => shared(b) - shared(a));
+  return { current, closest, other: fits.filter(e => !shared(e)) };
 }
 
 const covered = session => new Set(session.exercises.flatMap(e => e.groups));
@@ -288,5 +311,5 @@ const EXERCISES = [...new Set(Object.values(SESSIONS).flat().flatMap(s => s.norm
 
 if (typeof module !== 'undefined') module.exports = {
   GROUPS, MUSCLES, GEAR, LEVELS, RANGES, VERSIONS, WARMUP, REST_SECONDS, EXERCISES,
-  routine, nextStep, readLog, logEntry, covered, dose, minutes, owns,
+  routine, swapOptions, nextStep, readLog, logEntry, covered, dose, minutes, owns,
 };

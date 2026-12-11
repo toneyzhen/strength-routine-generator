@@ -385,7 +385,34 @@ details[open] > summary .disclosure-symbol::before {
   opacity: 0.45;
 }
 .plan-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   border-top: 1px solid var(--line);
+}
+.plan-row > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.plan-row .swap-button {
+  flex-shrink: 0;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.plan-row .swap-button:hover,
+.plan-row .swap-button.is-swapped {
+  color: var(--lime);
+}
+#swap-content h3 {
+  margin: 14px 0 2px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 .plan-row button {
   display: grid;
