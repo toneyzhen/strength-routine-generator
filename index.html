@@ -67,6 +67,11 @@
                 <legend class="visually-hidden">Equipment you have</legend>
                 <div class="choices" id="gear"></div>
               </fieldset>
+              <p
+                id="equipment-feedback"
+                class="small muted inline-status"
+                role="status"
+              ></p>
             </div>
           </details>
           <details id="training-options" class="setup-group">
@@ -92,60 +97,140 @@
             </div>
           </details>
         </form>
-        <section class="routine-plan" aria-labelledby="routine-heading">
+        <section class="routine-plan" aria-label="Current routine">
           <article class="session-card">
-            <header>
-              <h2 id="routine-heading" tabindex="-1">Your routine</h2>
-              <p id="routine-meta"></p>
-            </header>
-            <ol id="routine-list" class="plan"></ol>
-            <p id="routine-gaps" class="small muted"></p>
-            <button type="button" class="start-workout" data-action="start">
-              Start workout
-            </button>
-            <button
-              type="button"
-              class="text-button reset-routine"
-              id="reset-routine"
-              data-action="reset-routine"
-              hidden
-            >
-              Reset to suggested routine
-            </button>
+            <p id="routine-meta" class="small muted"></p>
+            <div class="routine-actions">
+              <button type="button" class="start-workout" data-action="start">
+                Start workout
+              </button>
+              <button
+                type="button"
+                class="secondary"
+                data-action="open-routine-editor"
+              >
+                Edit routine
+              </button>
+            </div>
+            <ol id="routine-list" class="plan home-plan"></ol>
+            <p id="routine-note" class="small muted" hidden></p>
           </article>
           <p id="setup-note" class="small muted" hidden>
             Your unfinished workout uses the plan you started with.
           </p>
         </section>
-        <section id="muscle-map" class="muscle-map" aria-labelledby="map-title">
-          <header class="map-header">
-            <h2 id="map-title">Build it by muscle</h2>
-            <p id="muscle-summary" class="small muted"></p>
-          </header>
-          <div id="muscle-figure"></div>
-          <label class="turn">
-            <span>Turn</span>
-            <input
-              type="range"
-              id="turn"
-              min="-180"
-              max="180"
-              step="5"
-              value="0"
-            />
-            <output id="turn-label" for="turn">Front</output>
-          </label>
-          <div
-            id="muscle-chips"
-            class="muscle-chips"
-            role="group"
-            aria-label="Muscles"
-          ></div>
-          <div id="muscle-detail"></div>
-        </section>
       </div>
       <section id="print-plan" aria-label="Printable routine"></section>
     </main>
+    <dialog id="routine-dialog" aria-labelledby="routine-editor-title">
+      <header class="routine-editor-header">
+        <div class="sheet-header">
+          <h2 id="routine-editor-title" tabindex="-1">Edit routine</h2>
+          <button
+            type="button"
+            class="secondary"
+            id="routine-editor-exit"
+            data-action="exit-routine-editor"
+          >
+            Done
+          </button>
+        </div>
+        <p
+          id="routine-change"
+          class="small muted inline-status"
+          role="status"
+        ></p>
+      </header>
+      <div class="routine-editor-content">
+        <section
+          id="routine-editor-panel"
+          aria-label="Exercises in your routine"
+        >
+          <button
+            type="button"
+            class="add-exercises"
+            data-action="add-exercises"
+          >
+            Add exercises
+          </button>
+          <ol id="edit-routine-list" class="plan editor-plan"></ol>
+          <details class="coverage-details">
+            <summary>Muscle coverage</summary>
+            <p id="coverage-summary" class="small muted"></p>
+            <p id="routine-gaps" class="small muted"></p>
+          </details>
+          <button
+            type="button"
+            class="text-button"
+            id="reset-routine"
+            data-action="reset-routine"
+            hidden
+          >
+            Reset to suggested routine
+          </button>
+        </section>
+        <section id="exercise-picker" aria-label="Exercise catalog" hidden>
+          <label class="field-label" for="exercise-search">
+            Search exercises
+            <input
+              id="exercise-search"
+              type="search"
+              placeholder="Try squat, push-up, or back"
+              autocomplete="off"
+            />
+          </label>
+          <details id="muscle-map" class="setup-group">
+            <summary>
+              Browse by muscle<span
+                class="disclosure-symbol"
+                aria-hidden="true"
+              ></span>
+            </summary>
+            <p class="small muted map-help">
+              Turn the body and choose a muscle. Bright areas are trained
+              directly, shaded areas support the movement.
+            </p>
+            <div id="muscle-figure"></div>
+            <label class="turn">
+              <span>Turn</span>
+              <input
+                type="range"
+                id="turn"
+                min="-180"
+                max="180"
+                step="5"
+                value="0"
+              />
+              <output id="turn-label" for="turn">Front</output>
+            </label>
+            <div
+              id="muscle-chips"
+              class="muscle-chips"
+              role="group"
+              aria-label="Muscles"
+            ></div>
+          </details>
+          <div class="picker-results-heading">
+            <h3 id="exercise-results-title" tabindex="-1">
+              Suggested exercises
+            </h3>
+            <button
+              type="button"
+              class="text-button"
+              id="clear-muscle"
+              data-action="clear-muscle"
+              hidden
+            >
+              Clear muscle
+            </button>
+          </div>
+          <div
+            id="exercise-results"
+            aria-labelledby="exercise-results-title"
+          ></div>
+        </section>
+      </div>
+    </dialog>
     <dialog id="help-dialog" aria-labelledby="help-title">
       <div class="sheet">
         <header class="sheet-header">
@@ -162,8 +247,8 @@
               The US Physical Activity Guidelines recommend strength work for
               all major muscle groups (legs, hips, back, abdomen, chest,
               shoulders and arms) on at least two days a week. The suggested
-              routine covers all of them; the routine card shows how many yours
-              covers. Do your routine twice a week. If you're new, begin once a
+              routine covers all of them. You can review coverage in Edit
+              routine. Do your routine twice a week. If you're new, begin once a
               week at light effort and build gradually.
             </p>
             <p>

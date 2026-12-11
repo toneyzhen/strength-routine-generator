@@ -325,9 +325,6 @@
     const s = settings();
     return customNames ?? suggested(s.gear, s.level, s.focus);
   };
-  // Compact dose, e.g. "2×8–12/leg" or "1×20–60s".
-  const shortDose = (e, sets) =>
-    `${sets}×${RANGES[e.unit].join("–")}${{ reps: "", seconds: "s", steps: " steps" }[e.unit]}${e.side ? `/${e.side}` : ""}`;
   const needsText = (e) =>
     e.needs
       .map((n) =>
@@ -347,46 +344,62 @@
       setup.level,
       setup.older,
     );
-    const { exercises, missing } = currentRoutine,
-      levels = muscleLevels(exercises),
-      groups = GROUPS.filter((g) =>
-        exercises.some((e) => e.groups.includes(g)),
-      );
+    const { exercises, missing } = currentRoutine;
+    const fullBody = covered(currentRoutine).size === GROUPS.length;
     $("routine-meta").textContent = exercises.length
-      ? `~${currentRoutine.minutes} min · ${groups.length} of ${GROUPS.length} muscle groups`
-      : "Empty";
-    const movable = exercises.filter((e) => e.main.length).map((e) => e.name);
-    const row = (e, isMissing) => {
-      const version = log[e.name]?.version || "standard",
-        variation = M.variation(e, version);
-      const i = movable.indexOf(e.name);
-      const move = (dir, arrow, word) =>
-        `<button type="button" class="row-action move" data-action="move" data-exercise="${esc(e.name)}" data-dir="${dir}" aria-label="Move ${esc(variation.name)} ${word}"${movable[i + dir] ? "" : " disabled"}>${arrow}</button>`;
-      const remove = e.main.length
-        ? (isMissing ? "" : move(-1, "↑", "up") + move(1, "↓", "down")) +
-          `<button type="button" class="row-action" data-action="toggle-exercise" data-exercise="${esc(e.name)}" aria-label="Remove ${esc(variation.name)}">×</button>`
-        : "";
-      return `<li class="plan-row${isMissing ? " is-missing" : ""}"><button type="button" data-action="movement" data-exercise="${esc(e.name)}" data-version="${version}"><span class="plan-movement">${esc(variation.name)}</span><span class="plan-dose">${isMissing ? `Needs ${esc(needsText(e))}` : esc(shortDose(M.forVariation(e, version), sets))}</span></button>${remove}</li>`;
-    };
-    $("routine-list").innerHTML =
-      exercises.map((e) => row(e, false)).join("") +
-      missing.map((e) => row(e, true)).join("");
-    const gaps = Object.keys(MUSCLES).filter((m) => !levels[m]);
-    $("routine-gaps").textContent = !exercises.length
-      ? "Tap a muscle on the body to add exercises."
-      : gaps.length
-        ? `Not worked yet: ${gaps.map((m) => MUSCLES[m].label).join(", ")}.`
-        : "Every muscle on the body is worked.";
+      ? `${fullBody ? "Full body · about" : "About"} ${currentRoutine.minutes} min`
+      : "Your routine is empty";
+    $("routine-list").innerHTML = exercises
+      .map((e) => {
+        const version = log[e.name]?.version || "standard";
+        return `<li class="plan-row">${exerciseButton(e, version, dose(M.forVariation(e, version), sets))}</li>`;
+      })
+      .join("");
+    $("routine-note").hidden = !missing.length;
+    $("routine-note").textContent =
+      `${missing.length} ${missing.length === 1 ? "exercise needs" : "exercises need"} equipment. See Edit routine.`;
     const start = document.querySelector(".start-workout");
     start.textContent = active() ? "Resume workout" : "Start workout";
     start.disabled = !active() && !exercises.length;
-    $("reset-routine").hidden = !customNames;
     $("setup-note").hidden = !active();
     $("equipment-summary").textContent = setup.gear.length
       ? setup.gear.length === 1
         ? GEAR[setup.gear[0]]
         : `${setup.gear.length} selected`
       : "Bodyweight only";
+  }
+
+  function exerciseButton(e, version, detail = "") {
+    return `<button type="button" data-action="movement" data-exercise="${esc(e.name)}" data-version="${version}"><span class="plan-movement">${esc(M.variation(e, version).name)}</span>${detail ? `<span class="plan-dose">${esc(detail)}</span>` : ""}</button>`;
+  }
+
+  function renderRoutineEditor() {
+    const { exercises, missing } = currentRoutine;
+    const movable = exercises.filter((e) => e.main.length);
+    $("edit-routine-list").innerHTML = [...exercises, ...missing]
+      .map((e) => {
+        const version = log[e.name]?.version || "standard";
+        const name = M.variation(e, version).name;
+        const index = movable.indexOf(e);
+        const move = (dir, arrow, word) =>
+          `<button type="button" class="row-action move" data-action="move" data-exercise="${esc(e.name)}" data-dir="${dir}" aria-label="Move ${esc(name)} ${word}"${movable[index + dir] ? "" : " disabled"}>${arrow}</button>`;
+        const unavailable = missing.includes(e);
+        const remove = e.main.length
+          ? `<button type="button" class="row-action" data-action="toggle-exercise" data-exercise="${esc(e.name)}" aria-label="Remove ${esc(name)}">×</button>`
+          : "";
+        return `<li class="plan-row${unavailable ? " is-missing" : ""}">${exerciseButton(e, version, unavailable ? `Needs ${needsText(e)}` : "")}${index >= 0 ? move(-1, "↑", "up") + move(1, "↓", "down") : ""}${remove}</li>`;
+      })
+      .join("");
+    $("reset-routine").hidden = customNames === null;
+    const levels = muscleLevels(exercises);
+    const muscles = Object.keys(MUSCLES);
+    const direct = muscles.filter((m) => levels[m] === 2).length;
+    $("coverage-summary").textContent =
+      `Covers ${covered(currentRoutine).size} of ${GROUPS.length} major muscle groups. ${direct} of ${muscles.length} muscles trained directly.`;
+    const gaps = muscles.filter((m) => !levels[m]);
+    $("routine-gaps").textContent = gaps.length
+      ? `No work for: ${gaps.map((m) => MUSCLES[m].label).join(", ")}.`
+      : "All muscles on the map get some work.";
   }
 
   function renderPrint() {
@@ -403,19 +416,30 @@
       "</section>";
   }
 
-  function toggleExercise(name, from) {
+  function toggleExercise(button) {
+    const name = button.dataset.exercise;
+    const from = button.closest("[id]").id;
     const names = routineNames(),
       removing = names.includes(name);
+    const row = button.closest("li");
+    const neighbor = row.nextElementSibling ?? row.previousElementSibling;
+    const fallback = neighbor?.querySelector('[data-action="toggle-exercise"]')
+      ?.dataset.exercise;
     customNames = removing ? names.filter((n) => n !== name) : [...names, name];
     write("strength-routine", settings());
     renderAll();
     const label = M.variation(T.catalog[name]).name;
-    toast(removing ? `Removed ${label}.` : `Added ${label}.`);
-    // Keep keyboard focus where it was; a removed row's button is gone, so fall back to the routine heading.
+    const count = currentRoutine.exercises.length;
+    $("routine-change").textContent =
+      `${label} ${removing ? "removed" : "added"}. ${count} ${count === 1 ? "exercise" : "exercises"} ready for your workout.`;
+    const action = (exercise) =>
+      $(from).querySelector(
+        `[data-action="toggle-exercise"][data-exercise="${CSS.escape(exercise)}"]`,
+      );
     (
-      document.querySelector(
-        `#${from} [data-action="toggle-exercise"][data-exercise="${CSS.escape(name)}"]`,
-      ) || $("routine-heading")
+      action(name) ||
+      (fallback && action(fallback)) ||
+      $("routine-editor-panel").querySelector(".add-exercises")
     ).focus({ preventScroll: true });
   }
   function moveExercise(name, dir) {
@@ -427,12 +451,11 @@
     renderAll();
     const position =
       currentRoutine.exercises.findIndex((e) => e.name === name) + 1;
-    toast(
-      `${M.variation(T.catalog[name]).name} is now ${position} of ${shown.length}.`,
-    );
+    $("routine-change").textContent =
+      `${M.variation(T.catalog[name]).name} is now ${position} of ${shown.length}.`;
     const button = (d) =>
       document.querySelector(
-        `#routine-list [data-action="move"][data-exercise="${CSS.escape(name)}"][data-dir="${d}"]`,
+        `#edit-routine-list [data-action="move"][data-exercise="${CSS.escape(name)}"][data-dir="${d}"]`,
       );
     (button(dir).disabled ? button(-dir) : button(dir)).focus({
       preventScroll: true,
@@ -442,8 +465,9 @@
     customNames = null;
     write("strength-routine", settings());
     renderAll();
-    toast("Back to the suggested routine.");
-    $("routine-heading").focus({ preventScroll: true });
+    $("equipment-feedback").textContent = "";
+    $("routine-change").textContent = "Suggested routine restored.";
+    $("routine-editor-panel").querySelector(".add-exercises").focus();
   }
 
   // The body: turn it, tap a muscle, add or remove its exercises. Shading follows your routine.
@@ -468,49 +492,129 @@
     $("turn-label").textContent = angleName(angle);
   }
   function renderMap() {
-    const setup = settings(),
-      levels = muscleLevels(currentRoutine.exercises),
-      keys = Object.keys(MUSCLES),
-      inRoutine = new Set(routineNames());
+    const levels = muscleLevels(currentRoutine.exercises);
     drawBody();
-    $("muscle-summary").textContent =
-      `${keys.filter((m) => levels[m] === 2).length} of ${keys.length} muscles worked`;
-    $("muscle-chips").innerHTML = keys
+    $("muscle-chips").innerHTML = Object.keys(MUSCLES)
       .map(
         (m) =>
           `<button type="button" class="chip m-${levels[m] || 0}" data-muscle="${m}" aria-pressed="${m === pickedMuscle}">${MUSCLES[m].label}</button>`,
       )
       .join("");
-    if (!pickedMuscle) {
-      $("muscle-detail").innerHTML =
-        '<p class="small muted">Drag the body to turn it, then tap a muscle to add exercises. Solid: your routine works it directly. Faint: only as a helper. Outline: not yet.</p>';
-      return;
-    }
+  }
+
+  const starterExercises = [
+    "Wall push-up",
+    "Step-up",
+    "Split squat",
+    "Kneeling push-up",
+    "Bent-over dumbbell row",
+    "Kettlebell deadlift",
+    "Seated band row",
+    "Lateral lunge",
+    "Side plank",
+  ];
+  const searchText = (value) =>
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+
+  function renderExerciseResults() {
+    const setup = settings();
+    const inRoutine = new Set(routineNames());
     const usable = EXERCISES.filter(
       (e) => e.main.length && owns(setup.gear, e.needs),
     );
-    if (setup.focus) usable.sort((a, b) => a.needs.length - b.needs.length); // bodyweight first when preferred
+    if (setup.focus) usable.sort((a, b) => a.needs.length - b.needs.length);
     const rows = (list) =>
-      `<ol class="plan">${list
+      `<ol class="plan editor-plan">${list
         .map((e) => {
           const name = M.variation(e).name,
             added = inRoutine.has(e.name);
-          return `<li class="plan-row"><button type="button" data-action="movement" data-exercise="${esc(e.name)}" data-version="standard"><span class="plan-movement">${esc(name)}</span><span class="plan-dose">${esc(e.main.map((m) => MUSCLES[m].label).join(", "))}</span></button><button type="button" class="row-action add-button${added ? " is-added" : ""}" data-action="toggle-exercise" data-exercise="${esc(e.name)}" aria-label="${added ? "Remove" : "Add"} ${esc(name)}">${added ? "Remove" : "Add"}</button></li>`;
+          return `<li class="plan-row">${exerciseButton(e, "standard")}<button type="button" class="row-action add-button${added ? " is-added" : ""}" data-action="toggle-exercise" data-exercise="${esc(e.name)}" aria-label="${added ? "Remove" : "Add"} ${esc(name)}">${added ? "Remove" : "Add"}</button></li>`;
         })
         .join("")}</ol>`;
-    const main = usable.filter((e) => e.main.includes(pickedMuscle)),
-      helper = usable.filter((e) => e.helper.includes(pickedMuscle));
-    const status = [
-      "Your routine doesn't work this yet.",
-      "Your routine works this only as a helper.",
-      "Your routine works this directly.",
-    ][levels[pickedMuscle] || 0];
-    $("muscle-detail").innerHTML =
-      `<h3>${MUSCLES[pickedMuscle].label}</h3><p class="small muted">${status}</p>` +
-      (main.length
-        ? `<h4>Main work</h4>${rows(main)}`
-        : '<p class="small">No main exercise with your equipment.</p>') +
-      (helper.length ? `<h4>Also works it</h4>${rows(helper)}` : "");
+    const query = searchText($("exercise-search").value);
+    $("clear-muscle").hidden = !pickedMuscle;
+    const title = $("exercise-results-title");
+    const results = $("exercise-results");
+    if (pickedMuscle) {
+      title.textContent = `${MUSCLES[pickedMuscle].label} exercises`;
+      const main = usable.filter((e) => e.main.includes(pickedMuscle));
+      const helper = usable.filter((e) => e.helper.includes(pickedMuscle));
+      results.innerHTML =
+        (main.length
+          ? rows(main)
+          : '<p class="small muted">No direct exercises with your equipment.</p>') +
+        (helper.length ? `<h4>Also works this muscle</h4>${rows(helper)}` : "");
+      return;
+    }
+    if (!query) {
+      title.textContent = "Suggested exercises";
+      results.innerHTML = rows(
+        starterExercises
+          .map((name) => usable.find((e) => e.name === name))
+          .filter(Boolean)
+          .slice(0, 6),
+      );
+      return;
+    }
+    title.textContent = "Search results";
+    const terms = query.split(" ");
+    const matches = usable.filter((e) => {
+      const labels = [
+        e.name,
+        M.variation(e).name,
+        ...e.groups,
+        ...[...e.main, ...e.helper].map((m) => MUSCLES[m].label),
+      ];
+      const text = searchText(labels.join(" "));
+      return terms.every((term) => text.includes(term));
+    });
+    results.innerHTML = matches.length
+      ? rows(matches)
+      : '<p class="small muted">No matches with your equipment.</p>';
+  }
+
+  function showRoutinePanel(picking) {
+    $("routine-editor-panel").hidden = picking;
+    $("exercise-picker").hidden = !picking;
+    $("routine-editor-title").textContent = picking
+      ? "Add exercises"
+      : "Edit routine";
+    $("routine-editor-exit").textContent = picking ? "Back" : "Done";
+    if (picking) {
+      $("exercise-search").value = "";
+      $("muscle-map").open = false;
+      pickedMuscle = null;
+      renderMap();
+      renderExerciseResults();
+    } else {
+      renderRoutineEditor();
+    }
+    $("routine-dialog").querySelector(".routine-editor-content").scrollTop = 0;
+  }
+
+  function openRoutineEditor() {
+    $("routine-change").textContent = "";
+    showRoutinePanel(false);
+    openDialog("routine-dialog");
+    $("routine-editor-title").focus();
+  }
+
+  function returnToRoutineEditor() {
+    showRoutinePanel(false);
+    $("routine-editor-panel").querySelector(".add-exercises").focus();
+  }
+
+  function chooseMuscle(muscle) {
+    pickedMuscle = pickedMuscle === muscle ? null : muscle;
+    $("exercise-search").value = "";
+    renderMap();
+    renderExerciseResults();
+    const title = $("exercise-results-title");
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: "start" });
   }
   // Drag sideways on the body to turn it; a drag is not a tap. Vertical swipes still scroll the page.
   let drag = null,
@@ -538,17 +642,31 @@
     if (dragged) return (dragged = false);
     const target = event.target.closest("[data-muscle]");
     if (!target) return;
-    const m = target.dataset.muscle;
-    pickedMuscle = pickedMuscle === m ? null : m;
-    renderMap();
-    if (target.tagName === "BUTTON")
-      $("muscle-chips").querySelector(`[data-muscle="${m}"]`).focus();
+    chooseMuscle(target.dataset.muscle);
+  });
+  $("exercise-search").addEventListener("input", () => {
+    if (pickedMuscle) {
+      pickedMuscle = null;
+      renderMap();
+    }
+    renderExerciseResults();
+  });
+  $("routine-dialog").addEventListener("cancel", (event) => {
+    if ($("exercise-picker").hidden) return;
+    event.preventDefault();
+    returnToRoutineEditor();
   });
 
   function renderAll() {
     renderRoutine();
     renderPrint();
-    renderMap();
+    if ($("routine-dialog").open) {
+      if ($("exercise-picker").hidden) renderRoutineEditor();
+      else {
+        renderMap();
+        renderExerciseResults();
+      }
+    }
   }
 
   function getDraft() {
@@ -1042,8 +1160,18 @@
       return;
     }
     if (a === "start") return openWorkout();
-    if (a === "toggle-exercise")
-      return toggleExercise(b.dataset.exercise, b.closest("[id]").id);
+    if (a === "open-routine-editor") return openRoutineEditor();
+    if (a === "exit-routine-editor")
+      return $("exercise-picker").hidden
+        ? closeDialog("routine-dialog")
+        : returnToRoutineEditor();
+    if (a === "add-exercises") {
+      showRoutinePanel(true);
+      $("routine-editor-title").focus();
+      return;
+    }
+    if (a === "clear-muscle") return chooseMuscle(null);
+    if (a === "toggle-exercise") return toggleExercise(b);
     if (a === "reset-routine") return resetRoutine();
     if (a === "move")
       return moveExercise(b.dataset.exercise, Number(b.dataset.dir));
@@ -1115,9 +1243,27 @@
       return act({ type: a });
     }
   });
-  $("form").addEventListener("change", () => {
+  $("form").addEventListener("change", (event) => {
+    const previous = currentRoutine.exercises;
     write("strength-routine", settings());
     renderAll();
+    const feedback = $("equipment-feedback");
+    if (!gearBoxes.includes(event.target)) {
+      feedback.textContent = "";
+    } else if (customNames !== null) {
+      const waiting = currentRoutine.missing.length;
+      feedback.textContent = event.target.checked
+        ? `Your custom routine is saved. Exercises using ${/s$/.test(GEAR[event.target.value]) ? "" : "a "}${GEAR[event.target.value].toLowerCase()} are now in Edit routine → Add exercises.`
+        : `Your custom routine is saved.${waiting ? ` ${waiting} ${waiting === 1 ? "exercise is" : "exercises are"} skipped until you have the equipment again.` : ""}`;
+    } else {
+      const exercises = currentRoutine.exercises;
+      const changed =
+        exercises.length !== previous.length ||
+        exercises.some((e, index) => e.name !== previous[index].name);
+      feedback.textContent = changed
+        ? "Suggested routine updated."
+        : "Your routine still fits this equipment selection.";
+    }
   });
   document.addEventListener("change", (event) => {
     const id = event.target.id;

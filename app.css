@@ -170,39 +170,13 @@ main {
 .routine-layout {
   display: grid;
   gap: 20px;
-  grid-template-areas: "setup" "plan" "map";
-}
-.setup-form {
-  grid-area: setup;
-}
-.routine-plan {
-  grid-area: plan;
-}
-.muscle-map {
-  grid-area: map;
-  min-width: 0;
 }
 @media (min-width: 721px) {
   .routine-layout {
-    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
-    grid-template-areas: "setup map" "plan map";
-    grid-template-rows: auto 1fr;
-    gap: 20px 36px;
+    grid-template-columns: minmax(245px, 0.75fr) minmax(0, 1.25fr);
+    gap: 36px;
     align-items: start;
   }
-}
-.map-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.map-header h2 {
-  margin: 0;
-  font-size: 1.0625rem;
-}
-.map-header p {
-  margin: 0;
 }
 #muscle-figure {
   cursor: grab;
@@ -212,7 +186,7 @@ main {
 .body-map {
   display: block;
   width: 100%;
-  max-width: min(200px, 60vw);
+  max-width: 116px;
   margin: 8px auto 4px;
 }
 .body-part {
@@ -273,7 +247,7 @@ main {
   margin-bottom: 10px;
 }
 .muscle-chips .chip {
-  min-height: 32px;
+  min-height: 36px;
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -292,19 +266,6 @@ main {
 .muscle-chips .chip[aria-pressed="true"] {
   background: var(--lime);
   color: var(--dark);
-}
-#muscle-detail h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-#muscle-detail h4 {
-  margin: 10px 0 2px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-#muscle-detail p {
-  margin: 2px 0 6px;
 }
 .setup-form {
   border-top: 1px solid var(--line);
@@ -390,21 +351,22 @@ details[open] > summary .disclosure-symbol::before {
   border-radius: 12px;
   background: var(--card);
 }
-.session-card header {
+.routine-actions {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: stretch;
   gap: 8px;
-  padding-bottom: 6px;
+  margin-bottom: 10px;
 }
-.session-card h2 {
-  margin: 0;
-  font-size: 1.0625rem;
+.routine-actions .start-workout {
+  flex: 1;
 }
-.session-card header p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
+.routine-actions .secondary {
+  flex-shrink: 0;
+  padding-inline: 12px;
+  font-size: 0.875rem;
+}
+#routine-meta {
+  margin-bottom: 8px;
 }
 .plan {
   margin: 0;
@@ -424,8 +386,8 @@ details[open] > summary .disclosure-symbol::before {
 .plan-row .row-action {
   flex-shrink: 0;
   width: auto;
-  min-width: 36px;
-  min-height: 32px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0 8px;
   border: 0;
   border-radius: 999px;
@@ -437,7 +399,6 @@ details[open] > summary .disclosure-symbol::before {
   color: var(--lime);
 }
 .plan-row .row-action.move {
-  min-width: 28px;
   padding: 0;
   font-size: 1rem;
 }
@@ -445,6 +406,7 @@ details[open] > summary .disclosure-symbol::before {
   opacity: 0.25;
 }
 .plan-row .add-button {
+  min-width: 76px;
   border: 1px solid var(--lime);
   color: var(--lime);
   font-size: 0.8125rem;
@@ -458,12 +420,14 @@ details[open] > summary .disclosure-symbol::before {
 .plan-row.is-missing .plan-dose {
   color: var(--muted);
 }
-#routine-gaps {
+#routine-note {
   margin: 8px 0 0;
 }
-.reset-routine {
-  display: block;
-  margin: 8px auto 0;
+.inline-status {
+  margin: 0;
+}
+.inline-status:not(:empty) {
+  margin-top: 8px;
 }
 .plan-row button {
   display: grid;
@@ -471,7 +435,7 @@ details[open] > summary .disclosure-symbol::before {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 0;
   border: 0;
   background: transparent;
@@ -495,10 +459,81 @@ details[open] > summary .disclosure-symbol::before {
   text-align: right;
   font-size: 0.8125rem;
 }
-.start-workout {
+.home-plan button {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 54%);
+}
+.home-plan .plan-dose {
+  justify-self: end;
+}
+.editor-plan .is-missing button:first-child {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.editor-plan .is-missing .plan-dose {
+  text-align: left;
+}
+#routine-dialog {
+  width: min(620px, calc(100% - 20px));
+  max-height: calc(var(--workout-height, 100dvh) - 20px);
+  overflow: hidden;
+}
+#routine-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.routine-editor-header {
+  flex: none;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.routine-editor-header .sheet-header {
+  margin: 0;
+}
+.routine-editor-header .sheet-header h2 {
+  font-size: 1.3rem;
+}
+.routine-editor-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 18px 16px;
+}
+.add-exercises {
   width: 100%;
+  margin-bottom: 12px;
+}
+.coverage-details {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.coverage-details summary {
+  padding-block: 10px;
+  cursor: pointer;
+}
+.coverage-details p {
+  margin-bottom: 6px;
+}
+.map-help {
+  margin-bottom: 2px;
+}
+.picker-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  min-height: 36px;
+}
+.picker-results-heading h3 {
+  margin: 0;
+}
+#exercise-results h4 {
+  margin: 12px 0 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.start-workout {
   min-height: 44px;
-  margin-top: 8px;
 }
 #setup-note {
   margin: 8px 0 0;
@@ -639,6 +674,7 @@ dialog::backdrop {
 }
 input[type="number"],
 input[type="text"],
+input[type="search"],
 select {
   display: block;
   width: 100%;

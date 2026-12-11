@@ -4,9 +4,9 @@ A strength routine generator focused on starting and finishing a workout. Part o
 
 Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear. **Training preferences** contains bodyweight preference, balance practice, and weight units.
 
-**Your routine** is one list you do twice a week. It starts as a suggested full-body routine for your equipment, with sets and reps such as `2×8–12/leg`. Change the order with **↑** and **↓** (the workout follows it) and remove an exercise with **×**. Once you add or remove anything the routine is yours: equipment changes no longer replace it, exercises needing gear you turned off show **Needs …** and are left out of the workout, and **Reset to suggested routine** brings the suggestion back. The card shows the time, how many of the 7 guideline muscle groups it covers, and which muscles aren't worked yet.
+The homepage shows your workout time and the sets and reps for each exercise. **Edit routine** lets you change the order with **↑** and **↓**, remove exercises with **×**, and check muscle coverage. Equipment changes preserve your custom exercise list. Exercises that require unavailable gear are marked in the editor and skipped during the workout. **Reset to suggested routine** rebuilds the full-body suggestion for your setup.
 
-**Build it by muscle** shows one body you can turn all the way around: drag sideways on it or use the **Turn** slider. Muscles your routine works directly are solid, helper work is faint, and untouched muscles are outlined. Tap a muscle (or its chip below the body) to list the exercises your equipment allows for it, main work first, each with **Add** or **Remove**. With bodyweight preferred, bodyweight exercises are listed first. Every muscle has at least one main exercise even with no equipment. The body is drawn from simple shapes turned in code; it is schematic, not anatomical.
+In **Edit routine → Add exercises**, search by exercise name or muscle. **Browse by muscle** opens a turnable body map. Select a muscle on the map or choose its label below to see exercises available with your equipment. The results show which exercises are already in your routine.
 
 ## During a workout
 
