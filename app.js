@@ -430,8 +430,9 @@
     renderAll();
     const label = M.variation(T.catalog[name]).name;
     const count = currentRoutine.exercises.length;
-    $("routine-change").textContent =
-      `${label} ${removing ? "removed" : "added"}. ${count} ${count === 1 ? "exercise" : "exercises"} ready for your workout.`;
+    const message = `${label} ${removing ? "removed" : "added"}. ${count} ${count === 1 ? "exercise" : "exercises"} ready for your workout.`;
+    if ($("routine-dialog").open) $("routine-change").textContent = message;
+    else toast(message); // added from the body on the home page
     const action = (exercise) =>
       $(from).querySelector(
         `[data-action="toggle-exercise"][data-exercise="${CSS.escape(exercise)}"]`,
@@ -470,8 +471,10 @@
     $("routine-editor-panel").querySelector(".add-exercises").focus();
   }
 
-  // The body: turn it, tap a muscle, add or remove its exercises. Shading follows your routine.
+  // The body on the home page: turn it, tap a muscle, add or remove its exercises. Shading follows your routine.
+  // homeMuscle is the muscle tapped on the body; pickedMuscle is the chip chosen in Add exercises.
   let pickedMuscle = null,
+    homeMuscle = null,
     angle = 0;
   const wrapAngle = (a) => Math.round(((((a + 180) % 360) + 360) % 360) - 180);
   const angleName = (a) =>
@@ -485,7 +488,7 @@
   function drawBody() {
     $("muscle-figure").innerHTML = BodyMap.figure(
       muscleLevels(currentRoutine.exercises),
-      pickedMuscle,
+      homeMuscle,
       angle,
     );
     $("turn").value = angle;
@@ -493,7 +496,6 @@
   }
   function renderMap() {
     const levels = muscleLevels(currentRoutine.exercises);
-    drawBody();
     $("muscle-chips").innerHTML = Object.keys(MUSCLES)
       .map(
         (m) =>
@@ -519,34 +521,52 @@
       .replace(/[^a-z0-9]+/g, " ")
       .trim();
 
-  function renderExerciseResults() {
+  // Exercises your equipment allows (bodyweight first when preferred), as rows with Add / Remove.
+  function usableExercises() {
     const setup = settings();
-    const inRoutine = new Set(routineNames());
     const usable = EXERCISES.filter(
       (e) => e.main.length && owns(setup.gear, e.needs),
     );
     if (setup.focus) usable.sort((a, b) => a.needs.length - b.needs.length);
-    const rows = (list) =>
-      `<ol class="plan editor-plan">${list
-        .map((e) => {
-          const name = M.variation(e).name,
-            added = inRoutine.has(e.name);
-          return `<li class="plan-row">${exerciseButton(e, "standard")}<button type="button" class="row-action add-button${added ? " is-added" : ""}" data-action="toggle-exercise" data-exercise="${esc(e.name)}" aria-label="${added ? "Remove" : "Add"} ${esc(name)}">${added ? "Remove" : "Add"}</button></li>`;
-        })
-        .join("")}</ol>`;
+    return usable;
+  }
+  function addRows(list) {
+    const inRoutine = new Set(routineNames());
+    return `<ol class="plan editor-plan">${list
+      .map((e) => {
+        const name = M.variation(e).name,
+          added = inRoutine.has(e.name);
+        return `<li class="plan-row">${exerciseButton(e, "standard")}<button type="button" class="row-action add-button${added ? " is-added" : ""}" data-action="toggle-exercise" data-exercise="${esc(e.name)}" aria-label="${added ? "Remove" : "Add"} ${esc(name)}">${added ? "Remove" : "Add"}</button></li>`;
+      })
+      .join("")}</ol>`;
+  }
+  function muscleResults(muscle) {
+    const usable = usableExercises();
+    const main = usable.filter((e) => e.main.includes(muscle));
+    const helper = usable.filter((e) => e.helper.includes(muscle));
+    return (
+      (main.length
+        ? addRows(main)
+        : '<p class="small muted">No direct exercises with your equipment.</p>') +
+      (helper.length ? `<h4>Also works this muscle</h4>${addRows(helper)}` : "")
+    );
+  }
+  function renderMusclePanel() {
+    $("muscle-panel").innerHTML = homeMuscle
+      ? `<div class="picker-results-heading"><h3 id="muscle-panel-title" tabindex="-1">${MUSCLES[homeMuscle].label}</h3><button type="button" class="text-button" data-action="close-muscle">Close</button></div>${muscleResults(homeMuscle)}`
+      : "";
+  }
+
+  function renderExerciseResults() {
+    const usable = usableExercises();
+    const rows = addRows;
     const query = searchText($("exercise-search").value);
     $("clear-muscle").hidden = !pickedMuscle;
     const title = $("exercise-results-title");
     const results = $("exercise-results");
     if (pickedMuscle) {
       title.textContent = `${MUSCLES[pickedMuscle].label} exercises`;
-      const main = usable.filter((e) => e.main.includes(pickedMuscle));
-      const helper = usable.filter((e) => e.helper.includes(pickedMuscle));
-      results.innerHTML =
-        (main.length
-          ? rows(main)
-          : '<p class="small muted">No direct exercises with your equipment.</p>') +
-        (helper.length ? `<h4>Also works this muscle</h4>${rows(helper)}` : "");
+      results.innerHTML = muscleResults(pickedMuscle);
       return;
     }
     if (!query) {
@@ -585,7 +605,6 @@
     $("routine-editor-exit").textContent = picking ? "Back" : "Done";
     if (picking) {
       $("exercise-search").value = "";
-      $("muscle-map").open = false;
       pickedMuscle = null;
       renderMap();
       renderExerciseResults();
@@ -638,11 +657,22 @@
     angle = Number($("turn").value);
     drawBody();
   });
-  $("muscle-map").addEventListener("click", (event) => {
+  $("muscle-figure").addEventListener("click", (event) => {
     if (dragged) return (dragged = false);
     const target = event.target.closest("[data-muscle]");
     if (!target) return;
-    chooseMuscle(target.dataset.muscle);
+    homeMuscle =
+      homeMuscle === target.dataset.muscle ? null : target.dataset.muscle;
+    drawBody();
+    renderMusclePanel();
+    $("muscle-panel-title")?.scrollIntoView({
+      block: "nearest",
+      behavior: "smooth",
+    });
+  });
+  $("muscle-chips").addEventListener("click", (event) => {
+    const target = event.target.closest("[data-muscle]");
+    if (target) chooseMuscle(target.dataset.muscle);
   });
   $("exercise-search").addEventListener("input", () => {
     if (pickedMuscle) {
@@ -660,6 +690,8 @@
   function renderAll() {
     renderRoutine();
     renderPrint();
+    drawBody();
+    renderMusclePanel();
     if ($("routine-dialog").open) {
       if ($("exercise-picker").hidden) renderRoutineEditor();
       else {
@@ -1171,6 +1203,12 @@
       return;
     }
     if (a === "clear-muscle") return chooseMuscle(null);
+    if (a === "close-muscle") {
+      homeMuscle = null;
+      drawBody();
+      renderMusclePanel();
+      return;
+    }
     if (a === "toggle-exercise") return toggleExercise(b);
     if (a === "reset-routine") return resetRoutine();
     if (a === "move")

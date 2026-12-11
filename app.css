@@ -170,13 +170,55 @@ main {
 .routine-layout {
   display: grid;
   gap: 20px;
+  grid-template-areas: "setup" "plan" "body";
+}
+.setup-form {
+  grid-area: setup;
+}
+.routine-plan {
+  grid-area: plan;
+}
+.body-card {
+  grid-area: body;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
 }
 @media (min-width: 721px) {
   .routine-layout {
     grid-template-columns: minmax(245px, 0.75fr) minmax(0, 1.25fr);
-    gap: 36px;
+    grid-template-areas: "setup plan" "body plan";
+    grid-template-rows: auto 1fr;
+    gap: 20px 36px;
     align-items: start;
   }
+}
+.map-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.map-header h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.map-header p,
+.map-help {
+  margin: 0;
+  text-align: center;
+}
+.map-header p {
+  text-align: right;
+}
+.picker-label {
+  margin: 12px 0 6px;
+}
+#muscle-panel h3 {
+  margin: 0;
+  font-size: 1rem;
 }
 #muscle-figure {
   cursor: grab;
@@ -186,7 +228,7 @@ main {
 .body-map {
   display: block;
   width: 100%;
-  max-width: 116px;
+  max-width: 170px;
   margin: 8px auto 4px;
 }
 .body-part {
@@ -513,9 +555,6 @@ details[open] > summary .disclosure-symbol::before {
 .coverage-details p {
   margin-bottom: 6px;
 }
-.map-help {
-  margin-bottom: 2px;
-}
 .picker-results-heading {
   display: flex;
   align-items: center;
@@ -527,7 +566,8 @@ details[open] > summary .disclosure-symbol::before {
 .picker-results-heading h3 {
   margin: 0;
 }
-#exercise-results h4 {
+#exercise-results h4,
+#muscle-panel h4 {
   margin: 12px 0 4px;
   color: var(--muted);
   font-size: 0.875rem;

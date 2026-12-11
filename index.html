@@ -119,6 +119,29 @@
             Your unfinished workout uses the plan you started with.
           </p>
         </section>
+        <section id="body-card" class="body-card" aria-labelledby="body-title">
+          <header class="map-header">
+            <h2 id="body-title">Your muscles</h2>
+            <p class="small muted">Drag to turn · tap a muscle</p>
+          </header>
+          <div id="muscle-figure"></div>
+          <label class="turn">
+            <span>Turn</span>
+            <input
+              type="range"
+              id="turn"
+              min="-180"
+              max="180"
+              step="5"
+              value="0"
+            />
+            <output id="turn-label" for="turn">Front</output>
+          </label>
+          <p class="small muted map-help">
+            Bright: trained directly. Faint: helps. Outline: not yet.
+          </p>
+          <div id="muscle-panel"></div>
+        </section>
       </div>
       <section id="print-plan" aria-label="Printable routine"></section>
     </main>
@@ -179,37 +202,13 @@
               autocomplete="off"
             />
           </label>
-          <details id="muscle-map" class="setup-group">
-            <summary>
-              Browse by muscle<span
-                class="disclosure-symbol"
-                aria-hidden="true"
-              ></span>
-            </summary>
-            <p class="small muted map-help">
-              Turn the body and choose a muscle. Bright areas are trained
-              directly, shaded areas support the movement.
-            </p>
-            <div id="muscle-figure"></div>
-            <label class="turn">
-              <span>Turn</span>
-              <input
-                type="range"
-                id="turn"
-                min="-180"
-                max="180"
-                step="5"
-                value="0"
-              />
-              <output id="turn-label" for="turn">Front</output>
-            </label>
-            <div
-              id="muscle-chips"
-              class="muscle-chips"
-              role="group"
-              aria-label="Muscles"
-            ></div>
-          </details>
+          <p class="small muted picker-label">Or choose a muscle</p>
+          <div
+            id="muscle-chips"
+            class="muscle-chips"
+            role="group"
+            aria-label="Muscles"
+          ></div>
           <div class="picker-results-heading">
             <h3 id="exercise-results-title" tabindex="-1">
               Suggested exercises
