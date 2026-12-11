@@ -153,6 +153,10 @@ const everywhere = new Set([0, 45, 90, 135, 180, -135, -90, -45].flatMap(a => [.
 assert.deepStrictEqual([...everywhere].sort(), Object.keys(MUSCLES).sort());
 assert.ok(drawnAt(0).has('chest') && !drawnAt(0).has('upper-back'));
 assert.ok(drawnAt(180).has('upper-back') && !drawnAt(180).has('chest'));
+assert.strictEqual((BodyMap.figure({}, null, 0).match(/<circle/g) || []).length, 2);
+for (const side of [-90, 90])
+  assert.strictEqual((BodyMap.figure({}, null, side).match(/<circle/g) || []).length, 1);
+assert.ok(!BodyMap.figure({}, null, 180).includes('class="body-face"'));
 for (let a = -180; a <= 180; a += 15) assert.ok(!/NaN|undefined/.test(BodyMap.figure({ chest: 2 }, 'chest', a)), `angle ${a}`);
 
 // your own routine: starts from the suggestion, keeps your order, drops junk, skips moves needing missing gear
@@ -165,6 +169,18 @@ assert.strictEqual(mine.minutes, minutesOf(['Squat', 'Calf raise'], 2));
 assert.deepStrictEqual(buildRoutine(['Pull-up'], ['bar'], 'new', false).exercises.map(e => e.name), ['Pull-up']);
 assert.deepStrictEqual(buildRoutine([], [], 'new', true).exercises.map(e => e.name), ['Stand on one leg', 'Walk backward']);
 assert.throws(() => buildRoutine([], [], 'expert', false));
+
+// Catalog additions stay available in custom routines when their gear is selected.
+const basicMoves = ['Wall push-up', 'Kneeling push-up', 'Split squat', 'Step-up', 'Lateral lunge'];
+const gearMoves = ['Kettlebell deadlift', 'Bent-over dumbbell row', 'Seated band row', 'Single-arm overhead press'];
+const customMoves = [...basicMoves, ...gearMoves];
+const withoutGear = buildRoutine(customMoves, [], 'new', false);
+assert.deepStrictEqual(withoutGear.exercises.map(e => e.name), basicMoves);
+assert.deepStrictEqual(withoutGear.missing.map(e => e.name), gearMoves);
+const withGear = buildRoutine(customMoves, ['dumbbells', 'kettlebell', 'bands'], 'some', false);
+assert.deepStrictEqual(withGear.exercises.map(e => e.name), customMoves);
+assert.strictEqual(withGear.exercises.find(e => e.name === 'Step-up').dose, '2 sets of 8–12 reps each leg');
+
 // reordering swaps with the neighbour you can see; hidden names (waiting for gear) stay put; ends don't move
 const order = ['Squat', 'Pull-up', 'Push-up', 'Plank'], shownNow = ['Squat', 'Push-up', 'Plank'];
 assert.deepStrictEqual(moveInRoutine(order, shownNow, 'Push-up', -1), ['Push-up', 'Pull-up', 'Squat', 'Plank']);

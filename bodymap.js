@@ -10,7 +10,15 @@ const BodyMap = (() => {
   const f = (n) => +n.toFixed(1);
   const parts = [];
   const part = (p) => (parts.push(p), p);
-  part({ x: 0, z: 0, y1: 4, y2: 28, rx: 10.5, rz: 11, round: true }); // head
+  const head = part({
+    x: 0,
+    z: 0,
+    y1: 4,
+    y2: 28,
+    rx: 10.5,
+    rz: 11,
+    round: true,
+  });
   part({ x: 0, z: 0, y1: 24, y2: 40, rx: 5.5, rz: 5.5 }); // neck
   const torso = part({
     x: 0,
@@ -94,6 +102,32 @@ const BodyMap = (() => {
     patch("calves", shin, PI, 200, 17, 6);
   }
 
+  function face(project, turn) {
+    const facing = Math.cos(turn);
+    if (facing <= -0.1) return "";
+
+    // Place the marks on the rounded front of the head. The nose projects past it in profile.
+    const point = (phi, y, lift = 0) => {
+      const height = (2 * y - head.y1 - head.y2) / (head.y2 - head.y1);
+      const radius = Math.sqrt(1 - height ** 2);
+      const [x] = project(
+        head.rx * radius * Math.sin(phi),
+        head.rz * radius * Math.cos(phi) + lift,
+      );
+      return f(x);
+    };
+    const eyes = [-0.46, 0.46]
+      .filter((phi) => Math.cos(phi + turn) > 0.15)
+      .map((phi) => `<circle cx="${point(phi, 12)}" cy="12" r="1.25"/>`)
+      .join("");
+    const nose = `<path d="M${point(0, 14)} 14L${point(0, 17, 4.7)} 17L${point(0, 18)} 18"/>`;
+    const mouth =
+      facing > 0.28
+        ? `<path d="M${point(-0.28, 21)} 21L${point(0.28, 21)} 21"/>`
+        : "";
+    return `<g class="body-face" opacity="${f(Math.min(1, (facing + 0.1) * 10))}">${eyes}${nose}${mouth}</g>`;
+  }
+
   // levels: { muscle: 1 helper | 2 main } from the routine; angle in degrees, 0 = front, 180 = back.
   function figure(levels, picked, angle = 0) {
     const t = (angle * PI) / 180,
@@ -127,7 +161,7 @@ const BodyMap = (() => {
       ]);
     }
     items.sort((a, b) => a[0] - b[0]);
-    return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${items.map((i) => i[1]).join("")}</svg>`;
+    return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${items.map((i) => i[1]).join("")}${face(project, t)}</svg>`;
   }
   return { figure };
 })();

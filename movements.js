@@ -15,6 +15,43 @@ const Movements = (() => {
       "Goblet squat",
       "Heavier goblet squat",
     ],
+    "Wall push-up": [
+      "Close-stance wall push-up",
+      "Wall push-up",
+      "Long-stance wall push-up",
+    ],
+    "Kneeling push-up": [
+      "Short-range kneeling push-up",
+      "Kneeling push-up",
+      "Paused kneeling push-up",
+    ],
+    "Split squat": ["Shallow split squat", "Split squat", "Paused split squat"],
+    "Step-up": ["Supported low step-up", "Step-up", "Paused step-up"],
+    "Lateral lunge": [
+      "Shallow lateral lunge",
+      "Lateral lunge",
+      "Paused lateral lunge",
+    ],
+    "Kettlebell deadlift": [
+      "Lighter kettlebell deadlift",
+      "Kettlebell deadlift",
+      "Heavier kettlebell deadlift",
+    ],
+    "Bent-over dumbbell row": [
+      "Lighter bent-over dumbbell row",
+      "Bent-over dumbbell row",
+      "Paused bent-over dumbbell row",
+    ],
+    "Seated band row": [
+      "Light-tension seated band row",
+      "Seated band row",
+      "Paused seated band row",
+    ],
+    "Single-arm overhead press": [
+      "Seated single-arm overhead press",
+      "Single-arm overhead press",
+      "Heavier single-arm overhead press",
+    ],
     "Band squat": ["Bodyweight squat", "Band squat", "Stronger-band squat"],
     "Bulgarian split squat": [
       "Split squat",
@@ -326,8 +363,18 @@ const Movements = (() => {
     ...e,
     side: variation(e, version).side,
   });
+  const dedicatedPoses = {
+    "Wall push-up": "wallPush",
+    "Kneeling push-up": "kneelingPush",
+    "Split squat": "splitSquat",
+    "Step-up": "stepUp",
+    "Lateral lunge": "lateralLunge",
+    "Kettlebell deadlift": "kettlebellDeadlift",
+    "Seated band row": "seatedRow",
+  };
   function family(e) {
     const n = e.name;
+    if (Object.hasOwn(dedicatedPoses, n)) return dedicatedPoses[n];
     if (/Pike/.test(n)) return "pike";
     if (/swing/.test(n)) return "hinge";
     if (/Calf/.test(n)) return "calf";
@@ -388,6 +435,58 @@ const Movements = (() => {
     push: [
       [50, 75, 65, 88, 117, 108, 65, 109, 65, 135, 145, 121, 172, 135],
       [45, 103, 62, 115, 117, 124, 83, 123, 65, 135, 146, 130, 172, 135],
+    ],
+    wallPush: [
+      [113, 27, 126, 45, 153, 84, 99, 51, 64, 55, 163, 110, 172, 136],
+      [77, 37, 94, 57, 132, 93, 101, 80, 64, 55, 152, 114, 172, 136],
+    ],
+    kneelingPush: [
+      [54, 82, 70, 93, 124, 113, 69, 112, 68, 137, 155, 137, 178, 127],
+      [53, 104, 70, 116, 124, 125, 88, 126, 68, 137, 155, 137, 178, 127],
+    ],
+    splitSquat: [
+      [
+        101, 24, 102, 44, 102, 84, 95, 64, 95, 84, 83, 109, 72, 136, 127, 109,
+        143, 136,
+      ],
+      [
+        92, 49, 94, 68, 99, 101, 90, 87, 90, 105, 73, 109, 72, 136, 115, 128,
+        143, 136,
+      ],
+    ],
+    stepUp: [
+      [
+        112, 27, 116, 47, 123, 83, 108, 66, 93, 77, 91, 96, 81, 115, 128, 109,
+        132, 136,
+      ],
+      [
+        79, 6, 82, 25, 83, 63, 77, 45, 74, 64, 81, 90, 81, 115, 102, 89, 117,
+        114,
+      ],
+    ],
+    lateralLunge: [
+      [
+        100, 25, 100, 45, 100, 85, 79, 60, 92, 74, 127, 110, 151, 136, 73, 109,
+        49, 136,
+      ],
+      [
+        125, 44, 125, 64, 125, 96, 104, 76, 117, 83, 155, 111, 151, 136, 85,
+        115, 49, 136,
+      ],
+    ],
+    kettlebellDeadlift: [
+      [78, 59, 91, 75, 132, 96, 92, 100, 91, 122, 106, 113, 100, 136],
+      [102, 24, 105, 44, 106, 83, 96, 72, 94, 99, 102, 110, 100, 136],
+    ],
+    seatedRow: [
+      [
+        130, 46, 130, 66, 134, 130, 104, 73, 76, 83, 88, 110, 61, 136, 98, 113,
+        71, 136,
+      ],
+      [
+        130, 46, 130, 66, 134, 130, 152, 90, 124, 87, 88, 110, 61, 136, 98, 113,
+        71, 136,
+      ],
     ],
     plank: [
       [52, 77, 68, 92, 117, 111, 65, 132, 42, 132, 146, 124, 174, 135],
@@ -537,10 +636,29 @@ const Movements = (() => {
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
     );
   function scene(e, version = "standard", gear = []) {
-    const type = family(e),
+    const type =
+        e.name === "Kettlebell swing" && version === "easier"
+          ? "kettlebellDeadlift"
+          : family(e),
       v = variation(e, version),
       pair = poses[type].map((p) => [...p]);
     let equipment = "";
+    if (type === "wallPush") {
+      equipment = '<path d="M62 12V140H40"/>';
+      const stance =
+        version === "easier" ? 0.87 : version === "harder" ? 1.1 : 1;
+      for (const pose of pair)
+        for (let i = 0; i < pose.length; i += 2)
+          pose[i] = 64 + (pose[i] - 64) * stance;
+    }
+    if (type === "stepUp") equipment = '<path d="M40 140V118H110V140"/>';
+    if (type === "seatedRow") equipment = '<path d="M23 60V140"/>';
+    if (
+      version === "easier" &&
+      ["kneelingPush", "splitSquat", "lateralLunge"].includes(type)
+    ) {
+      pair[1] = pair[1].map((end, i) => (pair[0][i] + end) / 2);
+    }
     if (["pull", "knees", "hang"].includes(type))
       equipment = '<path d="M42 10H158M44 10V145M157 10V145"/>';
     if (type === "pull") {
@@ -705,19 +823,39 @@ const Movements = (() => {
     }
     const weightPoint = (p) =>
       type === "bridge" ? [p[4], p[5]] : [p[8], p[9]];
-    const bandPath = (p, i) =>
-      `M${type === "apart" ? (i ? 38 : 89) : e.name === "Band row" ? 20 : /chest/.test(e.name) ? 20 : p[12]} ${type === "apart" ? (i ? 50 : 70) : e.name === "Band row" ? 65 : /chest/.test(e.name) ? 50 : 136}L${p[8]} ${p[9]}`;
+    const weightIcon =
+      type === "kettlebellDeadlift"
+        ? '<path d="M-4 6V4a4 4 0 0 1 8 0v2"/><circle cy="10" r="5"/>'
+        : '<path d="M-11 0H11M-11-5V5M11-5V5"/>';
+    const bandPath = (p, i) => {
+      let anchor = [p[12], 136];
+      if (type === "apart") anchor = i ? [38, 50] : [89, 70];
+      else if (type === "seatedRow") anchor = [23, 83];
+      else if (e.name === "Band row") anchor = [20, 65];
+      else if (/chest/.test(e.name)) anchor = [20, 50];
+      return `M${anchor.join(" ")}L${p[8]} ${p[9]}`;
+    };
     const farArm = (i) =>
       `M100 45L${i ? 70 : 75} ${i ? 49 : 59}L${i ? 38 : 89} ${i ? 50 : 70}`;
     const weights = (p, i) => {
       const [x, y] = weightPoint(p);
       return v.loadKind === "weight"
-        ? `<g class="equipment" transform="translate(${x} ${y})"><path d="M-11 0H11M-11-5V5M11-5V5"/></g>`
+        ? `<g class="equipment" transform="translate(${x} ${y})">${weightIcon}</g>`
         : v.loadKind === "band"
           ? `<path class="band-line" d="${bandPath(p, i)}" fill="none" stroke="currentColor" stroke-width="2"/>`
           : "";
     };
-    return { type, v, pair, equipment, weightPoint, bandPath, farArm, weights };
+    return {
+      type,
+      v,
+      pair,
+      equipment,
+      weightPoint,
+      weightIcon,
+      bandPath,
+      farArm,
+      weights,
+    };
   }
   function illustration(e, version = "standard", gear = [], compact = false) {
     const { type, v, pair, equipment, farArm, weights } = scene(
@@ -755,11 +893,16 @@ const Movements = (() => {
   }
   function motion(e, version = "standard", gear = []) {
     if (!hasMotion(e)) return illustration(e, version, gear);
-    const { type, v, pair, equipment, weightPoint, bandPath, farArm } = scene(
-        e,
-        version,
-        gear,
-      ),
+    const {
+        type,
+        v,
+        pair,
+        equipment,
+        weightPoint,
+        weightIcon,
+        bandPath,
+        farArm,
+      } = scene(e, version, gear),
       [a, b] = pair,
       { seconds, keyTimes } = timing(e, version);
     const animate = (attribute, first, last, tag = "animate", extra = "") =>
@@ -773,7 +916,7 @@ const Movements = (() => {
       <g transform="translate(10 6)"><path class="ground" d="M15 140H195"/><g class="equipment">${equipment}</g><g class="figure">
       ${path("far-limb", (p) => `M${p[4]} ${p[5]}L${p[14] ?? p[10] + 13} ${p[15] ?? p[11]}L${p[16] ?? p[12] + 13} ${p[17] ?? p[13]}`)}
       ${type === "apart" ? path("far-limb", (_, i) => farArm(i)) : ""}${path("", neckPath)}${path("torso", (p) => `M${p[2]} ${p[3]}L${p[4]} ${p[5]}`)}${path("", (p) => `M${p[2]} ${p[3]}L${p[6]} ${p[7]}L${p[8]} ${p[9]}M${p[4]} ${p[5]}L${p[10]} ${p[11]}L${p[12]} ${p[13]}`)}${circle("head", 0, 10.5)}${[2, 4, 6, 10].map((i) => circle("joint", i, 2.6)).join("")}</g>
-      ${v.loadKind === "weight" ? `<g class="equipment" transform="translate(${wx} ${wy})"><path d="M-11 0H11M-11-5V5M11-5V5"/>${animate("transform", `${wx} ${wy}`, weightPoint(b).join(" "), "animateTransform", 'type="translate"')}</g>` : v.loadKind === "band" ? path("band-line", bandPath) : ""}</g></svg>`;
+      ${v.loadKind === "weight" ? `<g class="equipment" transform="translate(${wx} ${wy})">${weightIcon}${animate("transform", `${wx} ${wy}`, weightPoint(b).join(" "), "animateTransform", 'type="translate"')}</g>` : v.loadKind === "band" ? path("band-line", bandPath) : ""}</g></svg>`;
   }
   return {
     names,

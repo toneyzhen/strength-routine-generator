@@ -45,6 +45,13 @@ const TARGETS = {
   'Pallof press': 'obliques abs', 'Side plank': 'obliques | abs shoulders', 'Superman': 'lower-back glutes | upper-back',
   'Calf raise': 'calves', 'Biceps curl': 'biceps | forearms', 'Band curl': 'biceps | forearms', 'Backpack curl': 'biceps | forearms',
   'Triceps extension': 'triceps', 'Farmer carry': 'forearms | upper-back abs', 'Dead hang': 'forearms lats | shoulders',
+  'Wall push-up': 'chest triceps | shoulders abs', 'Kneeling push-up': 'chest triceps | shoulders abs',
+  'Split squat': 'quads glutes | hamstrings abs', 'Step-up': 'quads glutes | hamstrings calves',
+  'Lateral lunge': 'quads glutes | hamstrings',
+  'Kettlebell deadlift': 'glutes hamstrings | quads lower-back forearms',
+  'Bent-over dumbbell row': 'lats upper-back | biceps forearms lower-back',
+  'Seated band row': 'lats upper-back | biceps forearms',
+  'Single-arm overhead press': 'shoulders triceps | abs obliques',
   'Stand on one leg': '', 'Walk backward': '', // balance practice, not muscle work
 };
 
@@ -181,8 +188,26 @@ const SESSIONS = {
   ],
 };
 
-// Not in any session slot: shown on the muscle map so every muscle has a main exercise.
+// Exercises you can add from the muscle map, outside the suggested sessions.
 const EXTRAS = [
+  ex('Wall push-up', 'Place your hands on a wall at chest height. Step your feet back, keep your body straight, and bend your elbows to bring your chest toward the wall. Press away.',
+    { easier: 'Stand closer to the wall.', harder: 'Step a little farther from the wall.' }),
+  ex('Kneeling push-up', 'Start with hands under your shoulders and knees on the floor. Keep a straight line from shoulders to knees. Lower your chest, then press up.',
+    { easier: 'Lower partway.', harder: 'Pause for 2 seconds near the floor.' }),
+  ex('Split squat', 'Stand with one foot forward and your back heel lifted. Keep both feet in place as you bend both knees and lower straight down. Stand back up, then switch legs after your set.',
+    { easier: 'Lower partway.', harder: 'Pause for 2 seconds at the bottom.', side: 'leg' }),
+  ex('Step-up', 'Place your whole foot on a low, sturdy stair. Press through that foot to step up, then lower the trailing foot back to the floor with control. Switch legs after your set.',
+    { easier: 'Use a lower step and hold a railing.', harder: 'Pause for 2 seconds at the top.', side: 'leg' }),
+  ex('Lateral lunge', 'Start with feet wide and toes pointing forward. Bend one knee and sit your hips back over that foot while keeping the other leg straight. Return to the middle and switch sides.',
+    { easier: 'Bend your knee less.', harder: 'Pause for 2 seconds at the bottom.', side: 'leg' }),
+  ex('Kettlebell deadlift', 'Stand with the kettlebell between your feet. Bend at your hips and knees to grip it with both hands. Stand tall, then lower it back to the floor under control.',
+    { easier: 'Start with a lighter kettlebell.', harder: 'Use a heavier kettlebell.', needs: ['kettlebell'] }),
+  ex('Bent-over dumbbell row', 'Hold a dumbbell in each hand. Hinge forward with soft knees and a flat back. Pull both elbows back toward your hips, then slowly straighten your arms.',
+    { easier: 'Use lighter dumbbells.', harder: 'Pause for 2 seconds with your elbows back.', needs: ['dumbbells'] }),
+  ex('Seated band row', 'Sit facing a securely anchored band with your legs out in front and knees slightly bent. Pull your elbows toward your ribs, then reach forward without leaning.',
+    { easier: 'Use a lighter band.', harder: 'Pause for 2 seconds with your elbows back.', needs: ['bands'] }),
+  ex('Single-arm overhead press', 'Hold a dumbbell or kettlebell at one shoulder. Press it overhead without leaning, then lower it to your shoulder. Switch arms after your set.',
+    { easier: 'Sit down and use a lighter weight.', harder: 'Use a heavier weight.', side: 'side', needs: [WEIGHT] }),
   ex('Calf raise', 'Stand with the balls of your feet on a step, holding a counter or rail. Rise onto your toes, then lower your heels below the step.',
     { easier: 'Do it on the flat floor.', harder: 'Pause for 2 seconds at the top, or hold a backpack.' }),
   ex('Side plank', 'Lie on your side, forearm under your shoulder, feet stacked. Lift your hips so your body is straight. Hold, then switch sides.',
