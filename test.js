@@ -1,11 +1,12 @@
 // Run: node test.js
 const assert = require('assert');
-const { GROUPS, MUSCLES, EXERCISES, GEAR, LEVELS, routine, swapOptions, nextStep, readLog, logEntry, covered, owns: ownsGear } = require('./routine.js');
+const { GROUPS, MUSCLES, EXERCISES, GEAR, LEVELS, routine, suggested, buildRoutine, moveInRoutine, muscleLevels, nextStep, readLog, logEntry, covered, owns: ownsGear } = require('./routine.js');
 
 const UNIT_TEXT = { reps: /of 8–12 reps/, seconds: /hold 20–60 seconds/, steps: /of 10–20 steps/ };
 const KEYS = Object.keys(GEAR);
 // every combination of gear: 2^6 = 64
 const COMBOS = Array.from({ length: 2 ** KEYS.length }, (_, m) => KEYS.filter((_, i) => m & (1 << i)));
+const minutesOf = (names, sets) => require('./routine.js').minutes(EXERCISES.filter(e => names.includes(e.name)), sets);
 const owns = (gear, needs) => needs.every(n => [].concat(n).some(g => gear.includes(g)));
 
 for (const gear of COMBOS) {
@@ -145,31 +146,36 @@ for (const gear of [[], ...KEYS.map(k => [k])])
   for (const [key, m] of Object.entries(MUSCLES))
     assert.ok(EXERCISES.some(e => e.main.includes(key) && ownsGear(gear, e.needs)), `${m.label}: no main exercise with ${gear[0] || 'no gear'}`);
 
-// the body figure draws every muscle, and nothing else
-const figure = require('./bodymap.js').figure({}, null);
-const drawn = new Set([...figure.matchAll(/data-muscle="([^"]+)"/g)].map(m => m[1]));
-assert.deepStrictEqual([...drawn].sort(), Object.keys(MUSCLES).sort());
+// the turnable body figure: every muscle is drawn at some angle; front shows chest, back shows upper back
+const BodyMap = require('./bodymap.js');
+const drawnAt = angle => new Set([...BodyMap.figure({}, null, angle).matchAll(/data-muscle="([^"]+)"/g)].map(m => m[1]));
+const everywhere = new Set([0, 45, 90, 135, 180, -135, -90, -45].flatMap(a => [...drawnAt(a)]));
+assert.deepStrictEqual([...everywhere].sort(), Object.keys(MUSCLES).sort());
+assert.ok(drawnAt(0).has('chest') && !drawnAt(0).has('upper-back'));
+assert.ok(drawnAt(180).has('upper-back') && !drawnAt(180).has('chest'));
+for (let a = -180; a <= 180; a += 15) assert.ok(!/NaN|undefined/.test(BodyMap.figure({ chest: 2 }, 'chest', a)), `angle ${a}`);
 
-// swaps: applied in place, only when owned, not a duplicate, and the session stays full-body
-const swapped = (gear, swaps) => routine(gear, 'new', false, false, swaps)[0].exercises.map(e => e.name + (e.swapped ? '*' : ''));
-assert.deepStrictEqual(swapped([], { A0: 'Bulgarian split squat' }), ['Bulgarian split squat*', 'Push-up', 'Doorframe row', 'Glute bridge', 'Plank']);
-assert.deepStrictEqual(swapped([], { A2: 'Calf raise' }), swapped([], {}));                  // would drop the back
-assert.deepStrictEqual(swapped([], { A2: 'Pull-up' }), swapped([], {}));                     // needs a bar you don't own
-assert.ok(swapped(['bar', 'dumbbells'], { A2: 'Pull-up' }).includes('Pull-up*'));        // replaces the default row
-assert.deepStrictEqual(swapped([], { A0: 'Push-up' }), swapped([], {}));                     // already in the session
-for (const bad of ['Stand on one leg', 'nope', 'toString']) assert.deepStrictEqual(swapped([], { A0: bad }), swapped([], {}));
-assert.deepStrictEqual(swapped([], { toString: 'Squat', A9: 'Squat' }), swapped([], {}));
-// every offered option, once chosen, is applied and keeps the session full-body
-for (const gear of [[], ['dumbbells'], ['bands', 'bar'], KEYS])
-  for (const session of routine(gear, 'some', true, false))
-    for (const { slot } of session.exercises.filter(e => e.slot)) {
-      const { closest, other } = swapOptions(session, slot, gear);
-      assert.ok(closest.length, `${slot} has no close swap with ${gear}`);
-      for (const option of [...closest, ...other]) {
-        const after = routine(gear, 'some', true, false, { [slot]: option.name }).find(s => s.name === session.name);
-        assert.ok(after.exercises.some(e => e.slot === slot && e.name === option.name && e.swapped), `${option.name} in ${slot}`);
-        assert.deepStrictEqual(GROUPS.filter(g => !covered(after).has(g)), []);
-      }
-    }
+// your own routine: starts from the suggestion, keeps your order, drops junk, skips moves needing missing gear
+assert.deepStrictEqual(suggested([], 'new', false), ['Squat', 'Push-up', 'Doorframe row', 'Glute bridge', 'Plank']);
+const mine = buildRoutine(['Squat', 'Pull-up', 'Squat', 'nope', 'toString', 'Stand on one leg', 'Calf raise'], [], 'some', false);
+assert.deepStrictEqual(mine.exercises.map(e => e.name), ['Squat', 'Calf raise']);
+assert.deepStrictEqual(mine.missing.map(e => e.name), ['Pull-up']);
+assert.strictEqual(mine.exercises[1].dose, '2 sets of 8–12 reps');
+assert.strictEqual(mine.minutes, minutesOf(['Squat', 'Calf raise'], 2));
+assert.deepStrictEqual(buildRoutine(['Pull-up'], ['bar'], 'new', false).exercises.map(e => e.name), ['Pull-up']);
+assert.deepStrictEqual(buildRoutine([], [], 'new', true).exercises.map(e => e.name), ['Stand on one leg', 'Walk backward']);
+assert.throws(() => buildRoutine([], [], 'expert', false));
+// reordering swaps with the neighbour you can see; hidden names (waiting for gear) stay put; ends don't move
+const order = ['Squat', 'Pull-up', 'Push-up', 'Plank'], shownNow = ['Squat', 'Push-up', 'Plank'];
+assert.deepStrictEqual(moveInRoutine(order, shownNow, 'Push-up', -1), ['Push-up', 'Pull-up', 'Squat', 'Plank']);
+assert.deepStrictEqual(moveInRoutine(order, shownNow, 'Push-up', 1), ['Squat', 'Pull-up', 'Plank', 'Push-up']);
+assert.deepStrictEqual(moveInRoutine(order, shownNow, 'Squat', -1), order);
+assert.deepStrictEqual(moveInRoutine(order, shownNow, 'Plank', 1), order);
+assert.deepStrictEqual(moveInRoutine(order, shownNow, 'Pull-up', 1), order);
+assert.deepStrictEqual(buildRoutine(moveInRoutine(order, shownNow, 'Plank', -1), [], 'new', false).exercises.map(e => e.name), ['Squat', 'Plank', 'Push-up']);
+
+// muscle shading: main beats helper, untouched muscles are absent
+assert.deepStrictEqual(muscleLevels(mine.exercises), { hamstrings: 1, quads: 2, glutes: 2, calves: 2 });
+assert.strictEqual(muscleLevels(buildRoutine(['Doorframe row', 'One-arm row'], [], 'new', false).exercises).biceps, 1);
 
 console.log('all tests passed');

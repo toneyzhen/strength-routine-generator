@@ -1,62 +1,134 @@
-// Front and back body figure with tappable muscles. Original, schematic shapes on a 120 x 250 grid per view.
+// One body you can turn all the way around. The body is a set of upright, possibly tapered cylinders with
+// muscle patches on their surfaces; each draw projects them for the chosen angle and paints back to front.
+// Original, schematic shapes; no 3D library or model file. x: left (-) / right (+), z: front (+), y: down.
 const BodyMap = (() => {
   const base =
     typeof module !== "undefined" && module.exports
       ? require("./routine.js")
       : { MUSCLES };
-  const ell = (cx, cy, rx, ry) =>
-    `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
-  // Left shape plus its mirror image across the middle (x = 60).
-  const both = (cx, cy, rx, ry) =>
-    ell(cx, cy, rx, ry) + ell(120 - cx, cy, rx, ry);
-  const mirrored = (d) =>
-    `<path d="${d}"/><path d="${d.replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, (_, x, y) => `${120 - x} ${y}`)}"/>`;
-  const body =
-    ell(60, 16, 11, 11) +
-    '<rect x="54" y="25" width="12" height="10" rx="3"/>' +
-    '<path d="M38 38Q60 32 82 38L80 108Q60 116 40 108Z"/>' +
-    '<path d="M40 104Q60 112 80 104L82 126Q60 134 38 126Z"/>' +
-    both(31, 66, 7, 17) +
-    both(27, 100, 6, 16) +
-    both(25, 121, 5, 5) +
-    both(49, 152, 11, 28) +
-    both(48, 206, 7, 24) +
-    both(47, 234, 8, 4);
-  const views = {
-    Front: {
-      shoulders: both(34, 45, 9, 8),
-      chest: mirrored("M59 42L45 42Q40 50 43 60Q52 66 59 62Z"),
-      biceps: both(31, 68, 6, 13),
-      forearms: both(27, 100, 5.5, 14),
-      abs: '<rect x="52" y="66" width="16" height="40" rx="5"/>',
-      obliques: both(45, 86, 5, 18),
-      quads: both(49, 150, 10, 25),
-    },
-    Back: {
-      "upper-back": '<path d="M46 38Q60 34 74 38L78 52L68 66L52 66L42 52Z"/>',
-      shoulders: both(34, 45, 9, 8),
-      lats: mirrored("M42 56L52 68L54 88Q46 88 42 78Z"),
-      "lower-back": '<rect x="53" y="88" width="14" height="18" rx="4"/>',
-      triceps: both(31, 66, 6, 13),
-      forearms: both(27, 100, 5.5, 14),
-      glutes: both(51, 118, 9.5, 10),
-      hamstrings: both(49, 156, 9, 22),
-      calves: both(48, 204, 6.5, 17),
-    },
-  };
-  // levels: { muscle: 0 none | 1 helper work | 2 main work } in the current routine.
-  function figure(levels, picked) {
-    const view = (name, x) =>
-      `<g transform="translate(${x} 0)"><g class="body-base">${body}</g>${Object.entries(
-        views[name],
-      )
-        .map(
-          ([m, shapes]) =>
-            `<g class="muscle m-${levels[m] || 0}${m === picked ? " is-picked" : ""}" data-muscle="${m}"><title>${base.MUSCLES[m].label}</title>${shapes}</g>`,
-        )
-        .join("")}<text x="60" y="254" text-anchor="middle">${name}</text></g>`;
-    return `<svg class="body-map" viewBox="0 0 250 260" aria-hidden="true">${view("Front", 0)}${view("Back", 130)}</svg>`;
+  const lerp = (v, k) => (Array.isArray(v) ? v[0] + (v[1] - v[0]) * k : v);
+  const f = (n) => +n.toFixed(1);
+  const parts = [];
+  const part = (p) => (parts.push(p), p);
+  part({ x: 0, z: 0, y1: 4, y2: 28, rx: 10.5, rz: 11, round: true }); // head
+  part({ x: 0, z: 0, y1: 24, y2: 40, rx: 5.5, rz: 5.5 }); // neck
+  const torso = part({
+    x: 0,
+    z: 0,
+    y1: 38,
+    y2: 106,
+    rx: [24, 18],
+    rz: [13, 11],
+  });
+  const pelvis = part({
+    x: 0,
+    z: 0,
+    y1: 100,
+    y2: 128,
+    rx: [18, 20],
+    rz: [11, 12],
+  });
+  const limbs = [-1, 1].map((s) => ({
+    s,
+    upper: part({ x: 31 * s, z: 0, y1: 40, y2: 86, rx: [8, 6], rz: [8, 6] }),
+    fore: part({
+      x: 33 * s,
+      z: 0,
+      y1: 84,
+      y2: 120,
+      rx: [6, 4.5],
+      rz: [6, 4.5],
+    }),
+    hand: part({
+      x: 33 * s,
+      z: 0,
+      y1: 118,
+      y2: 132,
+      rx: 4.5,
+      rz: 4,
+      round: true,
+    }),
+    thigh: part({
+      x: 13 * s,
+      z: 0,
+      y1: 122,
+      y2: 182,
+      rx: [9, 6.5],
+      rz: [10, 7],
+    }),
+    shin: part({ x: 13 * s, z: 0, y1: 180, y2: 234, rx: [6, 4], rz: [7, 4.5] }),
+    foot: part({
+      x: 13 * s,
+      z: 4,
+      y1: 232,
+      y2: 242,
+      rx: 5,
+      rz: 9,
+      round: true,
+    }),
+  }));
+
+  // Muscle patches: phi is the direction the patch faces around its part (0 front, PI back, +PI/2 right).
+  const patches = [];
+  const patch = (m, seg, phi, y, h, w) =>
+    patches.push({ m, seg, phi, y, h, w });
+  const PI = Math.PI;
+  for (const s of [-1, 1]) {
+    patch("chest", torso, 0.42 * s, 52, 9.5, 9);
+    patch("obliques", torso, 1.05 * s, 84, 15, 5);
+    patch("lats", torso, 2.25 * s, 74, 15, 6);
+    patch("glutes", pelvis, PI + 0.55 * s, 116, 10, 8.5);
   }
-  return { figure, views };
+  patch("abs", torso, 0, 80, 20, 7);
+  patch("upper-back", torso, PI, 54, 14, 14);
+  patch("lower-back", torso, PI, 96, 8, 7);
+  for (const { s, upper, fore, thigh, shin } of limbs) {
+    for (const phi of [0, (s * PI) / 2, PI])
+      patch("shoulders", upper, phi, 47, 7, 7);
+    patch("biceps", upper, 0, 68, 12, 5.5);
+    patch("triceps", upper, PI, 66, 13, 5.5);
+    patch("forearms", fore, 0, 101, 13, 4.5);
+    patch("forearms", fore, PI, 101, 13, 4.5);
+    patch("quads", thigh, 0, 150, 24, 7);
+    patch("hamstrings", thigh, PI, 152, 24, 6.5);
+    patch("calves", shin, PI, 200, 17, 6);
+  }
+
+  // levels: { muscle: 1 helper | 2 main } from the routine; angle in degrees, 0 = front, 180 = back.
+  function figure(levels, picked, angle = 0) {
+    const t = (angle * PI) / 180,
+      c = Math.cos(t),
+      sn = Math.sin(t);
+    const project = (x, z) => [x * c + z * sn, -x * sn + z * c];
+    const items = parts.map((p) => {
+      const [X, Z] = project(p.x, p.z);
+      const half = (y) => {
+        const k = (y - p.y1) / (p.y2 - p.y1);
+        return Math.hypot(lerp(p.rx, k) * c, lerp(p.rz, k) * sn);
+      };
+      return [
+        Z,
+        p.round
+          ? `<ellipse class="body-part" cx="${f(X)}" cy="${(p.y1 + p.y2) / 2}" rx="${f(half(p.y1))}" ry="${(p.y2 - p.y1) / 2}"/>`
+          : `<path class="body-part" d="M${f(X - half(p.y1))} ${p.y1}L${f(X + half(p.y1))} ${p.y1}L${f(X + half(p.y2))} ${p.y2}L${f(X - half(p.y2))} ${p.y2}Z"/>`,
+      ];
+    });
+    for (const q of patches) {
+      const facing = Math.cos(q.phi + t);
+      if (facing < 0.2) continue; // turned away from you
+      const k = (q.y - q.seg.y1) / (q.seg.y2 - q.seg.y1);
+      const [X, Z] = project(
+        q.seg.x + lerp(q.seg.rx, k) * Math.sin(q.phi),
+        q.seg.z + lerp(q.seg.rz, k) * Math.cos(q.phi),
+      );
+      items.push([
+        Z,
+        `<ellipse class="muscle m-${levels[q.m] || 0}${q.m === picked ? " is-picked" : ""}" data-muscle="${q.m}" cx="${f(X)}" cy="${q.y}" rx="${f(q.w * facing)}" ry="${q.h}"><title>${base.MUSCLES[q.m].label}</title></ellipse>`,
+      ]);
+    }
+    items.sort((a, b) => a[0] - b[0]);
+    return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${items.map((i) => i[1]).join("")}</svg>`;
+  }
+  return { figure };
 })();
 if (typeof module !== "undefined") module.exports = BodyMap;

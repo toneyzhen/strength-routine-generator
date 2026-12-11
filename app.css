@@ -180,29 +180,63 @@ main {
 }
 .muscle-map {
   grid-area: map;
-  border-bottom: 1px solid var(--line);
+  min-width: 0;
 }
 @media (min-width: 721px) {
   .routine-layout {
-    grid-template-columns: minmax(245px, 0.75fr) minmax(0, 1.25fr);
-    grid-template-areas: "setup plan" "map plan";
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+    grid-template-areas: "setup map" "plan map";
     grid-template-rows: auto 1fr;
-    gap: 0 36px;
+    gap: 20px 36px;
     align-items: start;
   }
+}
+.map-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.map-header h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.map-header p {
+  margin: 0;
+}
+#muscle-figure {
+  cursor: grab;
+  touch-action: pan-y; /* vertical swipes scroll the page; sideways drags turn the body */
+  user-select: none;
 }
 .body-map {
   display: block;
   width: 100%;
-  max-width: 300px;
-  margin: 0 auto 8px;
+  max-width: min(200px, 60vw);
+  margin: 8px auto 4px;
 }
-.body-base {
+.body-part {
   fill: var(--line);
+  stroke: var(--line);
+  stroke-width: 5;
+  stroke-linejoin: round;
 }
-.body-map text {
-  fill: var(--muted);
-  font-size: 9px;
+.turn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 320px;
+  margin: 0 auto 12px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.turn input {
+  flex: 1;
+  accent-color: var(--lime);
+}
+.turn output {
+  min-width: 3.5em;
+  text-align: right;
 }
 .muscle {
   cursor: pointer;
@@ -325,12 +359,6 @@ details[open] > summary .disclosure-symbol::before {
 .setup-content fieldset {
   margin: 0;
 }
-#equipment-feedback {
-  margin: 0;
-}
-#equipment-feedback:not(:empty) {
-  margin-top: 8px;
-}
 .setup-content .check {
   margin: 0;
 }
@@ -343,11 +371,6 @@ details[open] > summary .disclosure-symbol::before {
       fill 0.2s,
       stroke 0.2s;
   }
-}
-.session-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 12px;
 }
 .session-card {
   min-width: 0;
@@ -372,17 +395,10 @@ details[open] > summary .disclosure-symbol::before {
   color: var(--muted);
   font-size: 0.8125rem;
 }
-.next-badge {
-  color: var(--lime);
-  font-weight: 600;
-}
 .plan {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.choices label.idle span {
-  opacity: 0.45;
 }
 .plan-row {
   display: flex;
@@ -394,25 +410,49 @@ details[open] > summary .disclosure-symbol::before {
   flex: 1;
   min-width: 0;
 }
-.plan-row .swap-button {
+.plan-row .row-action {
   flex-shrink: 0;
-  width: 36px;
-  min-height: 36px;
-  padding: 0;
+  width: auto;
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 8px;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font-size: 1rem;
+  font-size: 1.125rem;
 }
-.plan-row .swap-button:hover,
-.plan-row .swap-button.is-swapped {
+.plan-row .row-action:hover {
   color: var(--lime);
 }
-#swap-content h3 {
-  margin: 14px 0 2px;
-  color: var(--muted);
+.plan-row .row-action.move {
+  min-width: 28px;
+  padding: 0;
+  font-size: 1rem;
+}
+.plan-row .row-action:disabled {
+  opacity: 0.25;
+}
+.plan-row .add-button {
+  border: 1px solid var(--lime);
+  color: var(--lime);
   font-size: 0.8125rem;
   font-weight: 600;
+}
+.plan-row .add-button.is-added {
+  border-color: var(--line);
+  color: var(--muted);
+}
+.plan-row.is-missing .plan-movement,
+.plan-row.is-missing .plan-dose {
+  color: var(--muted);
+}
+#routine-gaps {
+  margin: 8px 0 0;
+}
+.reset-routine {
+  display: block;
+  margin: 8px auto 0;
 }
 .plan-row button {
   display: grid;

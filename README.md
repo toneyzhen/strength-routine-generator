@@ -2,11 +2,11 @@
 
 A strength routine generator focused on starting and finishing a workout. Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/).
 
-Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear. **Training preferences** contains bodyweight preference, balance practice, and weight units. Both sessions show side by side with sets and reps (for example `2×8–12/leg`), and the one you didn't do last is marked **Up next**. Every equipment toggle changes at least one exercise; with bodyweight preferred, the weights you own are dimmed and listed as not used. Select an exercise to see its movement guide.
+Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear. **Training preferences** contains bodyweight preference, balance practice, and weight units.
 
-**Swap** (⇄ on any exercise row) lists replacements your equipment allows: **Same muscles** first, then **Other options**, including the map-only exercises. Every option keeps that session full-body. Swaps are saved in this browser; a swap whose gear you turn off pauses until the gear is back, and **Back to …** restores the default. An unfinished workout keeps the plan it started with.
+**Your routine** is one list you do twice a week. It starts as a suggested full-body routine for your equipment, with sets and reps such as `2×8–12/leg`. Change the order with **↑** and **↓** (the workout follows it) and remove an exercise with **×**. Once you add or remove anything the routine is yours: equipment changes no longer replace it, exercises needing gear you turned off show **Needs …** and are left out of the workout, and **Reset to suggested routine** brings the suggestion back. The card shows the time, how many of the 7 guideline muscle groups it covers, and which muscles aren't worked yet.
 
-**Muscle map** shows a front and back figure with 14 muscles. Muscles your routine works directly are solid, helper work is faint, and untouched muscles are outlined. Tap a muscle (or its chip below the figure) to list the exercises your equipment allows for it, main work first, marked **In A** or **In B** when they're already in your routine. Every muscle has at least one main exercise even with no equipment; nine of the 48 exercises (calf raise, side plank, superman, three curls, triceps extension, farmer carry, dead hang) aren't in the default sessions, but you can swap them in.
+**Build it by muscle** shows one body you can turn all the way around: drag sideways on it or use the **Turn** slider. Muscles your routine works directly are solid, helper work is faint, and untouched muscles are outlined. Tap a muscle (or its chip below the body) to list the exercises your equipment allows for it, main work first, each with **Add** or **Remove**. With bodyweight preferred, bodyweight exercises are listed first. Every muscle has at least one main exercise even with no equipment. The body is drawn from simple shapes turned in code; it is schematic, not anatomical.
 
 ## During a workout
 
@@ -18,11 +18,11 @@ Open `index.html` in a browser. Choose your experience and open **Equipment** to
 
 Weighted movements record **total added weight**, adding both dumbbells together when using two. Blank is unknown; 0 explicitly means no added weight. Bands can have a resistance/setup label. Progress comparisons require matching named movements, set numbers, and recorded load (kg/lb converted) or band labels. Feedback reports results rather than automatically prescribing a harder variation.
 
-**Start A** or **Start B** walks through that session set by set. Edit the last saved set from **More**, or review and correct sets in the workout recap. **About this routine** contains training notes, sources, and printing for both sessions.
+**Start workout** walks through your routine set by set. Edit the last saved set from **More**, or review and correct sets in the workout recap. **About this routine** contains training notes, sources, and printing.
 
 ## Saved data
 
-Setup, the selected session, an unfinished workout, and past results stay in this browser. Prior results are used to prefill guided workout entries and compare matching sets. An unfinished workout resumes with its original plan, even if the home exercise list has changed. Clearing browser data removes these saves.
+Setup, your routine, an unfinished workout, and past results stay in this browser. Prior results are used to prefill guided workout entries and compare matching sets. An unfinished workout resumes with its original plan, even if the home exercise list has changed. Clearing browser data removes these saves.
 
 ## Where the rules come from
 
@@ -30,7 +30,7 @@ The [Health Optimizer Exercise page](https://toneyzhen.github.io/health-optimize
 
 | Rule                                                                | In the tool                                                                                                    |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Strength work on 2 or more days a week, all major muscle groups     | Two full-body sessions; every equipment and skill combination is tested for coverage                           |
+| Strength work on 2 or more days a week, all major muscle groups     | A suggested full-body routine (tested for every equipment and skill combination); yours shows its group coverage |
 | 1 set of 8–12 reps is effective; 2 or 3 sets may be more effective  | New: 1 set; some experience: 2; train regularly: 3                                                             |
 | Work to the point where another rep would be difficult              | Effort explained in training notes; user chooses a controlled variation and load                               |
 | Increase gradually; beginners can start once weekly at light effort | Beginner note, named variations, load-aware logs, and factual comparisons; no automatic difficulty advancement |
@@ -40,10 +40,10 @@ Exercise choices, the muscles each exercise works, variation cues, schematic ill
 
 ## Development
 
-- `routine.js`: canonical exercise catalog, equipment selection, sets, doses, and muscle coverage.
+- `routine.js`: canonical exercise catalog, the suggested routine, your own routine (`buildRoutine`), sets, doses, and muscle coverage.
 - `journey.js`: shared skill-path substitutions, original workout state, timers, and legacy save validation.
 - `training.js`: current workout behavior, sequenced warm-up, holds, undo checkpoints, load-aware comparisons, recommendations, and skill statistics. Migrates the previous workout format.
-- `bodymap.js`: the original front/back figure and its 14 tappable muscle shapes.
+- `bodymap.js`: the turnable body: cylinders with 14 kinds of muscle patches, projected for any angle.
 - `movements.js`: named variations, complete cues, load/per-side metadata, and original vector movement illustrations and motion guides.
 - `index.html`, `app.css`, `app.js`: the routine page, guided workout, movement help, and current workout editor. Escape closes an open session menu first, then pauses the workout. Reduced motion and printing are supported.
 

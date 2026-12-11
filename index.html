@@ -67,7 +67,6 @@
                 <legend class="visually-hidden">Equipment you have</legend>
                 <div class="choices" id="gear"></div>
               </fieldset>
-              <p id="equipment-feedback" class="small muted" role="status"></p>
             </div>
           </details>
           <details id="training-options" class="setup-group">
@@ -93,29 +92,57 @@
             </div>
           </details>
         </form>
-        <section class="routine-plan" aria-label="Your two sessions">
-          <div id="sessions" class="session-grid"></div>
+        <section class="routine-plan" aria-labelledby="routine-heading">
+          <article class="session-card">
+            <header>
+              <h2 id="routine-heading" tabindex="-1">Your routine</h2>
+              <p id="routine-meta"></p>
+            </header>
+            <ol id="routine-list" class="plan"></ol>
+            <p id="routine-gaps" class="small muted"></p>
+            <button type="button" class="start-workout" data-action="start">
+              Start workout
+            </button>
+            <button
+              type="button"
+              class="text-button reset-routine"
+              id="reset-routine"
+              data-action="reset-routine"
+              hidden
+            >
+              Reset to suggested routine
+            </button>
+          </article>
           <p id="setup-note" class="small muted" hidden>
             Your unfinished workout uses the plan you started with.
           </p>
         </section>
-        <details id="muscle-map" class="setup-group muscle-map">
-          <summary>
-            <span>Muscle map</span>
-            <span id="muscle-summary" class="setup-summary"></span>
-            <span class="disclosure-symbol" aria-hidden="true"></span>
-          </summary>
-          <div class="setup-content">
-            <div id="muscle-figure"></div>
-            <div
-              id="muscle-chips"
-              class="muscle-chips"
-              role="group"
-              aria-label="Muscles"
-            ></div>
-            <div id="muscle-detail"></div>
-          </div>
-        </details>
+        <section id="muscle-map" class="muscle-map" aria-labelledby="map-title">
+          <header class="map-header">
+            <h2 id="map-title">Build it by muscle</h2>
+            <p id="muscle-summary" class="small muted"></p>
+          </header>
+          <div id="muscle-figure"></div>
+          <label class="turn">
+            <span>Turn</span>
+            <input
+              type="range"
+              id="turn"
+              min="-180"
+              max="180"
+              step="5"
+              value="0"
+            />
+            <output id="turn-label" for="turn">Front</output>
+          </label>
+          <div
+            id="muscle-chips"
+            class="muscle-chips"
+            role="group"
+            aria-label="Muscles"
+          ></div>
+          <div id="muscle-detail"></div>
+        </section>
       </div>
       <section id="print-plan" aria-label="Printable routine"></section>
     </main>
@@ -132,10 +159,12 @@
           <summary>Training notes & sources</summary>
           <div>
             <p>
-              These full-body sessions cover legs, hips, back, abdomen, chest,
-              shoulders and arms. The US Physical Activity Guidelines recommend
-              strength work on at least two days a week. If you're new, begin
-              with Session A once a week at light effort and build gradually.
+              The US Physical Activity Guidelines recommend strength work for
+              all major muscle groups (legs, hips, back, abdomen, chest,
+              shoulders and arms) on at least two days a week. The suggested
+              routine covers all of them; the routine card shows how many yours
+              covers. Do your routine twice a week. If you're new, begin once a
+              week at light effort and build gradually.
             </p>
             <p>
               Start with the warm-up. Rest for about 1–2 minutes between sets;
@@ -170,7 +199,7 @@
           <a href="https://toneyzhen.github.io/health-optimizer/"
             >← Health Optimizer</a
           ><button type="button" class="text-button" id="print">
-            Print both sessions ↗
+            Print your routine ↗
           </button>
           <p>
             General information, not medical advice. Stop an exercise that
@@ -196,17 +225,6 @@
           </button>
         </header>
         <div id="edit-content"></div>
-      </div>
-    </dialog>
-    <dialog id="swap-dialog" aria-labelledby="swap-title">
-      <div class="sheet">
-        <header class="sheet-header">
-          <h2 id="swap-title">Swap exercise</h2>
-          <button type="button" class="secondary" data-close="swap-dialog">
-            Cancel
-          </button>
-        </header>
-        <div id="swap-content"></div>
       </div>
     </dialog>
     <div class="toast" id="toast" role="status" hidden></div>
