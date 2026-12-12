@@ -153,9 +153,9 @@ const everywhere = new Set([0, 45, 90, 135, 180, -135, -90, -45].flatMap(a => [.
 assert.deepStrictEqual([...everywhere].sort(), Object.keys(MUSCLES).sort());
 assert.ok(drawnAt(0).has('chest') && !drawnAt(0).has('upper-back'));
 assert.ok(drawnAt(180).has('upper-back') && !drawnAt(180).has('chest'));
-assert.strictEqual((BodyMap.figure({}, null, 0).match(/<circle/g) || []).length, 2);
+assert.strictEqual((BodyMap.figure({}, null, 0).match(/body-eye/g) || []).length, 2);
 for (const side of [-90, 90])
-  assert.strictEqual((BodyMap.figure({}, null, side).match(/<circle/g) || []).length, 1);
+  assert.strictEqual((BodyMap.figure({}, null, side).match(/body-eye/g) || []).length, 1);
 assert.ok(!BodyMap.figure({}, null, 180).includes('class="body-face"'));
 // turning to a muscle's facing angle always shows it
 for (const m of Object.keys(MUSCLES)) assert.ok(drawnAt(BodyMap.facing(m)).has(m), `${m} hidden at its facing angle`);

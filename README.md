@@ -50,7 +50,7 @@ Exercise choices, the muscles each exercise works, variation cues, schematic ill
 ## Development
 
 - `routine.js`: canonical exercise catalog, the suggested routine, your own routine (`buildRoutine`), sets, doses, and muscle coverage.
-- `bodymap.js`: the turnable body: shaped, shaded parts with 14 kinds of muscles drawn on their surfaces, projected for any angle.
+- `bodymap.js`: the turnable body: shaped, shaded parts with 14 kinds of muscles drawn on their surfaces, plus a face, ears and hair, projected for any angle.
 - `movements.js`: named variations, complete cues, and original vector movement illustrations and motion guides.
 - `index.html`, `app.css`, `app.js`: the routine page, routine editor, movement guide, and workout timer. Reduced motion and printing are supported.
 

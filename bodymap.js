@@ -19,16 +19,26 @@ const BodyMap = (() => {
   const f = (n) => +n.toFixed(1);
   const parts = [];
   const part = (p) => (parts.push(p), p);
-  part({ x: 0, z: 0, y1: 24, y2: 40, rx: [5.5, 6.5], rz: [5.5, 6] }); // neck, listed first so the head covers it
+  part({ x: 0, z: 0, y1: 24, y2: 40, rx: [5.5, 7.5], rz: [5.5, 6] }); // neck, listed first so the head covers it
+  // Skull widest at the temples, narrowing to a jaw and chin that sit forward.
   const head = part({
     x: 0,
-    z: 0,
-    y1: 4,
+    z: [-1, -0.5, 0, 0.5, 1.2, 2],
+    y1: 5.5,
     y2: 28,
-    rx: 9.5,
-    rz: 11,
-    round: true,
+    rx: [5, 9, 9.5, 8.8, 6.8, 3.5],
+    rz: [6, 10, 10.5, 10, 8.5, 5.5],
   });
+  for (const s of [-1, 1])
+    part({
+      x: 9 * s,
+      z: -0.5,
+      y1: 14,
+      y2: 20.5,
+      rx: 1.3,
+      rz: 2.6,
+      round: true,
+    }); // ears
   const torso = part({
     x: 0,
     z: [-1, 0, 1, 0.5, 0, 0, -0.5, -0.5],
@@ -137,26 +147,53 @@ const BodyMap = (() => {
     const facing = Math.cos(turn);
     if (facing <= -0.1) return "";
 
-    // Place the marks on the rounded front of the head. The nose projects past it in profile.
+    // Place the marks on the front of the head. The nose projects past it in profile.
     const point = (phi, y, lift = 0) => {
-      const height = (2 * y - head.y1 - head.y2) / (head.y2 - head.y1);
-      const radius = Math.sqrt(1 - height ** 2);
-      const [x] = project(
-        head.rx * radius * Math.sin(phi),
-        head.rz * radius * Math.cos(phi) + lift,
-      );
-      return f(x);
+      const [x, z] = surface(head, phi, y);
+      return f(project(x + lift * Math.sin(phi), z + lift * Math.cos(phi))[0]);
     };
-    const eyes = [-0.46, 0.46]
+    const features = [-0.42, 0.42]
       .filter((phi) => Math.cos(phi + turn) > 0.15)
-      .map((phi) => `<circle cx="${point(phi, 12)}" cy="12" r="1.25"/>`)
+      .map((phi) => {
+        const side = Math.sign(phi);
+        const eye = `<ellipse class="body-eye" cx="${point(phi, 15)}" cy="15" rx="${f(1.5 * Math.cos(phi + turn))}" ry="0.75"/>`;
+        const brow = `<path d="M${point(phi - 0.22 * side, 13.3)} 13.3Q${point(phi, 12.4)} 12.4 ${point(phi + 0.26 * side, 13)} 13"/>`;
+        return eye + brow;
+      })
       .join("");
-    const nose = `<path d="M${point(0, 14)} 14L${point(0, 17, 4.7)} 17L${point(0, 18)} 18"/>`;
+    const nose = `<path d="M${point(0, 15.5, 0.6)} 15.5L${point(0, 19.4, 2.4)} 19.4Q${point(0, 20.4, 1.4)} 20.6 ${point(0.12, 20.2)} 20.2"/>`;
     const mouth =
       facing > 0.28
-        ? `<path d="M${point(-0.28, 21)} 21L${point(0.28, 21)} 21"/>`
+        ? `<path d="M${point(-0.3, 23)} 23Q${point(0, 23.7, 0.6)} 23.7 ${point(0.3, 23)} 23"/>`
         : "";
-    return `<g class="body-face" opacity="${f(Math.min(1, (facing + 0.1) * 10))}">${eyes}${nose}${mouth}</g>`;
+    return `<g class="body-face" opacity="${f(Math.min(1, (facing + 0.1) * 10))}">${features}${nose}${mouth}</g>`;
+  }
+
+  // Hair: the skull above a hairline that sits on the forehead, clears the ears and drops to the nape.
+  // Its top follows a shape a little fuller than the skull.
+  const hair = { x: 0, z: -1, y1: 1.8, y2: 24, rx: 10.1, rz: 11.6 };
+  const hairline = (phi) => {
+    const a = Math.abs(Math.atan2(Math.sin(phi), Math.cos(phi)));
+    const back = Math.min(1, Math.max(0, (a - 1.75) / 0.8)); // 0 above the ear, 1 across the back
+    return (
+      8.6 + 1.9 * Math.min(a, 1.5) ** 2 + (6.5 * (1 - Math.cos(back * PI))) / 2
+    );
+  };
+  function hairPath(project, turn) {
+    // The hairline across the half of the head facing you, left edge to right edge.
+    const line = Array.from({ length: 25 }, (_, i) => {
+      const phi = -PI / 2 + (PI * i) / 24 - turn,
+        y = hairline(phi);
+      return [project(...surface(head, phi, y))[0], y];
+    });
+    const hx = project(hair.x, hair.z)[0],
+      hy = (hair.y1 + hair.y2) / 2,
+      hry = (hair.y2 - hair.y1) / 2,
+      hrx = Math.hypot(hair.rx * Math.cos(turn), hair.rz * Math.sin(turn));
+    const edge = (y) => hrx * Math.sqrt(Math.max(0, 1 - ((y - hy) / hry) ** 2));
+    const yL = line[0][1],
+      yR = line[24][1];
+    return `<path class="body-hair" d="M${line.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}L${f(hx + edge(yR))} ${f(yR)}A${f(hrx)} ${hry} 0 ${(yL + yR) / 2 > hy ? 1 : 0} 0 ${f(hx - edge(yL))} ${f(yL)}Z"/>`;
   }
 
   // Lit from the front: parts darken toward their edges, wherever the body is turned.
@@ -226,7 +263,7 @@ const BodyMap = (() => {
       ]);
     }
     items.sort((a, b) => a[0] - b[0]);
-    return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${defs}${items.map((i) => i[1]).join("")}${face(project, t)}</svg>`;
+    return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${defs}${items.map((i) => i[1]).join("")}${hairPath(project, t)}${face(project, t)}</svg>`;
   }
   // Angle (degrees) that turns a muscle toward you, from the first patch drawn for it.
   function facing(m) {

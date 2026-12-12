@@ -322,14 +322,19 @@ main {
 .shade-light {
   stop-color: #4d5b46;
 }
+.body-hair {
+  fill: #3e3329;
+  stroke: #2b231c;
+  stroke-width: 0.6;
+}
 .body-face {
-  fill: var(--ink);
+  fill: #1a2117;
   pointer-events: none;
 }
 .body-face path {
   fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.4;
+  stroke: #1a2117;
+  stroke-width: 0.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
