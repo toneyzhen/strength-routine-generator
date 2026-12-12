@@ -76,32 +76,34 @@
           </details>
         </form>
         <section class="routine-plan" aria-label="Current routine">
-          <article class="session-card">
-            <p id="routine-meta" class="small muted"></p>
-            <div class="routine-actions">
-              <button type="button" class="start-workout" data-action="start">
-                Start workout
-              </button>
+          <article class="session-card routine-card">
+            <div class="routine-card-header">
+              <p id="routine-meta"></p>
               <button
                 type="button"
-                class="secondary"
+                class="text-button"
                 data-action="open-routine-editor"
               >
-                Edit routine
+                Edit
               </button>
             </div>
             <ol id="routine-list" class="plan home-plan"></ol>
             <p id="routine-note" class="small muted" hidden></p>
+            <button type="button" class="start-workout" data-action="start">
+              Start workout
+            </button>
           </article>
           <p id="setup-note" class="small muted" hidden>
             Your unfinished workout uses the plan you started with.
           </p>
         </section>
-        <section id="body-card" class="body-card" aria-labelledby="body-title">
-          <header class="map-header">
-            <h2 id="body-title">Your muscles</h2>
-            <p class="small muted">Drag to turn · tap a muscle</p>
-          </header>
+        <details id="body-card" class="body-card">
+          <summary>
+            <span>View muscle coverage</span>
+            <span id="coverage-count" class="setup-summary"></span>
+            <span class="disclosure-symbol" aria-hidden="true"></span>
+          </summary>
+          <p class="small muted map-tip">Drag to turn · tap a muscle</p>
           <div id="muscle-figure"></div>
           <label class="turn">
             <span>Turn</span>
@@ -121,7 +123,7 @@
             <li><span class="swatch none"></span>Not yet</li>
           </ul>
           <div id="muscle-panel"></div>
-        </section>
+        </details>
       </div>
       <section id="print-plan" aria-label="Printable routine"></section>
     </main>
@@ -149,27 +151,38 @@
           id="routine-editor-panel"
           aria-label="Exercises in your routine"
         >
+          <div class="editor-list-header">
+            <p class="small muted">Tap a name to see how it's done.</p>
+            <button
+              type="button"
+              class="text-button"
+              id="reorder-toggle"
+              data-action="reorder-toggle"
+            >
+              Reorder
+            </button>
+          </div>
+          <ol id="edit-routine-list" class="plan editor-plan"></ol>
           <button
             type="button"
-            class="add-exercises"
+            class="secondary add-exercises"
             data-action="add-exercises"
           >
             Add exercises
           </button>
-          <ol id="edit-routine-list" class="plan editor-plan"></ol>
-          <section
-            id="suggestions"
-            class="suggestions"
-            aria-labelledby="suggestions-title"
-            hidden
-          >
-            <h3 id="suggestions-title">Suggestions</h3>
-            <ul id="suggestion-list" class="suggestion-list"></ul>
-          </section>
           <details class="coverage-details">
             <summary>Muscle coverage</summary>
             <p id="coverage-summary" class="small muted"></p>
             <p id="routine-gaps" class="small muted"></p>
+            <section
+              id="suggestions"
+              class="suggestions"
+              aria-labelledby="suggestions-title"
+              hidden
+            >
+              <h3 id="suggestions-title">Ideas</h3>
+              <ul id="suggestion-list" class="suggestion-list"></ul>
+            </section>
           </details>
           <button
             type="button"

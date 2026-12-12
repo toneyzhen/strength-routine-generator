@@ -46,7 +46,8 @@
     )
     .join("");
   const gearBoxes = [...$("gear").querySelectorAll("input")];
-  let customNames = null; // your own routine, once you add or remove an exercise
+  let customNames = null, // your own routine, once you add or remove an exercise
+    versions = {}; // { exercise name: "easier" | "harder" }; standard when absent
   try {
     const s = JSON.parse(read("strength-routine"));
     if (s && Object.hasOwn(LEVELS, s.level)) {
@@ -57,13 +58,18 @@
       $("level").value = s.level;
       if (Array.isArray(s.routine))
         customNames = s.routine.filter((n) => typeof n === "string");
+      for (const [name, v] of Object.entries(s.versions || {}))
+        if (Object.hasOwn(catalog, name) && VERSIONS.includes(v))
+          versions[name] = v;
     }
   } catch {}
   const settings = () => ({
     gear: gearBoxes.filter((b) => b.checked).map((b) => b.value),
     level: $("level").value,
     routine: customNames,
+    versions,
   });
+  const versionOf = (name) => versions[name] || "standard";
 
   // Dialogs and the movement guide.
   const modalFocus = new Map();
@@ -134,7 +140,7 @@
     $("help-title").textContent = M.variation(e, version).name;
     $("movement-help").hidden = false;
     $("movement-help").innerHTML =
-      `<div id="guide-media" class="guide-media">${M.illustration(e, version, guide.gear)}</div>${M.hasMotion(e) ? '<button id="motion-toggle" type="button" class="secondary motion-toggle" data-action="motion-toggle" aria-pressed="false">Play movement</button>' : ""}<p class="guide-cue">${esc(M.variation(e, version).cue)}</p><a class="guide-video" href="${demo(M.variation(e, version).name)}" target="_blank" rel="noopener">Video examples ↗</a>`;
+      `<div id="guide-media" class="guide-media">${M.illustration(e, version, guide.gear)}</div>${M.hasMotion(e) ? '<button id="motion-toggle" type="button" class="secondary motion-toggle" data-action="motion-toggle" aria-pressed="false">Play movement</button>' : ""}<p class="guide-cue">${esc(M.variation(e, version).cue)}</p>${e.main.length ? `<p class="guide-muscles">Works ${esc(e.main.map((m) => MUSCLES[m].label).join(", "))}${e.helper.length ? ` · helps ${esc(e.helper.map((m) => MUSCLES[m].label).join(", "))}` : ""}</p>` : ""}<a class="guide-video" href="${demo(M.variation(e, version).name)}" target="_blank" rel="noopener">Video examples ↗</a>`;
     $("help-dialog").classList.add("movement-guide");
     openDialog("help-dialog");
     if (
@@ -188,10 +194,14 @@
       : "Your routine is empty";
     $("routine-list").innerHTML = exercises
       .map((e) => {
-        const version = "standard";
+        const version = versionOf(e.name);
         return `<li class="plan-row">${exerciseButton(e, version, dose(M.forVariation(e, version), sets))}</li>`;
       })
       .join("");
+    const levels = muscleLevels(exercises),
+      keys = Object.keys(MUSCLES);
+    $("coverage-count").textContent =
+      `${keys.filter((m) => levels[m] === 2).length} of ${keys.length} muscles`;
     $("routine-note").hidden = !missing.length;
     $("routine-note").textContent =
       `${missing.length} ${missing.length === 1 ? "exercise needs" : "exercises need"} equipment. See Edit routine.`;
@@ -210,21 +220,68 @@
     return `<button type="button" data-action="movement" data-exercise="${esc(e.name)}" data-version="${version}"><span class="plan-movement">${esc(M.variation(e, version).name)}</span>${detail ? `<span class="plan-dose">${esc(detail)}</span>` : ""}</button>`;
   }
 
+  // Edit routine: each exercise has one Change button that opens its version, Replace and Remove.
+  // Reordering is a separate mode so the arrows don't crowd every row.
+  let openRow = null, // exercise whose options are open
+    rowMode = "menu", // "menu" | "replace"
+    reordering = false;
+  // Moves you could do instead: ones you own, not already in the routine, sharing a main muscle; closest first.
+  function alternatives(e) {
+    const names = routineNames();
+    const shared = (x) => x.main.filter((m) => e.main.includes(m)).length;
+    return EXERCISES.filter(
+      (x) =>
+        x.main.length &&
+        owns(settings().gear, x.needs) &&
+        !names.includes(x.name) &&
+        shared(x),
+    ).sort((a, b) => shared(b) - shared(a));
+  }
+  function rowPanel(e) {
+    if (rowMode === "replace") {
+      const list = alternatives(e);
+      return `<p class="small muted">Similar moves you can do:</p>${
+        list.length
+          ? `<ol class="plan">${list
+              .map(
+                (x) =>
+                  `<li class="plan-row">${exerciseButton(x, "standard", x.main.map((m) => MUSCLES[m].label).join(", "))}<button type="button" class="row-action" data-action="replace-with" data-exercise="${esc(e.name)}" data-with="${esc(x.name)}">Use</button></li>`,
+              )
+              .join("")}</ol>`
+          : '<p class="small">No similar moves with your equipment.</p>'
+      }<button type="button" class="text-button" data-action="row-menu" data-exercise="${esc(e.name)}">Back</button>`;
+    }
+    const current = versionOf(e.name);
+    const level = { easier: "Easier", standard: "Standard", harder: "Harder" };
+    return `<div class="version-choice" role="group" aria-label="Version">${VERSIONS.map(
+      (v) =>
+        `<button type="button" data-action="set-version" data-exercise="${esc(e.name)}" data-version="${v}" aria-pressed="${v === current}"><span>${level[v]}</span>${esc(M.variation(e, v).name)}</button>`,
+    ).join(
+      "",
+    )}</div><div class="row-panel-actions"><button type="button" class="text-button" data-action="row-replace" data-exercise="${esc(e.name)}">Replace with…</button><button type="button" class="text-button" data-action="toggle-exercise" data-exercise="${esc(e.name)}">Remove</button></div>`;
+  }
   function renderRoutineEditor() {
     const { exercises, missing } = currentRoutine;
     const movable = exercises.filter((e) => e.main.length);
+    $("reorder-toggle").hidden = movable.length < 2;
+    $("reorder-toggle").textContent = reordering ? "Done" : "Reorder";
     $("edit-routine-list").innerHTML = [...exercises, ...missing]
       .map((e) => {
-        const version = "standard";
+        const version = versionOf(e.name);
         const name = M.variation(e, version).name;
         const index = movable.indexOf(e);
+        const unavailable = missing.includes(e);
         const move = (dir, arrow, word) =>
           `<button type="button" class="row-action move" data-action="move" data-exercise="${esc(e.name)}" data-dir="${dir}" aria-label="Move ${esc(name)} ${word}"${movable[index + dir] ? "" : " disabled"}>${arrow}</button>`;
-        const unavailable = missing.includes(e);
-        const remove = e.main.length
-          ? `<button type="button" class="row-action" data-action="toggle-exercise" data-exercise="${esc(e.name)}" aria-label="Remove ${esc(name)}">×</button>`
-          : "";
-        return `<li class="plan-row${unavailable ? " is-missing" : ""}">${exerciseButton(e, version, unavailable ? `Needs ${needsText(e)}` : "")}${index >= 0 ? move(-1, "↑", "up") + move(1, "↓", "down") : ""}${remove}</li>`;
+        const open = !reordering && openRow === e.name;
+        const control = reordering
+          ? index >= 0
+            ? move(-1, "↑", "up") + move(1, "↓", "down")
+            : ""
+          : e.main.length
+            ? `<button type="button" class="row-action change-button" data-action="row-options" data-exercise="${esc(e.name)}" aria-expanded="${open}">${open ? "Close" : "Change"}</button>`
+            : "";
+        return `<li class="plan-row${unavailable ? " is-missing" : ""}${open ? " is-open" : ""}">${exerciseButton(e, version, unavailable ? `Needs ${needsText(e)}` : "")}${control}${open ? `<div class="row-panel">${rowPanel(e)}</div>` : ""}</li>`;
       })
       .join("");
     $("reset-routine").hidden = customNames === null;
@@ -246,7 +303,7 @@
       `<h1>Your strength practice</h1><section><h2>Your routine · about ${currentRoutine.minutes} minutes</h2><p><strong>Warm-up, about 5 minutes:</strong> ${esc(WARMUP.how)}</p>` +
       currentRoutine.exercises
         .map((e) => {
-          const version = "standard";
+          const version = versionOf(e.name);
           const variation = M.variation(e, version);
           return `<article><h3>${esc(variation.name)}</h3><p>${esc(dose(M.forVariation(e, version), sets))}</p><p>${esc(variation.cue)}</p><p>Other variations: ${esc(M.variation(e, "easier").name)} — ${esc(e.easier)} / ${esc(M.variation(e, "harder").name)} — ${esc(e.harder)}</p></article>`;
         })
@@ -264,6 +321,8 @@
     const fallback = neighbor?.querySelector('[data-action="toggle-exercise"]')
       ?.dataset.exercise;
     customNames = removing ? names.filter((n) => n !== name) : [...names, name];
+    if (removing) delete versions[name];
+    if (openRow === name) openRow = null;
     write("strength-routine", settings());
     renderAll();
     const label = M.variation(catalog[name]).name;
@@ -289,6 +348,36 @@
           ) || document.querySelector(".start-workout"))
     ).focus({ preventScroll: true });
   }
+  function focusRow(name, action) {
+    document
+      .querySelector(
+        `#edit-routine-list [data-action="${action}"][data-exercise="${CSS.escape(name)}"]`,
+      )
+      ?.focus({ preventScroll: true });
+  }
+  function setVersion(name, v) {
+    if (v === "standard") delete versions[name];
+    else versions[name] = v;
+    write("strength-routine", settings());
+    renderAll();
+    $("routine-change").textContent =
+      `${M.variation(catalog[name], v).name} it is.`;
+    document
+      .querySelector(
+        `#edit-routine-list [data-action="set-version"][data-exercise="${CSS.escape(name)}"][data-version="${v}"]`,
+      )
+      ?.focus({ preventScroll: true });
+  }
+  function replaceExercise(old, replacement) {
+    customNames = routineNames().map((n) => (n === old ? replacement : n));
+    delete versions[old];
+    openRow = null;
+    write("strength-routine", settings());
+    renderAll();
+    $("routine-change").textContent =
+      `${M.variation(catalog[replacement]).name} replaces ${M.variation(catalog[old], versionOf(old)).name}.`;
+    focusRow(replacement, "row-options");
+  }
   function moveExercise(name, dir) {
     const shown = currentRoutine.exercises
       .filter((e) => e.main.length)
@@ -310,11 +399,13 @@
   }
   function resetRoutine() {
     customNames = null;
+    versions = {};
+    openRow = null;
     write("strength-routine", settings());
     renderAll();
     $("equipment-feedback").textContent = "";
     $("routine-change").textContent = "Suggested routine restored.";
-    $("routine-editor-panel").querySelector(".add-exercises").focus();
+    $("routine-editor-title").focus();
   }
 
   // The body on the home page: turn it, tap a muscle, add or remove its exercises. Shading follows your routine.
@@ -461,6 +552,8 @@
 
   function openRoutineEditor() {
     $("routine-change").textContent = "";
+    openRow = null;
+    reordering = false;
     showRoutinePanel(false);
     openDialog("routine-dialog");
     $("routine-editor-title").focus();
@@ -548,9 +641,9 @@
         const name = M.variation(p.exercise).name;
         const text =
           p.type === "swap"
-            ? `Swap ${M.variation(p.out).name} for ${name} to work your ${muscles(p.covers)} directly. Same time.`
-            : `Add ${name} to work your ${muscles(p.covers)}. Adds about ${addedMinutes(p.exercise, sets)} min.`;
-        return `<li class="suggestion"><p>${esc(text)} <button type="button" class="text-button" data-action="movement" data-exercise="${esc(p.exercise.name)}" data-version="standard">How to do it</button></p><button type="button" class="row-action add-button" data-action="apply-suggestion" data-type="${p.type}" data-out="${esc(p.out?.name ?? "")}" data-exercise="${esc(p.exercise.name)}">${p.type === "swap" ? "Swap" : "Add"}</button></li>`;
+            ? `To also work your ${muscles(p.covers)}, you could swap ${M.variation(p.out, versionOf(p.out.name)).name} for ${name}. Same time.`
+            : `To also work your ${muscles(p.covers)}, you could add ${name}. About ${addedMinutes(p.exercise, sets)} min more.`;
+        return `<li class="suggestion"><p>${esc(text)} <button type="button" class="text-button" data-action="movement" data-exercise="${esc(p.exercise.name)}" data-version="standard">How to do it</button></p><button type="button" class="secondary small-button" data-action="apply-suggestion" data-type="${p.type}" data-out="${esc(p.out?.name ?? "")}" data-exercise="${esc(p.exercise.name)}">${p.type === "swap" ? "Swap" : "Add"}</button></li>`;
       })
       .join("");
   }
@@ -569,7 +662,7 @@
         ? `${name} replaces ${M.variation(catalog[out]).name}.`
         : `${name} added.`;
     (
-      $("suggestion-list").querySelector("button.add-button") ||
+      $("suggestion-list").querySelector('[data-action="apply-suggestion"]') ||
       $("routine-editor-panel").querySelector(".add-exercises")
     ).focus({ preventScroll: true });
   }
@@ -707,15 +800,16 @@
     let position = "",
       content = "",
       actions = "";
-    const upNext = `<p class="up-next"><span>Next</span> ${esc(M.variation(e).name)} · Set ${run.set} of ${run.sets}</p>`;
+    const v = versionOf(e.name);
+    const upNext = `<p class="up-next"><span>Next</span> ${esc(M.variation(e, v).name)} · Set ${run.set} of ${run.sets}</p>`;
     if (run.phase === "warmup") {
       position = "Warm-up";
       content = `<h2 id="workout-title" tabindex="-1">Warm up</h2><p class="workout-cue">${esc(WARMUP.how)}</p><div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">${time(left())}</div><p>Warm-up time left</p></div>`;
       actions = `<button type="button" class="workout-primary" data-action="run-next">Start exercises <span aria-hidden="true">→</span></button>`;
     } else if (run.phase === "work") {
-      const name = M.variation(e).name;
+      const name = M.variation(e, v).name;
       position = `Exercise ${run.i + 1} of ${run.list.length} · Set ${run.set} of ${run.sets}`;
-      content = `<h2 id="workout-title" tabindex="-1">${esc(name)}</h2><p class="workout-target">${esc(plainDose(e))}</p><button type="button" class="movement-preview" data-action="movement" data-exercise="${esc(e.name)}" data-version="standard" aria-label="How to do ${esc(name)}"><span aria-hidden="true">${M.illustration(e, "standard", settings().gear, true)}</span><span class="movement-caption" aria-hidden="true">View movement</span></button><p class="workout-cue">${esc(M.variation(e).cue)}</p><div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">0:00</div><p>Set time</p></div>`;
+      content = `<h2 id="workout-title" tabindex="-1">${esc(name)}</h2><p class="workout-target">${esc(plainDose(M.forVariation(e, v)))}</p><button type="button" class="movement-preview" data-action="movement" data-exercise="${esc(e.name)}" data-version="${v}" aria-label="How to do ${esc(name)}"><span aria-hidden="true">${M.illustration(e, v, settings().gear, true)}</span><span class="movement-caption" aria-hidden="true">View movement</span></button><p class="workout-cue">${esc(M.variation(e, v).cue)}</p><div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">0:00</div><p>Set time</p></div>`;
       actions = `<button type="button" class="workout-primary" data-action="run-next">${lastSet() ? "Finish workout" : "Done · rest"} <span aria-hidden="true">→</span></button><button type="button" class="text-button" data-action="run-skip">${run.i === run.list.length - 1 ? "Skip and finish" : "Skip this exercise"}</button>`;
     } else if (run.phase === "rest") {
       position = `Rest · ${tally}`;
@@ -840,6 +934,34 @@
     if (a === "reset-routine") return resetRoutine();
     if (a === "move")
       return moveExercise(b.dataset.exercise, Number(b.dataset.dir));
+    if (a === "row-options") {
+      const name = b.dataset.exercise;
+      openRow = openRow === name ? null : name;
+      rowMode = "menu";
+      renderRoutineEditor();
+      return focusRow(name, "row-options");
+    }
+    if (a === "row-replace" || a === "row-menu") {
+      rowMode = a === "row-replace" ? "replace" : "menu";
+      renderRoutineEditor();
+      return (
+        $("edit-routine-list").querySelector(
+          rowMode === "replace"
+            ? '[data-action="replace-with"], [data-action="row-menu"]'
+            : '[data-action="row-replace"]',
+        ) || $("edit-routine-list")
+      ).focus({ preventScroll: true });
+    }
+    if (a === "set-version")
+      return setVersion(b.dataset.exercise, b.dataset.version);
+    if (a === "replace-with")
+      return replaceExercise(b.dataset.exercise, b.dataset.with);
+    if (a === "reorder-toggle") {
+      reordering = !reordering;
+      openRow = null;
+      renderRoutineEditor();
+      return $("reorder-toggle").focus();
+    }
   });
   $("form").addEventListener("change", (event) => {
     const previous = currentRoutine.exercises;

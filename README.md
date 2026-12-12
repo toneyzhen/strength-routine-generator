@@ -4,13 +4,17 @@ A strength routine generator focused on starting and finishing a workout. Part o
 
 Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear.
 
-The homepage shows your workout time and the sets and reps for each exercise. **Edit routine** lets you change the order with **↑** and **↓**, remove exercises with **×**, and check muscle coverage. Equipment changes preserve your custom exercise list. Exercises that require unavailable gear are marked in the editor and skipped during the workout. **Reset to suggested routine** rebuilds the full-body suggestion for your setup.
+The homepage is one card: how long the workout takes, each exercise with its sets and reps, and **Start workout**. Tap an exercise for its movement guide, which also says which muscles it works. Exercises that need gear you've turned off are skipped in the workout and marked in the editor.
 
-**Your muscles** on the homepage is a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly by your routine, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to list the exercises your equipment allows for it, with **Add** or **Remove**; the routine and shading update right away.
+**Edit** opens your routine. Each exercise has one **Change** button:
 
-**Edit routine** also shows up to two **Suggestions** for muscles your routine doesn't work at all, swaps first: *Swap Glute bridge for Superman to work your lower back directly. Same time.* A swap keeps the exercise's place and is offered only when the new move shares a main muscle with the old one and nothing you already train loses work. When no swap fits it suggests an add and how long it adds (*Adds about 4 min*). Suggestions stop once every muscle gets some work.
+- **Easier / Standard / Harder** picks the version you do (for example Counter push-up instead of Floor push-up). It carries into the home list, the workout and the printout.
+- **Replace with…** lists similar moves your equipment allows (sharing a main muscle) and puts your choice in the same spot.
+- **Remove** takes it out.
 
-In **Edit routine → Add exercises**, search by exercise name or muscle, or choose a muscle from the list to see exercises available with your equipment.
+**Reorder** switches the list to ↑ / ↓ arrows; **Add exercises** searches by name or muscle. **Muscle coverage** shows which muscles your routine works and a few optional ideas for ones it doesn't touch, such as *To also work your calves, you could add Calf raise. About 2 min more.* Ideas stop once every muscle gets some work. Equipment changes keep a custom routine; **Reset to suggested routine** rebuilds the full-body suggestion.
+
+**View muscle coverage** under the routine opens a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to list exercises your equipment allows for it, with **Add** or **Remove**.
 
 ## During a workout
 
@@ -27,7 +31,7 @@ In **Edit routine → Add exercises**, search by exercise name or muscle, or cho
 
 ## Saved data
 
-Your equipment, experience, routine, and your place in an unfinished workout stay in this browser. Workout results are not recorded. Clearing browser data removes the saved setup.
+Your equipment, experience, routine (including the version you do of each exercise), and your place in an unfinished workout stay in this browser. Workout results are not recorded. Clearing browser data removes the saved setup.
 
 ## Where the rules come from
 
