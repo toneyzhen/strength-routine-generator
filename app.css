@@ -204,6 +204,8 @@ main {
   margin: 0 0 6px;
 }
 .gap-line {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -313,7 +315,7 @@ main {
 }
 @media (min-width: 721px) {
   .body-map {
-    max-width: 220px;
+    max-width: 205px;
   }
 }
 .body-part {
@@ -330,6 +332,24 @@ main {
 }
 .shade-light {
   stop-color: #4d5b46;
+}
+.m0-edge {
+  stop-color: color-mix(in srgb, var(--untrained) 75%, #000);
+}
+.m0-mid {
+  stop-color: var(--untrained);
+}
+.m1-edge {
+  stop-color: color-mix(in srgb, var(--peach) 72%, #000);
+}
+.m1-mid {
+  stop-color: var(--peach);
+}
+.m2-edge {
+  stop-color: color-mix(in srgb, var(--lime) 72%, #000);
+}
+.m2-mid {
+  stop-color: var(--lime);
 }
 .body-hair {
   fill: #3e3329;
@@ -377,17 +397,17 @@ main {
   pointer-events: stroke;
 }
 .muscle {
-  fill: var(--untrained);
+  fill: url(#shade-0);
   stroke: var(--muted);
   stroke-width: 0.8;
   stroke-dasharray: 2 1.5;
 }
 .muscle.m-1 {
-  fill: var(--peach);
+  fill: url(#shade-1);
   stroke: none;
 }
 .muscle.m-2 {
-  fill: var(--lime);
+  fill: url(#shade-2);
   stroke: none;
 }
 .muscle:hover,
@@ -427,36 +447,6 @@ main {
 .swatch.none {
   background: var(--untrained);
   border: 1.5px dashed var(--muted);
-}
-.muscle-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-.muscle-chips .chip {
-  min-height: 36px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-.muscle-chips .chip.m-0 {
-  border-style: dashed;
-  color: var(--muted);
-}
-.muscle-chips .chip.m-1 {
-  border-color: var(--peach);
-}
-.muscle-chips .chip.m-2 {
-  border-color: var(--lime);
-}
-.muscle-chips .chip[aria-pressed="true"] {
-  background: var(--lime);
-  color: var(--dark);
 }
 .setup-form {
   border-top: 1px solid var(--line);

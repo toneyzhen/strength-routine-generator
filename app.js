@@ -472,21 +472,20 @@
       (helper.length ? `<h4>Also works this muscle</h4>${addRows(helper)}` : "")
     );
   }
-  // Beside the body: a tapped muscle's exercises, or, with nothing tapped, the muscles not trained yet
-  // (often on the back, so they'd otherwise be out of view). Tapping one turns the body to face it.
+  // Above the body: muscles the routine doesn't train (often on the back, so out of view). Tapping one
+  // turns the body to face it. Once all major groups are covered they're offered as optional, not missing.
+  // Beside the body: a tapped muscle's exercises.
   function renderMusclePanel() {
-    if (homeMuscle) {
-      $("muscle-panel").innerHTML =
-        `<div class="picker-results-heading"><h3 id="muscle-panel-title" tabindex="-1">${MUSCLES[homeMuscle].label}</h3><button type="button" class="text-button" data-action="close-muscle">Close</button></div>${muscleResults(homeMuscle)}`;
-      return;
-    }
     const levels = muscleLevels(currentRoutine.exercises);
     const gaps = Object.keys(MUSCLES).filter((m) => !levels[m]);
-    $("muscle-panel").innerHTML =
-      `<p class="small muted">Tap a muscle on the body to see exercises for it.</p>` +
-      (gaps.length
-        ? `<p class="gap-line">Not trained yet: ${gaps.map((m) => `<button type="button" class="gap-button" data-action="show-muscle" data-target="${m}">${MUSCLES[m].label}</button>`).join(" ")}</p>`
-        : '<p class="gap-line">Every muscle on the body gets some work.</p>');
+    const fullBody = covered(currentRoutine).size === GROUPS.length;
+    $("gap-line").innerHTML = gaps.length
+      ? `${fullBody ? "Optional:" : "Not trained yet:"} ${gaps.map((m) => `<button type="button" class="gap-button" data-action="show-muscle" data-target="${m}">${MUSCLES[m].label}</button>`).join(" ")}`
+      : "Every muscle on the body gets some work.";
+    $("muscle-panel").hidden = !homeMuscle;
+    $("muscle-panel").innerHTML = homeMuscle
+      ? `<div class="picker-results-heading"><h3 id="muscle-panel-title" tabindex="-1">${MUSCLES[homeMuscle].label}</h3><button type="button" class="text-button" data-action="close-muscle">Close</button></div>${muscleResults(homeMuscle)}`
+      : "";
   }
   function showMuscle(m) {
     homeMuscle = m;
@@ -732,7 +731,9 @@
   function nextStep() {
     if (run.phase === "work") {
       run.done += 1;
-      run.completed = [...new Set([...(run.completed || []), run.list[run.i]])];
+      // Skipping leaves an exercise, so reaching its last set means every set was done.
+      if (run.set === run.sets)
+        run.completed = [...(run.completed || []), run.list[run.i]];
       if (lastSet()) run.phase = "done";
       else {
         if (run.set === run.sets) {
@@ -804,7 +805,7 @@
       content = `<h2 id="workout-title" tabindex="-1">Ready for next set</h2><p class="workout-cue">Rest is over. Start when you're set; the set timer begins then.</p>${upNext}`;
       actions = `<button type="button" class="workout-primary" data-action="run-next">Start set <span aria-hidden="true">→</span></button><button type="button" class="text-button" data-action="run-more-rest">Rest 30 more seconds</button>`;
     } else {
-      position = "Done";
+      position = "";
       const next = { easier: "standard", standard: "harder" };
       const easy = (run.completed || []).filter((n) => next[versionOf(n)]);
       content =
@@ -950,6 +951,7 @@
       homeMuscle = null;
       drawBody();
       renderMusclePanel();
+      $("turn").focus({ preventScroll: true }); // the panel is gone; stay on the body
       return;
     }
     if (a === "toggle-exercise") return toggleExercise(b);

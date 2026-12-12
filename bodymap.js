@@ -119,15 +119,16 @@ const BodyMap = (() => {
     ];
   };
 
-  // Muscles: centred at phi / y, h tall and w wide along the surface; taper > 0 widens the top.
+  // Muscles: centred at phi / y, h tall and w wide along the surface; taper > 0 widens the top;
+  // lean (radians) moves the top that way and the bottom the other.
   const patches = [];
-  const patch = (m, seg, phi, y, h, w, taper = 0) =>
-    patches.push({ m, seg, phi, y, h, w, taper });
+  const patch = (m, seg, phi, y, h, w, taper = 0, lean = 0) =>
+    patches.push({ m, seg, phi, y, h, w, taper, lean });
   for (const s of [-1, 1]) {
-    patch("chest", torso, 0.42 * s, 53, 8.5, 10, 0.15);
+    patch("chest", torso, 0.44 * s, 53, 8.5, 10, 0.3, 0.22 * s);
     for (const y of [67, 78, 89]) patch("abs", torso, 0.14 * s, y, 4.6, 3.6);
     patch("obliques", torso, 1.0 * s, 82, 13, 5);
-    patch("lats", torso, 2.25 * s, 72, 16, 7, 0.5);
+    patch("lats", torso, 2.3 * s, 72, 16, 7, 0.35, -0.3 * s);
     patch("lower-back", torso, PI + 0.15 * s, 95, 10, 3.5);
     patch("glutes", pelvis, PI + 0.5 * s, 115, 10, 9);
   }
@@ -197,7 +198,14 @@ const BodyMap = (() => {
   }
 
   // Lit from the front: parts darken toward their edges, wherever the body is turned.
-  const defs = `<defs><linearGradient id="body-shade"><stop offset="0" class="shade-edge"/><stop offset="0.38" class="shade-light"/><stop offset="1" class="shade-edge"/></linearGradient></defs>`;
+  const defs = `<defs><linearGradient id="body-shade"><stop offset="0" class="shade-edge"/><stop offset="0.38" class="shade-light"/><stop offset="1" class="shade-edge"/></linearGradient>${[
+    0, 1, 2,
+  ]
+    .map(
+      (n) =>
+        `<linearGradient id="shade-${n}"><stop offset="0" class="m${n}-edge"/><stop offset="0.4" class="m${n}-mid"/><stop offset="1" class="m${n}-edge"/></linearGradient>`,
+    )
+    .join("")}</defs>`;
 
   // levels: { muscle: 1 helper | 2 main } from the routine; angle in degrees, 0 = front, 180 = back.
   function figure(levels, picked, angle = 0) {
@@ -251,7 +259,8 @@ const BodyMap = (() => {
           dy = Math.sin(a);
         const sx = Math.sign(dx) * Math.abs(dx) ** 0.8,
           sy = Math.sign(dy) * Math.abs(dy) ** 0.8;
-        const along = seen + ((q.w * (1 - q.taper * sy)) / r) * sx;
+        const along =
+          seen - q.lean * sy + ((q.w * (1 - q.taper * sy)) / r) * sx;
         const phi = Math.min(PI / 2, Math.max(-PI / 2, along)) - t;
         const [X] = project(...surface(q.seg, phi, q.y + q.h * sy));
         return `${f(X)} ${f(q.y + q.h * sy)}`;
