@@ -311,10 +311,16 @@ main {
   margin: 8px auto 4px;
 }
 .body-part {
-  fill: var(--line);
-  stroke: var(--line);
-  stroke-width: 5;
+  fill: url(#body-shade);
+  stroke: #2c3528;
+  stroke-width: 1.2;
   stroke-linejoin: round;
+}
+.shade-edge {
+  stop-color: #2f392b;
+}
+.shade-light {
+  stop-color: #4d5b46;
 }
 .body-face {
   fill: var(--ink);

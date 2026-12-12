@@ -1,105 +1,136 @@
-// One body you can turn all the way around. The body is a set of upright, possibly tapered cylinders with
-// muscle patches on their surfaces; each draw projects them for the chosen angle and paints back to front.
-// Original, schematic shapes; no 3D library or model file. x: left (-) / right (+), z: front (+), y: down.
+// One body you can turn all the way around. The body is a set of upright parts whose width, depth and centre
+// change with height; muscles are outlines drawn on those surfaces. Each draw projects them for the chosen
+// angle and paints back to front. Original, schematic shapes; no 3D library or model file.
+// x: left (-) / right (+), z: front (+), y: down.
 const BodyMap = (() => {
   const base =
     typeof module !== "undefined" && module.exports
       ? require("./routine.js")
       : { MUSCLES };
-  const lerp = (v, k) => (Array.isArray(v) ? v[0] + (v[1] - v[0]) * k : v);
+  const PI = Math.PI;
+  // A value along a part: a number, or evenly spaced stops eased together so bulges stay round.
+  const lerp = (v, k) => {
+    if (!Array.isArray(v)) return v;
+    const at = Math.min(Math.max(k, 0), 1) * (v.length - 1);
+    const i = Math.min(v.length - 2, Math.floor(at));
+    const u = (1 - Math.cos((at - i) * PI)) / 2;
+    return v[i] + (v[i + 1] - v[i]) * u;
+  };
   const f = (n) => +n.toFixed(1);
   const parts = [];
   const part = (p) => (parts.push(p), p);
+  part({ x: 0, z: 0, y1: 24, y2: 40, rx: [5.5, 6.5], rz: [5.5, 6] }); // neck, listed first so the head covers it
   const head = part({
     x: 0,
     z: 0,
     y1: 4,
     y2: 28,
-    rx: 10.5,
+    rx: 9.5,
     rz: 11,
     round: true,
   });
-  part({ x: 0, z: 0, y1: 24, y2: 40, rx: 5.5, rz: 5.5 }); // neck
   const torso = part({
     x: 0,
-    z: 0,
-    y1: 38,
-    y2: 106,
-    rx: [24, 18],
-    rz: [13, 11],
+    z: [-1, 0, 1, 0.5, 0, 0, -0.5, -0.5],
+    y1: 36,
+    y2: 104,
+    rx: [14, 22.5, 23.5, 22, 19.5, 17.5, 17, 17.5],
+    rz: [8, 11, 12.5, 12, 11, 10, 10, 10.5],
   });
   const pelvis = part({
     x: 0,
-    z: 0,
-    y1: 100,
+    z: [-0.5, -1, -1, 0],
+    y1: 98,
     y2: 128,
-    rx: [18, 20],
-    rz: [11, 12],
+    rx: [17.5, 19.5, 19, 17],
+    rz: [10.5, 11.5, 12, 11],
   });
   const limbs = [-1, 1].map((s) => ({
     s,
-    upper: part({ x: 31 * s, z: 0, y1: 40, y2: 86, rx: [8, 6], rz: [8, 6] }),
+    upper: part({
+      x: [27 * s, 29 * s, 30.5 * s, 31.5 * s, 32.5 * s],
+      z: 0,
+      y1: 41,
+      y2: 86,
+      rx: [7.5, 8, 6.5, 6.2, 5.2],
+      rz: [7.5, 7.5, 6.8, 6.5, 5.5],
+    }),
     fore: part({
-      x: 33 * s,
+      x: [32.5 * s, 34.5 * s, 36 * s],
       z: 0,
       y1: 84,
       y2: 120,
-      rx: [6, 4.5],
-      rz: [6, 4.5],
+      rx: [5.6, 5.8, 4.6, 3.6],
+      rz: [5.2, 5.5, 4.2, 3.2],
     }),
+    // Palms face the body, so the hand is thin from the front and wide from the side.
     hand: part({
-      x: 33 * s,
+      x: 36.5 * s,
       z: 0,
-      y1: 118,
-      y2: 132,
-      rx: 4.5,
-      rz: 4,
+      y1: 117,
+      y2: 134,
+      rx: 3.4,
+      rz: 4.8,
       round: true,
     }),
     thigh: part({
-      x: 13 * s,
-      z: 0,
+      x: [11 * s, 11.5 * s, 11.5 * s, 11 * s],
+      z: [0, 0.5, 0.5, 0],
       y1: 122,
       y2: 182,
-      rx: [9, 6.5],
-      rz: [10, 7],
+      rx: [9.5, 9, 7.5, 6],
+      rz: [10.5, 9.5, 8, 6.5],
     }),
-    shin: part({ x: 13 * s, z: 0, y1: 180, y2: 234, rx: [6, 4], rz: [7, 4.5] }),
+    shin: part({
+      x: [11 * s, 11 * s, 11.2 * s, 11.5 * s],
+      z: [0, -1.2, -0.8, 0, 0],
+      y1: 180,
+      y2: 234,
+      rx: [5.8, 6, 5, 3.6, 3.2],
+      rz: [6.2, 7, 5.5, 3.8, 3.4],
+    }),
     foot: part({
-      x: 13 * s,
+      x: 11.5 * s,
       z: 4,
       y1: 232,
       y2: 242,
-      rx: 5,
+      rx: 4.5,
       rz: 9,
       round: true,
     }),
   }));
 
-  // Muscle patches: phi is the direction the patch faces around its part (0 front, PI back, +PI/2 right).
+  // A point on a part's surface: phi is the direction around it (0 front, PI back, +PI/2 right).
+  const surface = (p, phi, y) => {
+    const k = (y - p.y1) / (p.y2 - p.y1);
+    return [
+      lerp(p.x, k) + lerp(p.rx, k) * Math.sin(phi),
+      lerp(p.z, k) + lerp(p.rz, k) * Math.cos(phi),
+    ];
+  };
+
+  // Muscles: centred at phi / y, h tall and w wide along the surface; taper > 0 widens the top.
   const patches = [];
-  const patch = (m, seg, phi, y, h, w) =>
-    patches.push({ m, seg, phi, y, h, w });
-  const PI = Math.PI;
+  const patch = (m, seg, phi, y, h, w, taper = 0) =>
+    patches.push({ m, seg, phi, y, h, w, taper });
   for (const s of [-1, 1]) {
-    patch("chest", torso, 0.42 * s, 52, 9.5, 9);
-    patch("obliques", torso, 1.05 * s, 84, 15, 5);
-    patch("lats", torso, 2.25 * s, 74, 15, 6);
-    patch("glutes", pelvis, PI + 0.55 * s, 116, 10, 8.5);
+    patch("chest", torso, 0.42 * s, 53, 8.5, 10, 0.15);
+    for (const y of [67, 78, 89]) patch("abs", torso, 0.14 * s, y, 4.6, 3.6);
+    patch("obliques", torso, 1.0 * s, 82, 13, 5);
+    patch("lats", torso, 2.25 * s, 72, 16, 7, 0.5);
+    patch("lower-back", torso, PI + 0.15 * s, 95, 10, 3.5);
+    patch("glutes", pelvis, PI + 0.5 * s, 115, 10, 9);
   }
-  patch("abs", torso, 0, 80, 20, 7);
-  patch("upper-back", torso, PI, 54, 14, 14);
-  patch("lower-back", torso, PI, 96, 8, 7);
+  patch("upper-back", torso, PI, 55, 14, 15, 0.4);
   for (const { s, upper, fore, thigh, shin } of limbs) {
-    for (const phi of [0, (s * PI) / 2, PI])
-      patch("shoulders", upper, phi, 47, 7, 7);
-    patch("biceps", upper, 0, 68, 12, 5.5);
-    patch("triceps", upper, PI, 66, 13, 5.5);
-    patch("forearms", fore, 0, 101, 13, 4.5);
-    patch("forearms", fore, PI, 101, 13, 4.5);
-    patch("quads", thigh, 0, 150, 24, 7);
-    patch("hamstrings", thigh, PI, 152, 24, 6.5);
-    patch("calves", shin, PI, 200, 17, 6);
+    patch("shoulders", upper, (s * PI) / 2, 47, 8, 13, 0.3);
+    patch("biceps", upper, 0, 68, 11, 5.5);
+    patch("triceps", upper, PI, 66, 13, 6);
+    patch("forearms", fore, 0, 100, 13, 5, 0.4);
+    patch("forearms", fore, PI, 100, 13, 5, 0.4);
+    patch("quads", thigh, 0, 150, 24, 8, 0.35);
+    patch("hamstrings", thigh, PI, 152, 24, 7);
+    patch("calves", shin, PI, 198, 15, 7, 0.4);
   }
 
   function face(project, turn) {
@@ -128,6 +159,9 @@ const BodyMap = (() => {
     return `<g class="body-face" opacity="${f(Math.min(1, (facing + 0.1) * 10))}">${eyes}${nose}${mouth}</g>`;
   }
 
+  // Lit from the front: parts darken toward their edges, wherever the body is turned.
+  const defs = `<defs><linearGradient id="body-shade"><stop offset="0" class="shade-edge"/><stop offset="0.38" class="shade-light"/><stop offset="1" class="shade-edge"/></linearGradient></defs>`;
+
   // levels: { muscle: 1 helper | 2 main } from the routine; angle in degrees, 0 = front, 180 = back.
   function figure(levels, picked, angle = 0) {
     const t = (angle * PI) / 180,
@@ -135,33 +169,64 @@ const BodyMap = (() => {
       sn = Math.sin(t);
     const project = (x, z) => [x * c + z * sn, -x * sn + z * c];
     const items = parts.map((p) => {
-      const [X, Z] = project(p.x, p.z);
-      const half = (y) => {
+      const at = (y) => {
         const k = (y - p.y1) / (p.y2 - p.y1);
-        return Math.hypot(lerp(p.rx, k) * c, lerp(p.rz, k) * sn);
+        const [X] = project(lerp(p.x, k), lerp(p.z, k));
+        return [X, Math.hypot(lerp(p.rx, k) * c, lerp(p.rz, k) * sn)];
       };
+      const Z = project(lerp(p.x, 0.5), lerp(p.z, 0.5))[1];
+      if (p.round) {
+        const [X, half] = at(p.y1);
+        return [
+          Z,
+          `<ellipse class="body-part" cx="${f(X)}" cy="${(p.y1 + p.y2) / 2}" rx="${f(half)}" ry="${(p.y2 - p.y1) / 2}"/>`,
+        ];
+      }
+      // Sides sampled down the part, rounded ends so joints overlap smoothly.
+      const ys = Array.from(
+        { length: 13 },
+        (_, i) => p.y1 + ((p.y2 - p.y1) * i) / 12,
+      );
+      const rows = ys.map((y) => [at(y), y]);
+      const [[x1, h1]] = rows[0],
+        [[x2, h2]] = rows[12];
+      const right = rows.map(([[x, h], y]) => `${f(x + h)} ${f(y)}`).join("L");
+      const left = rows
+        .reverse()
+        .map(([[x, h], y]) => `${f(x - h)} ${f(y)}`)
+        .join("L");
       return [
         Z,
-        p.round
-          ? `<ellipse class="body-part" cx="${f(X)}" cy="${(p.y1 + p.y2) / 2}" rx="${f(half(p.y1))}" ry="${(p.y2 - p.y1) / 2}"/>`
-          : `<path class="body-part" d="M${f(X - half(p.y1))} ${p.y1}L${f(X + half(p.y1))} ${p.y1}L${f(X + half(p.y2))} ${p.y2}L${f(X - half(p.y2))} ${p.y2}Z"/>`,
+        `<path class="body-part" d="M${f(x1 - h1)} ${p.y1}A${f(h1)} ${f(h1 * 0.5)} 0 0 1 ${right}A${f(h2)} ${f(h2 * 0.5)} 0 0 1 ${left}Z"/>`,
       ];
     });
     for (const q of patches) {
-      const facing = Math.cos(q.phi + t);
-      if (facing < 0.2) continue; // turned away from you
       const k = (q.y - q.seg.y1) / (q.seg.y2 - q.seg.y1);
-      const [X, Z] = project(
-        q.seg.x + lerp(q.seg.rx, k) * Math.sin(q.phi),
-        q.seg.z + lerp(q.seg.rz, k) * Math.cos(q.phi),
-      );
+      const r = (lerp(q.seg.rx, k) + lerp(q.seg.rz, k)) / 2;
+      const seen = Math.atan2(Math.sin(q.phi + t), Math.cos(q.phi + t));
+      // How squarely its nearer half faces you; wide muscles like the shoulder stay visible longer.
+      const facing = Math.cos(Math.max(0, Math.abs(seen) - q.w / r / 2));
+      if (facing < 0.2) continue; // turned away from you
+      // A rounded-rectangle outline on the surface, kept on the half facing you so it squashes at the edge.
+      const outline = Array.from({ length: 24 }, (_, i) => {
+        const a = (i / 24) * 2 * PI,
+          dx = Math.cos(a),
+          dy = Math.sin(a);
+        const sx = Math.sign(dx) * Math.abs(dx) ** 0.8,
+          sy = Math.sign(dy) * Math.abs(dy) ** 0.8;
+        const along = seen + ((q.w * (1 - q.taper * sy)) / r) * sx;
+        const phi = Math.min(PI / 2, Math.max(-PI / 2, along)) - t;
+        const [X] = project(...surface(q.seg, phi, q.y + q.h * sy));
+        return `${f(X)} ${f(q.y + q.h * sy)}`;
+      });
+      const [, Z] = project(...surface(q.seg, q.phi, q.y));
       items.push([
         Z,
-        `<ellipse class="muscle m-${levels[q.m] || 0}${q.m === picked ? " is-picked" : ""}" data-muscle="${q.m}" cx="${f(X)}" cy="${q.y}" rx="${f(q.w * facing)}" ry="${q.h}"><title>${base.MUSCLES[q.m].label}</title></ellipse>`,
+        `<path class="muscle m-${levels[q.m] || 0}${q.m === picked ? " is-picked" : ""}" data-muscle="${q.m}" opacity="${f(0.6 + 0.4 * facing)}" d="M${outline.join("L")}Z"><title>${base.MUSCLES[q.m].label}</title></path>`,
       ]);
     }
     items.sort((a, b) => a[0] - b[0]);
-    return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${items.map((i) => i[1]).join("")}${face(project, t)}</svg>`;
+    return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${defs}${items.map((i) => i[1]).join("")}${face(project, t)}</svg>`;
   }
   // Angle (degrees) that turns a muscle toward you, from the first patch drawn for it.
   function facing(m) {
