@@ -213,14 +213,34 @@ main {
   text-align: right;
 }
 .suggestions {
-  margin-top: 12px;
+  margin-top: 14px;
 }
-.suggestions h2 {
-  margin: 0;
-  font-size: 1.0625rem;
-}
-.suggestions p {
+.suggestions h3 {
   margin: 0 0 4px;
+  font-size: 1rem;
+}
+.suggestion-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.suggestion p {
+  flex: 1;
+  margin: 8px 0;
+  font-size: 0.9375rem;
+}
+.suggestion .text-button {
+  font-size: 0.875rem;
+}
+.workout-controls {
+  display: flex;
+  gap: 16px;
 }
 .picker-label {
   margin: 12px 0 6px;

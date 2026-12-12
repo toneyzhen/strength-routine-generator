@@ -237,6 +237,7 @@
     $("routine-gaps").textContent = gaps.length
       ? `No work for: ${gaps.map((m) => MUSCLES[m].label).join(", ")}.`
       : "All muscles on the map get some work.";
+    renderSuggestions();
   }
 
   function renderPrint() {
@@ -531,24 +532,50 @@
     returnToRoutineEditor();
   });
 
-  // A few exercises that cover what your routine misses; hidden once every muscle is trained.
+  // In Edit routine: ways to train muscles your routine doesn't touch. Swaps first (same slot, nothing lost),
+  // then adds with the time they cost. Hidden once every muscle gets some work.
   function renderSuggestions() {
-    const picks = recommend(
+    const sets = LEVELS[settings().level].sets;
+    const picks = improvements(
       currentRoutine.exercises.filter((e) => e.main.length),
       settings().gear,
     );
+    const muscles = (keys) =>
+      keys.map((m) => MUSCLES[m].label.toLowerCase()).join(" and ");
     $("suggestions").hidden = !picks.length;
     $("suggestion-list").innerHTML = picks
-      .map(({ exercise, covers }) => {
-        const name = M.variation(exercise).name;
-        return `<li class="plan-row">${exerciseButton(exercise, "standard", covers.map((m) => MUSCLES[m].label).join(", "))}<button type="button" class="row-action add-button" data-action="toggle-exercise" data-exercise="${esc(exercise.name)}" aria-label="Add ${esc(name)}">Add</button></li>`;
+      .map((p) => {
+        const name = M.variation(p.exercise).name;
+        const text =
+          p.type === "swap"
+            ? `Swap ${M.variation(p.out).name} for ${name} to work your ${muscles(p.covers)} directly. Same time.`
+            : `Add ${name} to work your ${muscles(p.covers)}. Adds about ${addedMinutes(p.exercise, sets)} min.`;
+        return `<li class="suggestion"><p>${esc(text)} <button type="button" class="text-button" data-action="movement" data-exercise="${esc(p.exercise.name)}" data-version="standard">How to do it</button></p><button type="button" class="row-action add-button" data-action="apply-suggestion" data-type="${p.type}" data-out="${esc(p.out?.name ?? "")}" data-exercise="${esc(p.exercise.name)}">${p.type === "swap" ? "Swap" : "Add"}</button></li>`;
       })
       .join("");
+  }
+  function applySuggestion(b) {
+    const { type, out, exercise } = b.dataset,
+      names = routineNames();
+    customNames =
+      type === "swap"
+        ? names.map((n) => (n === out ? exercise : n))
+        : [...names, exercise];
+    write("strength-routine", settings());
+    renderAll();
+    const name = M.variation(catalog[exercise]).name;
+    $("routine-change").textContent =
+      type === "swap"
+        ? `${name} replaces ${M.variation(catalog[out]).name}.`
+        : `${name} added.`;
+    (
+      $("suggestion-list").querySelector("button.add-button") ||
+      $("routine-editor-panel").querySelector(".add-exercises")
+    ).focus({ preventScroll: true });
   }
 
   function renderAll() {
     renderRoutine();
-    renderSuggestions();
     renderPrint();
     drawBody();
     renderMusclePanel();
@@ -561,11 +588,13 @@
     }
   }
 
-  // The workout: warm-up, then each set with a running timer, a rest countdown between sets. Nothing is saved.
-  // run.phase: "warmup" | "work" | "rest" | "done"; run.until: when a countdown ends; run.since: when a set began.
+  // The workout: warm-up, each set with a running timer, a rest countdown between sets. Only your place is
+  // saved (so a reload resumes it), never results. run.phase: "warmup" | "work" | "rest" | "ready" | "done";
+  // until: when a countdown ends; since: when a set began; pausedAt: set while paused or closed.
   let run = null,
     tickTimer = null,
     wakeLock = null;
+  const PHASES = ["warmup", "work", "rest", "ready", "done"];
   const active = () => run && run.phase !== "done";
   const now = () => Date.now();
   const left = () => Math.max(0, Math.ceil((run.until - now()) / 1000));
@@ -576,6 +605,38 @@
       ? `Hold ${lo}–${hi} seconds${each}`
       : `${lo}–${hi} ${e.unit}${each}`;
   };
+  function readRun(text) {
+    try {
+      const r = JSON.parse(text);
+      const whole = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+      const ok =
+        r &&
+        Array.isArray(r.list) &&
+        r.list.length &&
+        r.list.every((n) => Object.hasOwn(catalog, n)) &&
+        whole(r.sets, 1, 3) &&
+        whole(r.i, 0, r.list.length - 1) &&
+        whole(r.set, 1, r.sets) &&
+        whole(r.done, 0, 999) &&
+        whole(r.skipped, 0, 999) &&
+        PHASES.includes(r.phase) &&
+        r.phase !== "done" &&
+        ["until", "since", "began", "pausedAt"].every(
+          (k) => r[k] === undefined || Number.isFinite(r[k]),
+        );
+      return ok ? { ...r, pausedAt: r.pausedAt ?? now() } : null;
+    } catch {
+      return null;
+    }
+  }
+  run = readRun(read("strength-run")); // a workout left open resumes, paused
+  const saveRun = () => {
+    if (active()) write("strength-run", run);
+    else
+      try {
+        localStorage.removeItem("strength-run");
+      } catch {}
+  };
 
   function startRun() {
     const { exercises } = currentRoutine;
@@ -585,18 +646,22 @@
       sets: LEVELS[settings().level].sets,
       i: 0,
       set: 1,
+      done: 0,
+      skipped: 0,
       phase: "warmup",
       until: now() + WARMUP.minutes * 60000,
       began: now(),
     };
   }
+  const lastSet = () => run.set === run.sets && run.i === run.list.length - 1;
+  function beginSet() {
+    run.phase = "work";
+    run.since = now();
+  }
   function nextStep() {
-    if (run.phase === "warmup" || run.phase === "rest") {
-      run.phase = "work";
-      run.since = now();
-    } else if (run.phase === "work") {
-      const last = run.set === run.sets && run.i === run.list.length - 1;
-      if (last) run.phase = "done";
+    if (run.phase === "work") {
+      run.done += 1;
+      if (lastSet()) run.phase = "done";
       else {
         if (run.set === run.sets) {
           run.i += 1;
@@ -605,21 +670,44 @@
         run.phase = "rest";
         run.until = now() + REST_SECONDS * 1000;
       }
-    }
+    } else beginSet(); // from warm-up, rest or ready
+    saveRun();
     renderWorkout();
   }
+  // Skip the rest of this exercise and go straight to the next one, no rest.
   function skipExercise() {
-    run.set = run.sets; // finish this exercise, then move on as if the set was done
-    nextStep();
+    run.skipped += run.sets - run.set + 1;
+    if (run.i === run.list.length - 1) run.phase = "done";
+    else {
+      run.i += 1;
+      run.set = 1;
+      beginSet();
+    }
+    saveRun();
+    renderWorkout();
+  }
+  function pauseRun() {
+    if (active() && run.pausedAt === undefined) run.pausedAt = now();
+    saveRun();
+  }
+  function resumeRun() {
+    if (run.pausedAt === undefined) return;
+    const away = now() - run.pausedAt; // timers don't run while you're away
+    for (const k of ["until", "since", "began"])
+      if (run[k] !== undefined) run[k] += away;
+    delete run.pausedAt;
+    saveRun();
   }
 
   function renderWorkout() {
     const total = run.list.length * run.sets,
-      done = run.phase === "done" ? total : run.i * run.sets + run.set - 1, // sets finished so far
-      e = catalog[run.list[run.i]];
+      counted = run.done + run.skipped,
+      e = catalog[run.list[run.i]],
+      tally = `${run.done} of ${total} sets done${run.skipped ? ` · ${run.skipped} skipped` : ""}`;
     let position = "",
       content = "",
       actions = "";
+    const upNext = `<p class="up-next"><span>Next</span> ${esc(M.variation(e).name)} · Set ${run.set} of ${run.sets}</p>`;
     if (run.phase === "warmup") {
       position = "Warm-up";
       content = `<h2 id="workout-title" tabindex="-1">Warm up</h2><p class="workout-cue">${esc(WARMUP.how)}</p><div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">${time(left())}</div><p>Warm-up time left</p></div>`;
@@ -628,19 +716,26 @@
       const name = M.variation(e).name;
       position = `Exercise ${run.i + 1} of ${run.list.length} · Set ${run.set} of ${run.sets}`;
       content = `<h2 id="workout-title" tabindex="-1">${esc(name)}</h2><p class="workout-target">${esc(plainDose(e))}</p><button type="button" class="movement-preview" data-action="movement" data-exercise="${esc(e.name)}" data-version="standard" aria-label="How to do ${esc(name)}"><span aria-hidden="true">${M.illustration(e, "standard", settings().gear, true)}</span><span class="movement-caption" aria-hidden="true">View movement</span></button><p class="workout-cue">${esc(M.variation(e).cue)}</p><div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">0:00</div><p>Set time</p></div>`;
-      const last = run.set === run.sets && run.i === run.list.length - 1;
-      actions = `<button type="button" class="workout-primary" data-action="run-next">${last ? "Finish workout" : "Done · rest"} <span aria-hidden="true">→</span></button>${run.set === 1 && !last ? '<button type="button" class="text-button" data-action="run-skip">Skip this exercise</button>' : ""}`;
+      actions = `<button type="button" class="workout-primary" data-action="run-next">${lastSet() ? "Finish workout" : "Done · rest"} <span aria-hidden="true">→</span></button><button type="button" class="text-button" data-action="run-skip">${run.i === run.list.length - 1 ? "Skip and finish" : "Skip this exercise"}</button>`;
     } else if (run.phase === "rest") {
-      position = `Rest · ${done} of ${total} sets done`;
-      content = `<h2 id="workout-title" tabindex="-1">Rest</h2><div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">${time(left())}</div><p>Next set starts automatically</p></div><p class="up-next"><span>Next</span> ${esc(M.variation(e).name)} · Set ${run.set} of ${run.sets}</p>`;
-      actions = `<button type="button" class="workout-primary" data-action="run-next">Skip rest <span aria-hidden="true">→</span></button><button type="button" class="text-button" data-action="run-more-rest">+30 seconds</button>`;
+      position = `Rest · ${tally}`;
+      content = `<h2 id="workout-title" tabindex="-1">Rest</h2><div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">${time(left())}</div><p>Rest time left</p></div>${upNext}`;
+      actions = `<button type="button" class="workout-primary" data-action="run-next">Start set now <span aria-hidden="true">→</span></button><button type="button" class="text-button" data-action="run-more-rest">+30 seconds</button>`;
+    } else if (run.phase === "ready") {
+      position = tally;
+      content = `<h2 id="workout-title" tabindex="-1">Ready for next set</h2><p class="workout-cue">Rest is over. Start when you're set; the set timer begins then.</p>${upNext}`;
+      actions = `<button type="button" class="workout-primary" data-action="run-next">Start set <span aria-hidden="true">→</span></button><button type="button" class="text-button" data-action="run-more-rest">Rest 30 more seconds</button>`;
     } else {
       position = "Done";
-      content = `<h2 id="workout-title" tabindex="-1">Workout complete</h2><p class="recap-summary">${total} sets · ${Math.max(1, Math.round((now() - run.began) / 60000))} min</p><p class="workout-cue">Nice work. Do it again on another day this week.</p>`;
+      content = `<h2 id="workout-title" tabindex="-1">Workout complete</h2><p class="recap-summary">${tally} · ${Math.max(1, Math.round((now() - run.began) / 60000))} min</p><p class="workout-cue">Nice work. Do it again on another day this week.</p>`;
       actions = `<button type="button" class="workout-primary" data-action="run-close">Done</button>`;
     }
+    const controls =
+      run.phase === "done"
+        ? ""
+        : '<button type="button" class="text-button" data-action="run-pause">Pause &amp; exit</button><button type="button" class="text-button" data-action="run-end">End</button>';
     $("workout-content").innerHTML =
-      `<header class="workout-header"><div>${position}</div><button type="button" class="text-button" data-action="run-close">${run.phase === "done" ? "Close" : "End"}</button></header><progress class="workout-progress" max="${total}" value="${Math.min(done, total)}" aria-label="Sets done"></progress><div class="workout-body">${content}</div><div class="workout-actions">${actions}</div>`;
+      `<header class="workout-header"><div>${position}</div><div class="workout-controls">${controls}</div></header><progress class="workout-progress" max="${total}" value="${Math.min(counted, total)}" aria-label="Sets done or skipped"></progress><div class="workout-body">${content}</div><div class="workout-actions">${actions}</div>`;
     tick();
     $("workout-title").focus({ preventScroll: true });
   }
@@ -649,17 +744,21 @@
     if (!run || !$("run-timer")) return;
     if (run.phase === "work")
       $("run-timer").textContent = time(Math.floor((now() - run.since) / 1000));
-    else if (run.phase === "warmup" || run.phase === "rest") {
+    else {
       $("run-timer").textContent = time(left());
       if (run.phase === "rest" && !left()) {
-        navigator.vibrate?.(200);
-        nextStep();
+        navigator.vibrate?.([200, 100, 200]); // rest is over; wait for you to start the set
+        run.phase = "ready";
+        saveRun();
+        renderWorkout();
       }
     }
   }
   async function openWorkout() {
     if (!active()) startRun();
     if (!run) return;
+    resumeRun();
+    saveRun();
     renderWorkout();
     openDialog("workout-dialog");
     clearInterval(tickTimer);
@@ -672,10 +771,19 @@
     clearInterval(tickTimer);
     wakeLock?.release?.().catch(() => {});
     wakeLock = null;
-    if (run?.phase === "done") run = null;
+    if (active()) pauseRun();
+    else {
+      run = null;
+      saveRun();
+    }
     closeDialog("workout-dialog");
     renderRoutine();
   }
+  // Reloading or leaving keeps your place: store a paused copy (the open page itself keeps running).
+  window.addEventListener("pagehide", () => {
+    if (active() && run.pausedAt === undefined)
+      write("strength-run", { ...run, pausedAt: now() });
+  });
 
   document.addEventListener("click", (event) => {
     const close = event.target.closest("[data-close]");
@@ -691,20 +799,26 @@
     if (a === "run-next") return nextStep();
     if (a === "run-skip") return skipExercise();
     if (a === "run-more-rest") {
-      run.until += 30000;
-      return tick();
-    }
-    if (a === "run-close") {
-      if (run.phase !== "done") {
-        if (b.dataset.confirm !== "yes") {
-          b.dataset.confirm = "yes"; // one stray tap shouldn't end the workout
-          b.textContent = "End workout?";
-          return;
-        }
-        run = null; // nothing to save
+      const wasReady = run.phase === "ready"; // rest was over: start a fresh 30 seconds
+      if (wasReady) {
+        run.phase = "rest";
+        run.until = now();
       }
+      run.until += 30000;
+      saveRun();
+      return wasReady ? renderWorkout() : tick();
+    }
+    if (a === "run-pause" || a === "run-close") return closeWorkout();
+    if (a === "run-end") {
+      if (b.dataset.confirm !== "yes") {
+        b.dataset.confirm = "yes"; // one stray tap shouldn't end the workout
+        b.textContent = "End workout?";
+        return;
+      }
+      run.phase = "done"; // ends without the summary; nothing to save
       return closeWorkout();
     }
+    if (a === "apply-suggestion") return applySuggestion(b);
     if (a === "open-routine-editor") return openRoutineEditor();
     if (a === "exit-routine-editor")
       return $("exercise-picker").hidden
@@ -751,7 +865,7 @@
   });
   document.addEventListener("submit", (event) => event.preventDefault());
   $("workout-dialog").addEventListener("cancel", (event) => {
-    event.preventDefault(); // Escape closes the workout; Resume workout picks up where you were
+    event.preventDefault(); // Escape pauses and exits; Resume workout picks up where you were
     closeWorkout();
   });
   $("print").addEventListener("click", () => {

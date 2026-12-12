@@ -93,16 +93,6 @@
             <ol id="routine-list" class="plan home-plan"></ol>
             <p id="routine-note" class="small muted" hidden></p>
           </article>
-          <article
-            id="suggestions"
-            class="session-card suggestions"
-            aria-labelledby="suggestions-title"
-            hidden
-          >
-            <h2 id="suggestions-title" tabindex="-1">Suggested next</h2>
-            <p class="small muted">For muscles your routine misses.</p>
-            <ol id="suggestion-list" class="plan editor-plan"></ol>
-          </article>
           <p id="setup-note" class="small muted" hidden>
             Your unfinished workout uses the plan you started with.
           </p>
@@ -167,6 +157,15 @@
             Add exercises
           </button>
           <ol id="edit-routine-list" class="plan editor-plan"></ol>
+          <section
+            id="suggestions"
+            class="suggestions"
+            aria-labelledby="suggestions-title"
+            hidden
+          >
+            <h3 id="suggestions-title">Suggestions</h3>
+            <ul id="suggestion-list" class="suggestion-list"></ul>
+          </section>
           <details class="coverage-details">
             <summary>Muscle coverage</summary>
             <p id="coverage-summary" class="small muted"></p>

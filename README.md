@@ -6,27 +6,28 @@ Open `index.html` in a browser. Choose your experience and open **Equipment** to
 
 The homepage shows your workout time and the sets and reps for each exercise. **Edit routine** lets you change the order with **↑** and **↓**, remove exercises with **×**, and check muscle coverage. Equipment changes preserve your custom exercise list. Exercises that require unavailable gear are marked in the editor and skipped during the workout. **Reset to suggested routine** rebuilds the full-body suggestion for your setup.
 
-**Suggested next** lists up to three exercises your equipment allows that cover muscles your routine misses: first muscles it doesn't work at all, then ones it only helps. Each shows the muscles it adds and an **Add** button; the card disappears once every muscle is trained.
-
 **Your muscles** on the homepage is a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly by your routine, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to list the exercises your equipment allows for it, with **Add** or **Remove**; the routine and shading update right away.
+
+**Edit routine** also shows up to two **Suggestions** for muscles your routine doesn't work at all, swaps first: *Swap Glute bridge for Superman to work your lower back directly. Same time.* A swap keeps the exercise's place and is offered only when the new move shares a main muscle with the old one and nothing you already train loses work. When no swap fits it suggests an add and how long it adds (*Adds about 4 min*). Suggestions stop once every muscle gets some work.
 
 In **Edit routine → Add exercises**, search by exercise name or muscle, or choose a muscle from the list to see exercises available with your equipment.
 
 ## During a workout
 
-**Start workout** is a simple timer. Nothing is logged or saved.
+**Start workout** is a simple timer. No results are logged; only your place in the workout is kept.
 
 - A 5-minute warm-up countdown; **Start exercises** skips ahead.
-- Each set shows the exercise, its target (such as 8–12 reps), a picture and how to do it, and a running set timer. Tap the picture for the full movement guide. **Done · rest** ends the set; **Skip this exercise** moves on.
-- A 90-second rest countdown between sets, with **+30 seconds** and **Skip rest**. When it reaches zero the next set starts on its own (the phone vibrates where supported).
-- **Workout complete** shows the sets and minutes. **End** (tap twice) stops early. Closing with Escape keeps your place; **Resume workout** picks it up until the page is reloaded.
+- Each set shows the exercise, its target (such as 8–12 reps), a picture and how to do it, and a running set timer. Tap the picture for the full movement guide. **Done · rest** ends the set. **Skip this exercise** goes straight to the next exercise with no rest.
+- A 90-second rest countdown between sets with **+30 seconds** and **Start set now**. When it reaches zero the phone buzzes (where supported) and shows **Ready for next set**; the set timer starts only when you tap **Start set**.
+- Done and skipped sets are counted separately (*6 of 10 sets done · 4 skipped*).
+- **Pause & exit** (or Escape) closes the workout with the clock stopped; **Resume workout** continues where you were, even after a reload. **End** (tap twice) stops and forgets the workout.
 - The screen stays awake during the workout where the browser allows it.
 
 **About this routine** contains training notes, sources, and printing.
 
 ## Saved data
 
-Your equipment, experience, and routine stay in this browser. Workouts are not recorded. Clearing browser data removes the saved setup.
+Your equipment, experience, routine, and your place in an unfinished workout stay in this browser. Workout results are not recorded. Clearing browser data removes the saved setup.
 
 ## Where the rules come from
 

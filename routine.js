@@ -334,28 +334,42 @@ function moveInRoutine(names, shown, name, dir) {
   return result;
 }
 
-// Up to `count` exercises you own and don't already do, picked to cover the muscles your routine misses:
-// first muscles it doesn't work at all, then ones it only works as a helper. Each pick covers the most
-// remaining gaps as main work; ties go to the move working more muscles, then to bodyweight.
-// Returns [{ exercise, covers: [muscle keys] }].
-function recommend(exercises, gear, count = 3) {
+// Ways to train muscles the routine doesn't work at all, swaps first. A swap replaces one exercise in place and
+// is offered only if the new move shares a main muscle with the old one and no muscle you already train
+// loses work (main stays main). An add is offered only for gaps
+// no swap covers. Only untouched muscles count, so suggestions stop once every muscle gets some work.
+// Returns up to `count` of { type: 'swap' | 'add', out (swap only), exercise, covers: [muscle keys] }.
+function improvements(exercises, gear, count = 2) {
   const levels = muscleLevels(exercises), names = new Set(exercises.map(e => e.name));
+  const gaps = new Set(Object.keys(MUSCLES).filter(m => !levels[m]));
   const pool = EXERCISES.filter(e => e.main.length && owns(gear, e.needs) && !names.has(e.name));
+  const keeps = trial => {
+    const after = muscleLevels(trial);
+    return Object.keys(levels).every(m => (after[m] || 0) >= levels[m]);
+  };
+  const options = [];
+  for (const out of exercises.filter(e => e.main.length))
+    for (const e of pool)
+      if (e.main.some(m => out.main.includes(m)) && keeps(exercises.map(x => (x === out ? e : x))))
+        options.push({ type: 'swap', out, exercise: e });
+  for (const e of pool) options.push({ type: 'add', exercise: e });
   const picks = [];
-  for (const level of [undefined, 1]) {
-    const gaps = new Set(Object.keys(MUSCLES).filter(m => levels[m] === level));
-    while (gaps.size && picks.length < count) {
-      const score = e => e.main.filter(m => gaps.has(m)).length;
-      const best = pool.filter(e => score(e) && !picks.some(p => p.exercise === e))
-        .sort((a, b) => score(b) - score(a) || b.main.length - a.main.length || a.needs.length - b.needs.length)[0];
-      if (!best) break;
-      const covers = best.main.filter(m => gaps.has(m));
-      covers.forEach(m => gaps.delete(m));
-      picks.push({ exercise: best, covers });
-    }
+  while (gaps.size && picks.length < count) {
+    const covering = o => o.exercise.main.filter(m => gaps.has(m));
+    const best = options
+      .filter(o => covering(o).length && !picks.some(p => p.exercise === o.exercise || (o.out && p.out === o.out)))
+      .sort((a, b) => (a.type === 'swap' ? 0 : 1) - (b.type === 'swap' ? 0 : 1)
+        || covering(b).length - covering(a).length || a.exercise.needs.length - b.exercise.needs.length)[0];
+    if (!best) break;
+    const covers = covering(best);
+    covers.forEach(m => gaps.delete(m));
+    picks.push({ ...best, covers });
   }
   return picks;
 }
+
+// About how many minutes one exercise adds at a given number of sets (work plus rest per set).
+const addedMinutes = (e, sets) => Math.max(1, Math.round((WORK_SECONDS[e.unit] * (e.side ? 2 : 1) + REST_SECONDS) * sets / 60));
 
 // How a list of exercises works each muscle: 2 = main work, 1 = helper only, missing = not at all.
 function muscleLevels(exercises) {
@@ -374,5 +388,5 @@ const EXERCISES = [...new Set(Object.values(SESSIONS).flat().flatMap(s => s.norm
 
 if (typeof module !== 'undefined') module.exports = {
   GROUPS, MUSCLES, GEAR, LEVELS, RANGES, VERSIONS, WARMUP, REST_SECONDS, EXERCISES,
-  routine, suggested, buildRoutine, moveInRoutine, muscleLevels, recommend, nextStep, readLog, logEntry, covered, dose, minutes, owns,
+  routine, suggested, buildRoutine, moveInRoutine, muscleLevels, improvements, addedMinutes, nextStep, readLog, logEntry, covered, dose, minutes, owns,
 };

@@ -1,6 +1,6 @@
 // Run: node test.js
 const assert = require('assert');
-const { GROUPS, MUSCLES, EXERCISES, GEAR, LEVELS, routine, suggested, buildRoutine, moveInRoutine, muscleLevels, recommend, nextStep, readLog, logEntry, covered, owns: ownsGear } = require('./routine.js');
+const { GROUPS, MUSCLES, EXERCISES, GEAR, LEVELS, routine, suggested, buildRoutine, moveInRoutine, muscleLevels, improvements, addedMinutes, nextStep, readLog, logEntry, covered, owns: ownsGear } = require('./routine.js');
 
 const UNIT_TEXT = { reps: /of 8–12 reps/, seconds: /hold 20–60 seconds/, steps: /of 10–20 steps/ };
 const KEYS = Object.keys(GEAR);
@@ -194,20 +194,29 @@ assert.deepStrictEqual(buildRoutine(moveInRoutine(order, shownNow, 'Plank', -1),
 assert.deepStrictEqual(muscleLevels(mine.exercises), { hamstrings: 1, quads: 2, glutes: 2, calves: 2 });
 assert.strictEqual(muscleLevels(buildRoutine(['Doorframe row', 'One-arm row'], [], 'new', false).exercises).biceps, 1);
 
-// recommendations: owned, not already in the routine, each covering a gap; unworked muscles first
+// suggestions: swaps keep every muscle's work and share a main muscle; each fills an untouched muscle; swaps first
 for (const gear of COMBOS) {
   const have = buildRoutine(suggested(gear, 'new', false), gear, 'new', false).exercises;
-  const levels = muscleLevels(have), picks = recommend(have, gear);
-  assert.ok(picks.length <= 3);
-  for (const { exercise, covers } of picks) {
-    assert.ok(owns(gear, exercise.needs) && !have.some(e => e.name === exercise.name), exercise.name);
-    assert.ok(covers.length && covers.every(m => exercise.main.includes(m) && levels[m] !== 2), exercise.name);
+  const levels = muscleLevels(have), picks = improvements(have, gear);
+  assert.ok(picks.length <= 2);
+  let seenAdd = false;
+  for (const p of picks) {
+    assert.ok(owns(gear, p.exercise.needs) && !have.some(e => e.name === p.exercise.name), p.exercise.name);
+    assert.ok(p.covers.length && p.covers.every(m => !levels[m] && p.exercise.main.includes(m)), p.exercise.name);
+    if (p.type === 'add') seenAdd = true;
+    else {
+      assert.ok(!seenAdd, 'swaps come before adds');
+      assert.ok(p.exercise.main.some(m => p.out.main.includes(m)), 'swap shares a main muscle');
+      const after = muscleLevels(have.map(e => (e === p.out ? p.exercise : e)));
+      for (const m of Object.keys(levels)) assert.ok((after[m] || 0) >= levels[m], `${p.out.name} -> ${p.exercise.name} loses ${m}`);
+    }
   }
-  const unworked = Object.keys(MUSCLES).filter(m => !levels[m]);
-  if (unworked.length) assert.ok(picks[0].covers.some(m => unworked.includes(m)), 'unworked muscles come first');
 }
+const noGear = improvements(buildRoutine(suggested([], 'new', false), [], 'new', false).exercises, []);
+assert.deepStrictEqual(noGear.map(p => [p.type, p.out?.name, p.exercise.name]), [['swap', 'Glute bridge', 'Superman'], ['add', undefined, 'Calf raise']]);
 const everything = EXERCISES.filter(e => e.main.length && owns(KEYS, e.needs));
-assert.deepStrictEqual(recommend(everything, KEYS), [], 'nothing to suggest when every muscle is trained');
-assert.deepStrictEqual(recommend([], []).map(p => p.covers.length > 1), [true, true, true], 'empty routine: compound moves first');
+assert.deepStrictEqual(improvements(everything, KEYS), [], 'nothing to suggest when every muscle gets work');
+assert.strictEqual(addedMinutes(find([], 'Squat'), 1), 2);           // 30 s work + 90 s rest
+assert.strictEqual(addedMinutes(find([], 'Reverse lunge'), 3), 8);   // 60 s + 90 s, three sets = 7.5
 
 console.log('all tests passed');
