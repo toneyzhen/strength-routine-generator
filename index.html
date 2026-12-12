@@ -120,8 +120,12 @@
             <li><span class="swatch helps"></span>Helps</li>
             <li><span class="swatch none"></span>Not yet</li>
           </ul>
-          <div id="muscle-panel"></div>
         </section>
+        <section
+          id="muscle-panel"
+          class="muscle-panel"
+          aria-label="Exercises by muscle"
+        ></section>
       </div>
       <section id="print-plan" aria-label="Printable routine"></section>
     </main>
@@ -198,30 +202,14 @@
             <input
               id="exercise-search"
               type="search"
-              placeholder="Try squat, push-up, or back"
+              placeholder="Try squat, push-up, or a muscle like quads"
               autocomplete="off"
             />
           </label>
-          <p class="small muted picker-label">Or choose a muscle</p>
-          <div
-            id="muscle-chips"
-            class="muscle-chips"
-            role="group"
-            aria-label="Muscles"
-          ></div>
           <div class="picker-results-heading">
             <h3 id="exercise-results-title" tabindex="-1">
               Suggested exercises
             </h3>
-            <button
-              type="button"
-              class="text-button"
-              id="clear-muscle"
-              data-action="clear-muscle"
-              hidden
-            >
-              Clear muscle
-            </button>
           </div>
           <div
             id="exercise-results"

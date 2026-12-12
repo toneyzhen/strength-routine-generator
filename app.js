@@ -405,9 +405,7 @@
   }
 
   // The body on the home page: turn it, tap a muscle, add or remove its exercises. Shading follows your routine.
-  // homeMuscle is the muscle tapped on the body; pickedMuscle is the chip chosen in Add exercises.
-  let pickedMuscle = null,
-    homeMuscle = null,
+  let homeMuscle = null,
     angle = 0;
   const wrapAngle = (a) => Math.round(((((a + 180) % 360) + 360) % 360) - 180);
   const angleName = (a) =>
@@ -426,15 +424,6 @@
     );
     $("turn").value = angle;
     $("turn-label").textContent = angleName(angle);
-  }
-  function renderMap() {
-    const levels = muscleLevels(currentRoutine.exercises);
-    $("muscle-chips").innerHTML = Object.keys(MUSCLES)
-      .map(
-        (m) =>
-          `<button type="button" class="chip m-${levels[m] || 0}" data-muscle="${m}" aria-pressed="${m === pickedMuscle}">${MUSCLES[m].label}</button>`,
-      )
-      .join("");
   }
 
   const starterExercises = [
@@ -483,24 +472,38 @@
       (helper.length ? `<h4>Also works this muscle</h4>${addRows(helper)}` : "")
     );
   }
+  // Beside the body: a tapped muscle's exercises, or, with nothing tapped, the muscles not trained yet
+  // (often on the back, so they'd otherwise be out of view). Tapping one turns the body to face it.
   function renderMusclePanel() {
-    $("muscle-panel").innerHTML = homeMuscle
-      ? `<div class="picker-results-heading"><h3 id="muscle-panel-title" tabindex="-1">${MUSCLES[homeMuscle].label}</h3><button type="button" class="text-button" data-action="close-muscle">Close</button></div>${muscleResults(homeMuscle)}`
-      : "";
+    if (homeMuscle) {
+      $("muscle-panel").innerHTML =
+        `<div class="picker-results-heading"><h3 id="muscle-panel-title" tabindex="-1">${MUSCLES[homeMuscle].label}</h3><button type="button" class="text-button" data-action="close-muscle">Close</button></div>${muscleResults(homeMuscle)}`;
+      return;
+    }
+    const levels = muscleLevels(currentRoutine.exercises);
+    const gaps = Object.keys(MUSCLES).filter((m) => !levels[m]);
+    $("muscle-panel").innerHTML =
+      `<p class="small muted">Tap a muscle on the body to see exercises for it.</p>` +
+      (gaps.length
+        ? `<p class="gap-line">Not trained yet: ${gaps.map((m) => `<button type="button" class="gap-button" data-action="show-muscle" data-target="${m}">${MUSCLES[m].label}</button>`).join(" ")}</p>`
+        : '<p class="gap-line">Every muscle on the body gets some work.</p>');
+  }
+  function showMuscle(m) {
+    homeMuscle = m;
+    angle = BodyMap.facing(m);
+    drawBody();
+    renderMusclePanel();
+    const title = $("muscle-panel-title");
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   function renderExerciseResults() {
     const usable = usableExercises();
     const rows = addRows;
     const query = searchText($("exercise-search").value);
-    $("clear-muscle").hidden = !pickedMuscle;
     const title = $("exercise-results-title");
     const results = $("exercise-results");
-    if (pickedMuscle) {
-      title.textContent = `${MUSCLES[pickedMuscle].label} exercises`;
-      results.innerHTML = muscleResults(pickedMuscle);
-      return;
-    }
     if (!query) {
       title.textContent = "Suggested exercises";
       results.innerHTML = rows(
@@ -537,8 +540,6 @@
     $("routine-editor-exit").textContent = picking ? "Back" : "Done";
     if (picking) {
       $("exercise-search").value = "";
-      pickedMuscle = null;
-      renderMap();
       renderExerciseResults();
     } else {
       renderRoutineEditor();
@@ -560,15 +561,6 @@
     $("routine-editor-panel").querySelector(".add-exercises").focus();
   }
 
-  function chooseMuscle(muscle) {
-    pickedMuscle = pickedMuscle === muscle ? null : muscle;
-    $("exercise-search").value = "";
-    renderMap();
-    renderExerciseResults();
-    const title = $("exercise-results-title");
-    title.focus({ preventScroll: true });
-    title.scrollIntoView({ block: "start" });
-  }
   // Drag sideways on the body to turn it; a drag is not a tap. Vertical swipes still scroll the page.
   let drag = null,
     dragged = false;
@@ -604,17 +596,7 @@
       behavior: "smooth",
     });
   });
-  $("muscle-chips").addEventListener("click", (event) => {
-    const target = event.target.closest("[data-muscle]");
-    if (target) chooseMuscle(target.dataset.muscle);
-  });
-  $("exercise-search").addEventListener("input", () => {
-    if (pickedMuscle) {
-      pickedMuscle = null;
-      renderMap();
-    }
-    renderExerciseResults();
-  });
+  $("exercise-search").addEventListener("input", renderExerciseResults);
   $("routine-dialog").addEventListener("cancel", (event) => {
     if ($("exercise-picker").hidden) return;
     event.preventDefault();
@@ -671,7 +653,6 @@
     if ($("routine-dialog").open) {
       if ($("exercise-picker").hidden) renderRoutineEditor();
       else {
-        renderMap();
         renderExerciseResults();
       }
     }
@@ -751,6 +732,7 @@
   function nextStep() {
     if (run.phase === "work") {
       run.done += 1;
+      run.completed = [...new Set([...(run.completed || []), run.list[run.i]])];
       if (lastSet()) run.phase = "done";
       else {
         if (run.set === run.sets) {
@@ -823,7 +805,20 @@
       actions = `<button type="button" class="workout-primary" data-action="run-next">Start set <span aria-hidden="true">→</span></button><button type="button" class="text-button" data-action="run-more-rest">Rest 30 more seconds</button>`;
     } else {
       position = "Done";
-      content = `<h2 id="workout-title" tabindex="-1">Workout complete</h2><p class="recap-summary">${tally} · ${Math.max(1, Math.round((now() - run.began) / 60000))} min</p><p class="workout-cue">Nice work. Do it again on another day this week.</p>`;
+      const next = { easier: "standard", standard: "harder" };
+      const easy = (run.completed || []).filter((n) => next[versionOf(n)]);
+      content =
+        `<h2 id="workout-title" tabindex="-1">Workout complete</h2><p class="recap-summary">${tally} · ${Math.max(1, Math.round((now() - run.began) / 60000))} min</p><p class="workout-cue">Nice work. Do it again on another day this week.</p>` +
+        (easy.length
+          ? `<h3 class="level-up-title">Felt easy? Switch for next time</h3><ul class="level-up">${easy
+              .map((n) => {
+                const e = catalog[n],
+                  from = M.variation(e, versionOf(n)).name,
+                  to = M.variation(e, next[versionOf(n)]).name;
+                return `<li><span>${esc(from)} → ${esc(to)}</span><button type="button" class="secondary small-button" data-action="level-up" data-exercise="${esc(n)}">Switch</button></li>`;
+              })
+              .join("")}</ul>`
+          : "");
       actions = `<button type="button" class="workout-primary" data-action="run-close">Done</button>`;
     }
     const controls =
@@ -929,6 +924,17 @@
       return closeWorkout();
     }
     if (a === "apply-suggestion") return applySuggestion(b);
+    if (a === "level-up") {
+      const name = b.dataset.exercise,
+        to = { easier: "standard", standard: "harder" }[versionOf(name)];
+      if (to === "standard") delete versions[name];
+      else versions[name] = to;
+      write("strength-routine", settings());
+      renderAll(); // the workout screen stays; only the home list behind it changes
+      b.textContent = "Switched ✓";
+      b.disabled = true;
+      return;
+    }
     if (a === "open-routine-editor") return openRoutineEditor();
     if (a === "exit-routine-editor")
       return $("exercise-picker").hidden
@@ -939,7 +945,7 @@
       $("routine-editor-title").focus();
       return;
     }
-    if (a === "clear-muscle") return chooseMuscle(null);
+    if (a === "show-muscle") return showMuscle(b.dataset.target);
     if (a === "close-muscle") {
       homeMuscle = null;
       drawBody();

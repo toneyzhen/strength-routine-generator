@@ -157,6 +157,8 @@ assert.strictEqual((BodyMap.figure({}, null, 0).match(/<circle/g) || []).length,
 for (const side of [-90, 90])
   assert.strictEqual((BodyMap.figure({}, null, side).match(/<circle/g) || []).length, 1);
 assert.ok(!BodyMap.figure({}, null, 180).includes('class="body-face"'));
+// turning to a muscle's facing angle always shows it
+for (const m of Object.keys(MUSCLES)) assert.ok(drawnAt(BodyMap.facing(m)).has(m), `${m} hidden at its facing angle`);
 for (let a = -180; a <= 180; a += 15) assert.ok(!/NaN|undefined/.test(BodyMap.figure({ chest: 2 }, 'chest', a)), `angle ${a}`);
 
 // your own routine: starts from the suggestion, keeps your order, drops junk, skips moves needing missing gear

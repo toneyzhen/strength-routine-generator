@@ -170,7 +170,7 @@ main {
 .routine-layout {
   display: grid;
   gap: 20px;
-  grid-template-areas: "setup" "plan" "body";
+  grid-template-areas: "setup" "plan" "body" "panel";
 }
 .set-clock {
   margin-top: 10px;
@@ -191,11 +191,56 @@ main {
   border-radius: 12px;
   background: var(--card);
 }
+.muscle-panel {
+  grid-area: panel;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.muscle-panel > p {
+  margin: 0 0 6px;
+}
+.gap-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.gap-button {
+  min-height: 32px;
+  padding: 2px 12px;
+  border: 1.5px dashed var(--muted);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.level-up-title {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+}
+.level-up {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.level-up li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
 @media (min-width: 721px) {
   .routine-layout {
     grid-template-columns: minmax(245px, 0.75fr) minmax(0, 1.25fr);
-    grid-template-areas: "setup plan" "body plan";
-    grid-template-rows: auto 1fr;
+    /* the routine spans the first two rows so the body can start right under setup */
+    grid-template-areas: "setup plan" "body plan" "body panel";
+    grid-template-rows: auto auto 1fr;
     gap: 20px 36px;
     align-items: start;
   }

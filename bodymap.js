@@ -163,6 +163,12 @@ const BodyMap = (() => {
     items.sort((a, b) => a[0] - b[0]);
     return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${items.map((i) => i[1]).join("")}${face(project, t)}</svg>`;
   }
-  return { figure };
+  // Angle (degrees) that turns a muscle toward you, from the first patch drawn for it.
+  function facing(m) {
+    const q = patches.find((p) => p.m === m);
+    const a = Math.round((-q.phi * 180) / PI);
+    return ((((a + 180) % 360) + 360) % 360) - 180 || 0;
+  }
+  return { figure, facing };
 })();
 if (typeof module !== "undefined") module.exports = BodyMap;
