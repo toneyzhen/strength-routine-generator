@@ -134,7 +134,7 @@ button:disabled {
   white-space: nowrap;
 }
 main {
-  max-width: 640px;
+  max-width: 1000px;
   margin: auto;
   padding: 20px 28px 28px;
 }
@@ -170,77 +170,35 @@ main {
 .routine-layout {
   display: grid;
   gap: 20px;
-  grid-template-areas: "plan" "setup" "body";
-}
-.setup-line {
-  grid-area: setup;
-  border-top: 1px solid var(--line);
-}
-.setup-line > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  list-style: none;
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-.setup-line > summary::-webkit-details-marker {
-  display: none;
-}
-.setup-change {
-  flex-shrink: 0;
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.setup-line[open] .setup-change {
-  visibility: hidden;
-}
-.setup-gear {
-  margin: 8px 0 0;
-}
-.setup-gear legend {
-  margin-bottom: 8px;
-  font-size: 0.9375rem;
+  grid-template-areas: "setup" "plan" "body";
 }
 .set-clock {
   margin-top: 10px;
   color: var(--muted);
   font-size: 0.875rem;
 }
-.find-muscle {
-  width: 100%;
-  margin: 4px 0 12px;
-}
 .routine-plan {
   grid-area: plan;
+}
+.setup-form {
+  grid-area: setup;
 }
 .body-card {
   grid-area: body;
   min-width: 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
 }
-.body-card > summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  list-style: none;
-  cursor: pointer;
-}
-.body-card > summary::-webkit-details-marker {
-  display: none;
-}
-.map-tip {
-  margin: 0;
-  text-align: center;
-}
-.body-card #muscle-panel {
-  padding-bottom: 12px;
+@media (min-width: 721px) {
+  .routine-layout {
+    grid-template-columns: minmax(245px, 0.75fr) minmax(0, 1.25fr);
+    grid-template-areas: "setup plan" "body plan";
+    grid-template-rows: auto 1fr;
+    gap: 20px 36px;
+    align-items: start;
+  }
 }
 .map-header {
   display: flex;
@@ -502,39 +460,6 @@ details[open] > summary .disclosure-symbol::before {
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--card);
-}
-.routine-card-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-#routine-meta {
-  margin: 0 0 4px;
-  color: var(--ink);
-  font-weight: 600;
-}
-.home-plan .plan-row {
-  border-top: 0;
-}
-.home-plan button {
-  min-height: 40px;
-  padding: 2px 0;
-}
-.home-plan .plan-movement {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.home-plan .plan-dose {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-.routine-card .start-workout {
-  width: 100%;
-  min-height: 52px;
-  margin-top: 14px;
-  font-size: 1.0625rem;
 }
 .routine-actions {
   display: flex;

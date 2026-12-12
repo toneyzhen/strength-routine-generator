@@ -2,11 +2,11 @@
 
 A strength routine generator focused on starting and finishing a workout. Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/).
 
-Open `index.html` in a browser. Your routine comes first. Below it, one line shows your setup (for example *Beginner · Bodyweight only*); tap **Change** to pick your experience and the equipment you have.
+Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear. On a wide screen, setup and the body sit on the left and your routine on the right.
 
-The homepage is one card: how long the workout takes, each exercise with its sets and reps, and **Start workout**. Tap an exercise for its movement guide, which also says which muscles it works. Exercises that need gear you've turned off are skipped in the workout and marked in the editor.
+The routine card shows how long the workout takes, **Start workout** and **Edit routine**, and each exercise with its sets and reps. Tap an exercise for its movement guide, which also says which muscles it works. Exercises that need gear you've turned off are skipped in the workout and marked in the editor.
 
-**Edit** opens your routine. Each exercise has one **Change** button:
+**Edit routine** opens your routine. Each exercise has one **Change** button:
 
 - **Easier / Standard / Harder** picks the version you do (for example Counter push-up instead of Floor push-up). It carries into the home list, the workout and the printout.
 - **Replace with…** lists similar moves your equipment allows (sharing a main muscle) and puts your choice in the same spot.
@@ -14,7 +14,7 @@ The homepage is one card: how long the workout takes, each exercise with its set
 
 **Reorder** switches the list to ↑ / ↓ arrows; **Add exercises** searches by name or muscle. **Muscle coverage** shows which muscles your routine works and a few optional ideas for ones it doesn't touch, such as *To also work your calves, you could add Calf raise. About 2 min more.* Ideas stop once every muscle gets some work. Equipment changes keep a custom routine; **Reset to suggested routine** rebuilds the full-body suggestion.
 
-**View muscle coverage** opens a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to see which of your exercises train it; **Find … exercises** opens the editor's exercise list for that muscle.
+**Your muscles** is a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to list exercises your equipment allows for it, with **Add** or **Remove**; the routine and shading update right away.
 
 ## During a workout
 
