@@ -170,10 +170,50 @@ main {
 .routine-layout {
   display: grid;
   gap: 20px;
-  grid-template-areas: "setup" "plan" "body";
+  grid-template-areas: "plan" "setup" "body";
 }
-.setup-form {
+.setup-line {
   grid-area: setup;
+  border-top: 1px solid var(--line);
+}
+.setup-line > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.setup-line > summary::-webkit-details-marker {
+  display: none;
+}
+.setup-change {
+  flex-shrink: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.setup-line[open] .setup-change {
+  visibility: hidden;
+}
+.setup-gear {
+  margin: 8px 0 0;
+}
+.setup-gear legend {
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+}
+.set-clock {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.find-muscle {
+  width: 100%;
+  margin: 4px 0 12px;
 }
 .routine-plan {
   grid-area: plan;

@@ -47,34 +47,8 @@
         Storage is unavailable. You can train, but your notes will last only
         while this page stays open.
       </p>
-      <h1 id="routine-title">Your strength routine</h1>
+      <h1 id="routine-title" class="visually-hidden">Your strength routine</h1>
       <div class="routine-layout">
-        <form id="form" class="setup-form" aria-label="Routine setup">
-          <label class="setup-field" for="level">
-            Experience
-            <select id="level"></select>
-          </label>
-          <details id="equipment-options" class="setup-group">
-            <summary>
-              <span>Equipment</span>
-              <span id="equipment-summary" class="setup-summary"
-                >Bodyweight only</span
-              >
-              <span class="disclosure-symbol" aria-hidden="true"></span>
-            </summary>
-            <div class="setup-content">
-              <fieldset>
-                <legend class="visually-hidden">Equipment you have</legend>
-                <div class="choices" id="gear"></div>
-              </fieldset>
-              <p
-                id="equipment-feedback"
-                class="small muted inline-status"
-                role="status"
-              ></p>
-            </div>
-          </details>
-        </form>
         <section class="routine-plan" aria-label="Current routine">
           <article class="session-card routine-card">
             <div class="routine-card-header">
@@ -97,10 +71,30 @@
             Your unfinished workout uses the plan you started with.
           </p>
         </section>
+        <details id="setup" class="setup-line">
+          <summary>
+            <span id="setup-summary">Beginner · Bodyweight only</span>
+            <span class="setup-change">Change</span>
+          </summary>
+          <form id="form" class="setup-form" aria-label="Routine setup">
+            <label class="setup-field" for="level">
+              Experience
+              <select id="level"></select>
+            </label>
+            <fieldset class="setup-gear">
+              <legend>Equipment you have</legend>
+              <div class="choices" id="gear"></div>
+            </fieldset>
+            <p
+              id="equipment-feedback"
+              class="small muted inline-status"
+              role="status"
+            ></p>
+          </form>
+        </details>
         <details id="body-card" class="body-card">
           <summary>
             <span>View muscle coverage</span>
-            <span id="coverage-count" class="setup-summary"></span>
             <span class="disclosure-symbol" aria-hidden="true"></span>
           </summary>
           <p class="small muted map-tip">Drag to turn · tap a muscle</p>

@@ -198,10 +198,6 @@
         return `<li class="plan-row">${exerciseButton(e, version, dose(M.forVariation(e, version), sets))}</li>`;
       })
       .join("");
-    const levels = muscleLevels(exercises),
-      keys = Object.keys(MUSCLES);
-    $("coverage-count").textContent =
-      `${keys.filter((m) => levels[m] === 2).length} of ${keys.length} muscles`;
     $("routine-note").hidden = !missing.length;
     $("routine-note").textContent =
       `${missing.length} ${missing.length === 1 ? "exercise needs" : "exercises need"} equipment. See Edit routine.`;
@@ -209,11 +205,11 @@
     start.textContent = active() ? "Resume workout" : "Start workout";
     start.disabled = !active() && !exercises.length;
     $("setup-note").hidden = !active();
-    $("equipment-summary").textContent = setup.gear.length
-      ? setup.gear.length === 1
-        ? GEAR[setup.gear[0]]
-        : `${setup.gear.length} selected`
+    const gearText = setup.gear.length
+      ? setup.gear.map((g) => GEAR[g]).join(", ")
       : "Bodyweight only";
+    $("setup-summary").textContent =
+      `${$("level").selectedOptions[0]?.text ?? ""} · ${gearText}`;
   }
 
   function exerciseButton(e, version, detail = "") {
@@ -487,10 +483,22 @@
       (helper.length ? `<h4>Also works this muscle</h4>${addRows(helper)}` : "")
     );
   }
+  // Home body map is for looking: say which of your exercises train the muscle; adding happens in Edit routine.
   function renderMusclePanel() {
-    $("muscle-panel").innerHTML = homeMuscle
-      ? `<div class="picker-results-heading"><h3 id="muscle-panel-title" tabindex="-1">${MUSCLES[homeMuscle].label}</h3><button type="button" class="text-button" data-action="close-muscle">Close</button></div>${muscleResults(homeMuscle)}`
-      : "";
+    if (!homeMuscle) return ($("muscle-panel").innerHTML = "");
+    const list = currentRoutine.exercises,
+      label = MUSCLES[homeMuscle].label;
+    const names = (l) =>
+      l.map((e) => M.variation(e, versionOf(e.name)).name).join(", ");
+    const main = list.filter((e) => e.main.includes(homeMuscle)),
+      helper = list.filter((e) => e.helper.includes(homeMuscle));
+    const status = main.length
+      ? `Trained directly by ${names(main)}.`
+      : helper.length
+        ? `Only helped by ${names(helper)}.`
+        : "Your routine doesn't work this yet.";
+    $("muscle-panel").innerHTML =
+      `<div class="picker-results-heading"><h3 id="muscle-panel-title" tabindex="-1">${label}</h3><button type="button" class="text-button" data-action="close-muscle">Close</button></div><p>${esc(status)}</p><button type="button" class="secondary find-muscle" data-action="find-muscle" data-target="${homeMuscle}">Find ${label.toLowerCase()} exercises</button>`;
   }
 
   function renderExerciseResults() {
@@ -750,6 +758,7 @@
   function beginSet() {
     run.phase = "work";
     run.since = now();
+    run.buzzed = 0; // holds: 1 after the minimum, 2 after the top of the range
   }
   function nextStep() {
     if (run.phase === "work") {
@@ -807,9 +816,14 @@
       content = `<h2 id="workout-title" tabindex="-1">Warm up</h2><p class="workout-cue">${esc(WARMUP.how)}</p><div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">${time(left())}</div><p>Warm-up time left</p></div>`;
       actions = `<button type="button" class="workout-primary" data-action="run-next">Start exercises <span aria-hidden="true">→</span></button>`;
     } else if (run.phase === "work") {
-      const name = M.variation(e, v).name;
+      const name = M.variation(e, v).name,
+        hold = e.unit === "seconds";
       position = `Exercise ${run.i + 1} of ${run.list.length} · Set ${run.set} of ${run.sets}`;
-      content = `<h2 id="workout-title" tabindex="-1">${esc(name)}</h2><p class="workout-target">${esc(plainDose(M.forVariation(e, v)))}</p><button type="button" class="movement-preview" data-action="movement" data-exercise="${esc(e.name)}" data-version="${v}" aria-label="How to do ${esc(name)}"><span aria-hidden="true">${M.illustration(e, v, settings().gear, true)}</span><span class="movement-caption" aria-hidden="true">View movement</span></button><p class="workout-cue">${esc(M.variation(e, v).cue)}</p><div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">0:00</div><p>Set time</p></div>`;
+      content = `<h2 id="workout-title" tabindex="-1">${esc(name)}</h2>${hold ? `<p class="workout-target">${esc(plainDose(M.forVariation(e, v)))}</p>` : ""}<button type="button" class="movement-preview" data-action="movement" data-exercise="${esc(e.name)}" data-version="${v}" aria-label="How to do ${esc(name)}"><span aria-hidden="true">${M.illustration(e, v, settings().gear, true)}</span><span class="movement-caption" aria-hidden="true">View movement</span></button><p class="workout-cue">${esc(M.variation(e, v).cue)}</p>${
+        hold
+          ? `<div class="timer-face"><div class="timer-digits" id="run-timer" role="timer">0:00</div><p id="hold-status" role="status">Hold to at least ${time(RANGES.seconds[0])}</p></div>`
+          : `<div class="timer-face"><div class="timer-digits">${RANGES[e.unit].join("–")}</div><p>${e.unit}${M.forVariation(e, v).side ? ` each ${M.forVariation(e, v).side}` : ""}</p><p class="set-clock">Set time <span id="run-timer">0:00</span></p></div>`
+      }`;
       actions = `<button type="button" class="workout-primary" data-action="run-next">${lastSet() ? "Finish workout" : "Done · rest"} <span aria-hidden="true">→</span></button><button type="button" class="text-button" data-action="run-skip">${run.i === run.list.length - 1 ? "Skip and finish" : "Skip this exercise"}</button>`;
     } else if (run.phase === "rest") {
       position = `Rest · ${tally}`;
@@ -836,9 +850,23 @@
   // Update only the timer text, so taps on the buttons are never lost to a re-render.
   function tick() {
     if (!run || !$("run-timer")) return;
-    if (run.phase === "work")
-      $("run-timer").textContent = time(Math.floor((now() - run.since) / 1000));
-    else {
+    if (run.phase === "work") {
+      const seconds = Math.floor((now() - run.since) / 1000);
+      $("run-timer").textContent = time(seconds);
+      const [lo, hi] = RANGES.seconds;
+      if (
+        $("hold-status") &&
+        seconds >= lo &&
+        (run.buzzed || 0) < (seconds >= hi ? 2 : 1)
+      ) {
+        run.buzzed = seconds >= hi ? 2 : 1;
+        navigator.vibrate?.(run.buzzed === 2 ? [200, 100, 200] : 200);
+        $("hold-status").textContent =
+          run.buzzed === 2
+            ? "Top of the range. You can stop."
+            : `Minimum reached. Keep going to ${time(hi)} if you can.`;
+      }
+    } else {
       $("run-timer").textContent = time(left());
       if (run.phase === "rest" && !left()) {
         navigator.vibrate?.([200, 100, 200]); // rest is over; wait for you to start the set
@@ -924,6 +952,11 @@
       return;
     }
     if (a === "clear-muscle") return chooseMuscle(null);
+    if (a === "find-muscle") {
+      openRoutineEditor();
+      showRoutinePanel(true);
+      return chooseMuscle(b.dataset.target);
+    }
     if (a === "close-muscle") {
       homeMuscle = null;
       drawBody();

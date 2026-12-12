@@ -2,7 +2,7 @@
 
 A strength routine generator focused on starting and finishing a workout. Part of [Health Optimizer](https://toneyzhen.github.io/health-optimizer/).
 
-Open `index.html` in a browser. Choose your experience and open **Equipment** to select your gear.
+Open `index.html` in a browser. Your routine comes first. Below it, one line shows your setup (for example *Beginner · Bodyweight only*); tap **Change** to pick your experience and the equipment you have.
 
 The homepage is one card: how long the workout takes, each exercise with its sets and reps, and **Start workout**. Tap an exercise for its movement guide, which also says which muscles it works. Exercises that need gear you've turned off are skipped in the workout and marked in the editor.
 
@@ -14,14 +14,14 @@ The homepage is one card: how long the workout takes, each exercise with its set
 
 **Reorder** switches the list to ↑ / ↓ arrows; **Add exercises** searches by name or muscle. **Muscle coverage** shows which muscles your routine works and a few optional ideas for ones it doesn't touch, such as *To also work your calves, you could add Calf raise. About 2 min more.* Ideas stop once every muscle gets some work. Equipment changes keep a custom routine; **Reset to suggested routine** rebuilds the full-body suggestion.
 
-**View muscle coverage** under the routine opens a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to list exercises your equipment allows for it, with **Add** or **Remove**.
+**View muscle coverage** opens a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to see which of your exercises train it; **Find … exercises** opens the editor's exercise list for that muscle.
 
 ## During a workout
 
 **Start workout** is a simple timer. No results are logged; only your place in the workout is kept.
 
 - A 5-minute warm-up countdown; **Start exercises** skips ahead.
-- Each set shows the exercise, its target (such as 8–12 reps), a picture and how to do it, and a running set timer. Tap the picture for the full movement guide. **Done · rest** ends the set. **Skip this exercise** goes straight to the next exercise with no rest.
+- Each set shows the exercise, a picture and how to do it. Rep exercises show the target large (*8–12 reps*) with a small set clock. Holds count up and buzz at the minimum (20 s) and the top of the range (60 s), saying where you are. Tap the picture for the full movement guide. **Done · rest** ends the set. **Skip this exercise** goes straight to the next exercise with no rest.
 - A 90-second rest countdown between sets with **+30 seconds** and **Start set now**. When it reaches zero the phone buzzes (where supported) and shows **Ready for next set**; the set timer starts only when you tap **Start set**.
 - Done and skipped sets are counted separately (*6 of 10 sets done · 4 skipped*).
 - **Pause & exit** (or Escape) closes the workout with the clock stopped; **Resume workout** continues where you were, even after a reload. **End** (tap twice) stops and forgets the workout.
