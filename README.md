@@ -12,9 +12,9 @@ The routine card shows how long the workout takes, **Start workout** and **Edit 
 - **Replace with…** lists similar moves your equipment allows (sharing a main muscle) and puts your choice in the same spot.
 - **Remove** takes it out.
 
-**Reorder** switches the list to ↑ / ↓ arrows; **Add exercises** searches by name or muscle. **Muscle coverage** shows which muscles your routine works and a few optional ideas for ones it doesn't touch, such as *To also work your calves, you could add Calf raise. About 2 min more.* Ideas stop once every muscle gets some work. Equipment changes keep a custom routine; **Reset to suggested routine** rebuilds the full-body suggestion.
+**Reorder** switches the list to ↑ / ↓ arrows; **Add exercises** searches by exercise or muscle name (try *quads*). **Muscle coverage** shows which muscles your routine works and a few optional ideas for ones it doesn't touch, such as *To also work your calves, you could add Calf raise. About 2 min more.* Ideas stop once every muscle gets some work. Equipment changes keep a custom routine; **Reset to suggested routine** rebuilds the full-body suggestion.
 
-**Your muscles** is a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to list exercises your equipment allows for it, with **Add** or **Remove**; the routine and shading update right away.
+**Your muscles** is a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to list exercises your equipment allows for it, with **Add** or **Remove**; the routine and shading update right away. With nothing tapped, the panel beside the body (under the routine on a wide screen) lists muscles your routine doesn't train yet; tapping one turns the body to face it and opens its exercises.
 
 ## During a workout
 
@@ -23,7 +23,7 @@ The routine card shows how long the workout takes, **Start workout** and **Edit 
 - A 5-minute warm-up countdown; **Start exercises** skips ahead.
 - Each set shows the exercise, a picture and how to do it. Rep exercises show the target large (*8–12 reps*) with a small set clock. Holds count up and buzz at the minimum (20 s) and the top of the range (60 s), saying where you are. Tap the picture for the full movement guide. **Done · rest** ends the set. **Skip this exercise** goes straight to the next exercise with no rest.
 - A 90-second rest countdown between sets with **+30 seconds** and **Start set now**. When it reaches zero the phone buzzes (where supported) and shows **Ready for next set**; the set timer starts only when you tap **Start set**.
-- Done and skipped sets are counted separately (*6 of 10 sets done · 4 skipped*).
+- Done and skipped sets are counted separately (*6 of 10 sets done · 4 skipped*). **Workout complete** also offers a one-tap switch to the next version of each exercise you did, for next time (*Bodyweight squat → Paused squat*).
 - **Pause & exit** (or Escape) closes the workout with the clock stopped; **Resume workout** continues where you were, even after a reload. **End** (tap twice) stops and forgets the workout.
 - The screen stays awake during the workout where the browser allows it.
 
