@@ -14,7 +14,7 @@ The routine card shows how long the workout takes, **Start workout** and **Edit 
 
 **Reorder** switches the list to ↑ / ↓ arrows; **Add exercises** searches by exercise or muscle name (try *quads*). **Muscle coverage** shows which muscles your routine works and a few optional ideas for ones it doesn't touch, such as *To also work your calves, you could add Calf raise. About 2 min more.* Ideas stop once every muscle gets some work. Equipment changes keep a custom routine; **Reset to suggested routine** rebuilds the full-body suggestion.
 
-**Your muscles** is a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly, peach ones only help, and dashed outlines aren't worked yet. Tap a muscle to list exercises your equipment allows for it, with **Add** or **Remove**; the routine and shading update right away. With nothing tapped, the panel beside the body (under the routine on a wide screen) lists muscles your routine doesn't train yet; tapping one turns the body to face it and opens its exercises.
+**Your muscles** is a body you can turn all the way around: drag sideways on it or use the **Turn** slider. Lime muscles are trained directly, peach ones only help, and grey ones with a dashed outline aren't worked yet. Small muscles also respond to taps just outside their edge. Tap a muscle to list exercises your equipment allows for it, with **Add** or **Remove**; the routine and shading update right away. With nothing tapped, the panel beside the body (under the routine on a wide screen) lists muscles your routine doesn't train yet; tapping one turns the body to face it and opens its exercises.
 
 ## During a workout
 

@@ -8,6 +8,7 @@
   --line: #3d4937;
   --lime: #d9fa82;
   --peach: #f5b28c;
+  --untrained: #66755d; /* a little lighter than the body, so untrained muscles don't read as holes */
   --dark: #1a2312;
   font-family: Manrope, system-ui, sans-serif;
 }
@@ -310,10 +311,18 @@ main {
   max-width: 170px;
   margin: 8px auto 4px;
 }
+@media (min-width: 721px) {
+  .body-map {
+    max-width: 220px;
+  }
+}
 .body-part {
   fill: url(#body-shade);
+}
+.body-outline {
+  fill: #2c3528;
   stroke: #2c3528;
-  stroke-width: 1.2;
+  stroke-width: 2;
   stroke-linejoin: round;
 }
 .shade-edge {
@@ -355,9 +364,20 @@ main {
   min-width: 3.5em;
   text-align: right;
 }
-.muscle {
+.muscle,
+.muscle-hit {
   cursor: pointer;
-  fill: var(--paper);
+}
+/* Invisible edge round each muscle so small ones are easy to tap. */
+.muscle-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 8;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+.muscle {
+  fill: var(--untrained);
   stroke: var(--muted);
   stroke-width: 0.8;
   stroke-dasharray: 2 1.5;
@@ -371,6 +391,7 @@ main {
   stroke: none;
 }
 .muscle:hover,
+.muscle-hit:hover + .muscle,
 .muscle.is-picked {
   stroke: var(--ink);
   stroke-width: 2;
@@ -404,6 +425,7 @@ main {
   background: var(--peach);
 }
 .swatch.none {
+  background: var(--untrained);
   border: 1.5px dashed var(--muted);
 }
 .muscle-chips {

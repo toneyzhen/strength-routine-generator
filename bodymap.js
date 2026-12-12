@@ -78,10 +78,9 @@ const BodyMap = (() => {
       x: 36.5 * s,
       z: 0,
       y1: 117,
-      y2: 134,
-      rx: 3.4,
-      rz: 4.8,
-      round: true,
+      y2: 135,
+      rx: [3.2, 3.6, 3, 2.2],
+      rz: [3.6, 5, 4.6, 3],
     }),
     thigh: part({
       x: [11 * s, 11.5 * s, 11.5 * s, 11 * s],
@@ -96,17 +95,18 @@ const BodyMap = (() => {
       z: [0, -1.2, -0.8, 0, 0],
       y1: 180,
       y2: 234,
-      rx: [5.8, 6, 5, 3.6, 3.2],
-      rz: [6.2, 7, 5.5, 3.8, 3.4],
+      rx: [5.8, 6, 5, 4.2, 3.8],
+      rz: [6.2, 7, 5.5, 4.4, 4],
     }),
+    // Narrow at the ankle, a long flat sole from heel to toe.
     foot: part({
       x: 11.5 * s,
-      z: 4,
-      y1: 232,
+      z: [0, 1.5, 3.5, 4.5],
+      y1: 230,
       y2: 242,
-      rx: 4.5,
-      rz: 9,
-      round: true,
+      rx: [3.8, 4.2, 4.6, 4.8],
+      rz: [4, 6, 9, 10],
+      cap: 0.12,
     }),
   }));
 
@@ -234,7 +234,7 @@ const BodyMap = (() => {
         .join("L");
       return [
         Z,
-        `<path class="body-part" d="M${f(x1 - h1)} ${p.y1}A${f(h1)} ${f(h1 * 0.5)} 0 0 1 ${right}A${f(h2)} ${f(h2 * 0.5)} 0 0 1 ${left}Z"/>`,
+        `<path class="body-part" d="M${f(x1 - h1)} ${p.y1}A${f(h1)} ${f(h1 * (p.cap ?? 0.5))} 0 0 1 ${right}A${f(h2)} ${f(h2 * (p.cap ?? 0.5))} 0 0 1 ${left}Z"/>`,
       ];
     });
     for (const q of patches) {
@@ -257,13 +257,23 @@ const BodyMap = (() => {
         return `${f(X)} ${f(q.y + q.h * sy)}`;
       });
       const [, Z] = project(...surface(q.seg, q.phi, q.y));
+      const d = `M${outline.join("L")}Z`;
       items.push([
         Z,
-        `<path class="muscle m-${levels[q.m] || 0}${q.m === picked ? " is-picked" : ""}" data-muscle="${q.m}" opacity="${f(0.6 + 0.4 * facing)}" d="M${outline.join("L")}Z"><title>${base.MUSCLES[q.m].label}</title></path>`,
+        `<path class="muscle-hit" data-muscle="${q.m}" d="${d}"/><path class="muscle m-${levels[q.m] || 0}${q.m === picked ? " is-picked" : ""}" data-muscle="${q.m}" opacity="${f(0.6 + 0.4 * facing)}" d="${d}"><title>${base.MUSCLES[q.m].label}</title></path>`,
       ]);
     }
     items.sort((a, b) => a[0] - b[0]);
-    return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${defs}${items.map((i) => i[1]).join("")}${hairPath(project, t)}${face(project, t)}</svg>`;
+    // The parts drawn once more, behind everything, with a thick edge: an outline round the body, no seams inside.
+    const outline = items
+      .filter(
+        (i) =>
+          i[1].startsWith('<path class="body-part"') ||
+          i[1].startsWith('<ellipse class="body-part"'),
+      )
+      .map((i) => i[1].replace('class="body-part"', 'class="body-outline"'))
+      .join("");
+    return `<svg class="body-map" viewBox="-55 0 110 248" aria-hidden="true">${defs}${outline}${items.map((i) => i[1]).join("")}${hairPath(project, t)}${face(project, t)}</svg>`;
   }
   // Angle (degrees) that turns a muscle toward you, from the first patch drawn for it.
   function facing(m) {
