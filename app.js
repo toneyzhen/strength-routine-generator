@@ -885,6 +885,13 @@
     closeDialog("workout-dialog");
     renderRoutine();
   }
+  // The browser drops the wake lock whenever the page is hidden; ask again when you come back to an open workout.
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden || !$("workout-dialog").open || (wakeLock && !wakeLock.released)) return;
+    try {
+      wakeLock = await navigator.wakeLock?.request("screen");
+    } catch {}
+  });
   // Reloading or leaving keeps your place: store a paused copy (the open page itself keeps running).
   window.addEventListener("pagehide", () => {
     if (active() && run.pausedAt === undefined)

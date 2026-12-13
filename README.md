@@ -54,7 +54,7 @@ Exercise choices, the muscles each exercise works, variation cues, schematic ill
 - `movements.js`: named variations, complete cues, and original vector movement illustrations and motion guides.
 - `index.html`, `app.css`, `app.js`: the routine page, routine editor, movement guide, and workout timer. Reduced motion and printing are supported.
 
-Run all checks with Node, without installing dependencies:
+Run all checks with Node, without installing dependencies (GitHub runs them on every push, `.github/workflows/test.yml`):
 
 ```sh
 node test.js
